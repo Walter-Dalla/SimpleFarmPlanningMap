@@ -154,13 +154,16 @@ function mergeSelectedWith(targetId) {
   const s = selA.shape;
   const merged = createPolygon(union, {
     label: s.label, description: s.description,
-    category: s.category, status: s.status, color: s.color, tab: s.tab
+    category: s.category, status: s.status, color: s.color, tab: s.tab,
+    showMeasures: !!s.showMeasures,
+    wall: Object.assign(cloneWall(shapeWall(s)), { sides: null }) // lados mudam na fusão
   });
 
-  if (selA.type === 'polygon') deletePolygon(selA.shape.id); else deleteCircle(selA.shape.id);
-  if (selB.type === 'polygon') deletePolygon(selB.shape.id); else deleteCircle(selB.shape.id);
-
-  addPolygon(merged);
+  historyGroup(null, () => {
+    if (selA.type === 'polygon') deletePolygon(selA.shape.id); else deleteCircle(selA.shape.id);
+    if (selB.type === 'polygon') deletePolygon(selB.shape.id); else deleteCircle(selB.shape.id);
+    addPolygon(merged);
+  });
   state.selectedId = merged.id;
   cancelMergeMode();
   renderSidebar();

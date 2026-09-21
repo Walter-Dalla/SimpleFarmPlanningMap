@@ -1,35 +1,27 @@
-
-#Deault save item
+# Arquivo de dados padrão do mapa
 chacara.json
-
-
-
-
-
-
-
-
 
 # OS
 .DS_Store
 Thumbs.db
 desktop.ini
 
-
-# Editors
+# Editores
 .vscode/
 .idea/
 *.sublime-workspace
 *.suo
 *.user
 
-# Claude Code
+# Ferramentas locais / assistentes
 .claude/
+.rtk/
+CLAUDE.md
 
 # Logs
 *.log
 
-# Temp
+# Temporários
 *.tmp
 *.bak
 *.swp
