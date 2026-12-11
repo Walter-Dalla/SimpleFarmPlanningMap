@@ -1,6 +1,8 @@
 // ── PROJETOS: TELAS ──
-// Seção Projetos do painel esquerdo (lista, olho, ativo, renomear no lugar).
-// A marcação fixa mora em js/ui/esquerda-projetos.js; as regras, em js/projects.js.
+// Seção Projetos do painel esquerdo (lista, olho, ativo, renomear no lugar, menu
+// da linha), "Desenhando em" no palco e o aviso de alterações não salvas no topo.
+// A marcação fixa mora em js/ui/esquerda-projetos.js, js/ui/palco-alvo.js e
+// js/ui/topo.js; as regras, em js/projects.js.
 
 const PJ_ICON_EYE = 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z';
 const PJ_ICON_EYE_OFF = 'M3 3l18 18M10.6 5.1A10.5 10.5 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.5 6.6A17 17 0 0 0 2 12s4 7 10 7a9.8 9.8 0 0 0 4.3-1';
@@ -81,7 +83,8 @@ function renderProjectPanel() {
   const tinhaFoco = !!emEdicao && emEdicao.contains(document.activeElement);
   // o menu da linha não sobrevive à lista nova
   projectMenu = null;
-  list.innerHTML = projectPanelRows().map(projectRowHtml).join('');
+  const linhas = projectPanelRows();
+  list.innerHTML = linhas.map(projectRowHtml).join('');
   if (emEdicao) {
     projectRowEl(renamingProjectId).replaceWith(emEdicao);
     if (tinhaFoco) emEdicao.querySelector('.pj-rename').focus();
@@ -89,11 +92,22 @@ function renderProjectPanel() {
   document.getElementById('pj-empty').style.display = state.projects.length ? 'none' : '';
   // o aviso "Criamos o Projeto N" perde o sentido quando o projeto deixou de existir
   if (!state.projects.length) closeToast('project-name');
+  renderUnsavedHint(linhas.filter(r => r.changed).length);
 }
 
-// Recalcula agora as etiquetas Alterado (com o menu de uma linha aberto, espera a próxima vez)
+// Recalcula agora as etiquetas Alterado e o aviso do topo (com o menu de uma
+// linha aberto, a lista espera a próxima vez)
 function refreshProjectTags() {
-  if (!projectMenuOpen()) renderProjectPanel();
+  if (projectMenuOpen()) renderUnsavedHint();
+  else renderProjectPanel();
+}
+
+// Aviso sob o nome do app: quantos projetos têm alterações não salvas
+function renderUnsavedHint(n) {
+  const el = document.getElementById('unsaved-hint');
+  const total = n === undefined ? changedProjectCount() : n;
+  el.textContent = total === 1 ? '1 projeto com alterações não salvas' : total + ' projetos com alterações não salvas';
+  el.style.display = total > 0 ? '' : 'none';
 }
 
 // ── Novo projeto e renomear no lugar ──
@@ -221,9 +235,10 @@ function closeProjectMenu(devolverFoco) {
   if (devolverFoco && document.contains(more)) more.focus();
 }
 
-// Setas, Home e End andam entre os itens do menu aberto
-function moveProjectMenuFocus(key) {
-  const itens = [...projectMenu.el.querySelectorAll('.menu-item')];
+// Setas, Home e End andam entre os itens de um menu
+function moveMenuFocus(menu, key) {
+  const itens = [...menu.querySelectorAll('.menu-item')];
+  if (!itens.length) return;
   const i = itens.indexOf(document.activeElement);
   let j;
   if (key === 'Home') j = 0;
@@ -297,7 +312,7 @@ function deleteProjectText(n, f) {
   });
   list.addEventListener('keydown', e => {
     if (projectMenu && projectMenu.el.contains(e.target)) {
-      if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) { e.preventDefault(); moveProjectMenuFocus(e.key); }
+      if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) { e.preventDefault(); moveMenuFocus(projectMenu.el, e.key); }
       else if (e.key === 'Tab') closeProjectMenu(false);
       return;
     }
@@ -314,7 +329,79 @@ onDocChange(() => {
   projectTagsTimer = setTimeout(refreshProjectTags, 300);
 });
 
+// ── "Desenhando em" ──
+function targetMenuOpen() {
+  return document.getElementById('target-menu').style.display !== 'none';
+}
+
+// Parte do painel: nome do projeto ativo no cartão (e o menu, se aberto)
+function renderTargetPicker() {
+  const p = projectById(state.activeProjectId);
+  document.getElementById('target-name').textContent = p ? p.name : 'Mapa base';
+  if (targetMenuOpen()) fillTargetMenu();
+}
+
+// Itens: mapa base e cada projeto carregado; o atual marcado
+function fillTargetMenu() {
+  const menu = document.getElementById('target-menu');
+  const atual = state.activeProjectId ?? null;
+  menu.textContent = '';
+  [{ id: null, name: 'Mapa base' }, ...state.projects.filter(isProjectLoaded)].forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'menu-item' + (p.id === atual ? ' is-current' : '');
+    b.setAttribute('role', 'menuitem');
+    b.textContent = p.name;
+    b.addEventListener('click', () => pickTargetProject(p.id));
+    menu.append(b);
+  });
+}
+
+function toggleTargetMenu() {
+  if (targetMenuOpen()) closeTargetMenu(true);
+  else openTargetMenu();
+}
+
+function openTargetMenu() {
+  const menu = document.getElementById('target-menu');
+  fillTargetMenu();
+  menu.style.display = '';
+  document.getElementById('target').setAttribute('aria-expanded', 'true');
+  (menu.querySelector('.is-current') || menu.querySelector('.menu-item')).focus();
+}
+
+function closeTargetMenu(devolverFoco) {
+  const menu = document.getElementById('target-menu');
+  if (!targetMenuOpen()) return;
+  menu.style.display = 'none';
+  menu.textContent = '';
+  const target = document.getElementById('target');
+  target.setAttribute('aria-expanded', 'false');
+  if (devolverFoco) target.focus();
+}
+
+function pickTargetProject(id) {
+  closeTargetMenu(true);
+  setActiveProject(id);
+  renderTargetPicker();
+}
+
+(function ligarMenuDoAlvo() {
+  const menu = document.getElementById('target-menu');
+  menu.addEventListener('keydown', e => {
+    if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) { e.preventDefault(); moveMenuFocus(menu, e.key); }
+    else if (e.key === 'Tab') closeTargetMenu(false);
+  });
+  // clique fora do menu e do cartão fecha
+  document.addEventListener('click', e => {
+    if (!targetMenuOpen()) return;
+    if (menu.contains(e.target) || document.getElementById('target').contains(e.target)) return;
+    closeTargetMenu(false);
+  });
+})();
+
 registerSidebarPart(renderProjectPanel);
+registerSidebarPart(renderTargetPicker);
+registerEscape(targetMenuOpen, () => closeTargetMenu(true));
 registerEscape(() => projectRenameOpen() && !dialogOpen(), cancelProjectRename);
 registerEscape(projectMenuOpen, () => closeProjectMenu(true));
 
