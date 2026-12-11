@@ -57,7 +57,7 @@ const state = {
   segDrag: { active: false, kind: null, id: null, endpoint: null, startCell: null, startA: null, startB: null, pushed: false },
   mergeMode: false,
   pan: { active: false, startMouse: null, startPan: null, prevTool: 'select' },
-  activeLayers: { atual: true, futuro: true, construcao: true, arvores: true, reguas: true, instalacoes: true },
+  activeLayers: { atual: true, futuro: true, construcao: true, arvores: true, reguas: true, instalacoes: true, fotos: true },
   satellite: { dataUrl: null, image: null, opacity: 0.5, visible: false },
   dirty: false
 };

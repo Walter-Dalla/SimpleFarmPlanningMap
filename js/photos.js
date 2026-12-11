@@ -57,9 +57,12 @@ function photosChanged() {
   renderSidebar();
 }
 
+// O marcador novo precisa aparecer: liga a camada Fotos se estava desligada
 function addPhotoMarker(marker) {
   pushHistory(null);
   state.photos.push(marker);
+  if (!state.activeLayers.fotos) toggleLayer('fotos');
+  showPhotoHint(false);
   photosChanged();
   return marker;
 }
@@ -154,6 +157,48 @@ function removeMarkerPhoto(markerId, imageId) {
   pruneImages();
   return true;
 }
+
+// ── NO MAPA ──
+const PHOTO_MARKER_PX = 9;  // raio do marcador na tela
+const PHOTO_PICK_PX = 12;   // alcance do clique no marcador, na tela
+let photoHoverId = null;    // marcador sob o ponteiro
+let openPhotoMarkerId = null; // marcador que o visualizador mostra
+
+function photoHasImage(marker) {
+  return marker.photos.some(p => typeof state.images[p.imageId] === 'string');
+}
+
+// normal, hover, open, dragging ou noimg (nessa precedência, de trás para a frente)
+function photoMarkerLook(marker) {
+  if (openPhotoMarkerId === marker.id) return 'open';
+  if (!photoHasImage(marker)) return 'noimg';
+  if (photoHoverId === marker.id) return 'hover';
+  return 'normal';
+}
+
+// Marcador de cima dentro do alcance do ponto (células fracionárias)
+function photoHitTest(fx, fy) {
+  if (!state.activeLayers.fotos) return null;
+  const tol = cellTolerance(PHOTO_PICK_PX);
+  for (let i = state.photos.length - 1; i >= 0; i--) {
+    const m = state.photos[i];
+    if (Math.hypot(fx - m.x, fy - m.y) <= tol) return m;
+  }
+  return null;
+}
+
+// Dica "Nenhuma foto no mapa ainda": só ao ligar a camada sem marcadores
+function showPhotoHint(on) {
+  document.getElementById('photo-hint').style.display = on ? '' : 'none';
+}
+
+function photoLayerToggled() {
+  showPhotoHint(state.activeLayers.fotos && state.photos.length === 0);
+}
+
+registerSidebarPart(() => {
+  document.getElementById('count-fotos').textContent = state.photos.length;
+});
 
 // ── IMAGENS ──
 // Texto do documento fora das imagens: as fotos e qualquer outra seção que
@@ -267,6 +312,8 @@ function sanitizeImages(value) {
 
 function loadPhotos(value) {
   state.photos = sanitizePhotos(value);
+  photoHoverId = null;
+  showPhotoHint(false);
 }
 
 function restorePhotos(value) {

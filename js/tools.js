@@ -14,6 +14,7 @@ function setTool(t) {
     state.drawing.utilityPoints = [];
   }
   state.vertexDrag = { active: false, vertexIndex: null, startCell: null, startVertex: null, pushed: false };
+  showPhotoHint(false);
   state.tool = t;
   document.querySelectorAll('.tool').forEach(b => {
     const on = b.id === 'btn-' + t;
@@ -30,6 +31,7 @@ function toggleLayer(v) {
   const btn = document.getElementById('tab-' + v);
   btn.classList.toggle('is-off', !state.activeLayers[v]);
   btn.setAttribute('aria-pressed', state.activeLayers[v] ? 'true' : 'false');
+  if (v === 'fotos') photoLayerToggled();
   scheduleRender();
 }
 
