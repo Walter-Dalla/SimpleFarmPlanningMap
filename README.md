@@ -17,7 +17,9 @@ Deixo aqui como open source para quem tiver a mesma necessidade.
 
 ## Como usar
 
-Abra `mapa_chacara.html` no Chrome ou Firefox. Nenhum servidor necessário.
+Abra `index.html` no Chrome ou Firefox. Nenhum servidor necessário.
+
+Para levar o mapa num arquivo só, use `mapa-chacara.html`: ele é gerado por `python3 build.py`, que embute o CSS e os scripts numa única página.
 
 > **Nota:** o auto-carregamento de `chacara.json` na inicialização requer um servidor HTTP local (ex: `python -m http.server 8080`). Abrir via `file://` funciona normalmente para todas as outras funcionalidades; os dados são restaurados do `localStorage`.
 
@@ -140,17 +142,27 @@ A imagem é salva em base64 dentro do `chacara.json`.
 
 ```
 ChacaraMapa/
-├── mapa_chacara.html       ← HTML + referências aos scripts
+├── index.html              ← esqueleto da página + referências aos scripts
+├── build.py                ← gera mapa-chacara.html (python3 build.py)
+├── mapa-chacara.html       ← página única gerada, com CSS e scripts embutidos
 ├── css/
 │   └── style.css           ← estilos da interface
 ├── js/
+│   ├── ui/                 ← js/ui/*.js: fragmentos de marcação da interface, um por parte da tela
 │   ├── state.js            ← constantes e objeto de estado global
 │   ├── coords.js           ← canvas, transformações de coordenadas, zoom, pan
 │   ├── render.js           ← todas as funções de desenho (canvas 2D)
 │   ├── hitTest.js          ← detecção de clique em formas
+│   ├── selection.js        ← seleção simples e múltipla
 │   ├── shapes.js           ← CRUD de polígonos e círculos
+│   ├── history.js          ← desfazer/refazer (Ctrl+Z / Ctrl+Y)
+│   ├── walls.js            ← paredes internas das formas
+│   ├── rulers.js           ← réguas de medição
+│   ├── doors.js            ← portas
+│   ├── utilities.js        ← instalações (água, energia, ar)
 │   ├── merge.js            ← algoritmo de união de polígonos (Greiner-Hormann)
 │   ├── tools.js            ← gerenciamento de ferramentas ativas
+│   ├── dialogs.js          ← diálogo de confirmação, avisos e a tecla Esc
 │   ├── sidebar.js          ← painel lateral, legenda, grade
 │   ├── satellite.js        ← carregamento/remoção de foto de satélite
 │   ├── persistence.js      ← salvar/carregar JSON, localStorage, autosave
