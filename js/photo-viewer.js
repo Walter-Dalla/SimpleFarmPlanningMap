@@ -177,7 +177,9 @@ function viewerCaptionInput(text) {
   if (e && _viewer.spec.onCaption) _viewer.spec.onCaption(e, text);
 }
 
+// Data digitada pela metade chega como '' com badInput: não apaga a data guardada
 function viewerDateInput(iso) {
+  if (document.getElementById('photo-viewer-date').validity.badInput) return;
   const e = viewerEntry();
   if (e && _viewer.spec.onDate) _viewer.spec.onDate(e, iso);
 }
