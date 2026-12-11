@@ -5,6 +5,12 @@ const HISTORY_LIMIT = 50;
 const editHistory = { undo: [], redo: [], lastTag: null, lastAt: 0, paused: false };
 
 function snapshotDoc() {
+  // Seções com undo entram na fotografia (registerDocSection, em persistence.js)
+  const sections = {};
+  docSections.forEach(s => {
+    if (!s.undo) return;
+    sections[s.key] = s.snapshot ? s.snapshot() : (s.save ? s.save() : undefined);
+  });
   return JSON.stringify({
     polygons: state.polygons,
     circles: state.circles,
@@ -12,7 +18,8 @@ function snapshotDoc() {
     doors: state.doors,
     utilities: state.utilities,
     gridCols: state.gridCols,
-    gridRows: state.gridRows
+    gridRows: state.gridRows,
+    sections
   });
 }
 
@@ -48,6 +55,12 @@ function applySnapshot(snap) {
   state.utilities = d.utilities || [];
   state.gridCols = d.gridCols;
   state.gridRows = d.gridRows;
+  const sections = d.sections || {};
+  docSections.forEach(s => {
+    if (!s.undo) return;
+    if (s.restore) s.restore(sections[s.key]);
+    else if (s.load) s.load(sections[s.key], d);
+  });
   document.getElementById('grid-cols').value = state.gridCols;
   document.getElementById('grid-rows').value = state.gridRows;
   updateGridHint();
@@ -106,33 +119,36 @@ function duplicateShape(sel) {
     copia = createPolygon(s.vertices.map(v => ({ x: v.x + off, y: v.y + off })), {
       label: s.label, description: s.description, category: s.category,
       color: s.color, tab: s.tab, showMeasures: !!s.showMeasures,
-      wall: cloneWall(shapeWall(s))
+      wall: cloneWall(shapeWall(s)),
+      ...copyShapeExtras(s)
     });
     addPolygon(copia);
   } else if (sel.type === 'circle') {
     copia = createCircle({ x: s.center.x + off, y: s.center.y + off }, s.radius, {
       label: s.label, description: s.description, category: s.category,
       color: s.color, tab: s.tab, showMeasures: !!s.showMeasures,
-      wall: cloneWall(shapeWall(s))
+      wall: cloneWall(shapeWall(s)),
+      ...copyShapeExtras(s)
     });
     addCircle(copia);
   } else if (sel.type === 'utility') {
     copia = createUtility(s.points.map(p => ({ x: p.x + off, y: p.y + off })), {
-      kind: s.kind, label: s.label, gauge: s.gauge, description: s.description, color: s.color
+      kind: s.kind, label: s.label, gauge: s.gauge, description: s.description, color: s.color,
+      ...copyShapeExtras(s)
     });
     addUtility(copia);
   } else if (sel.type === 'door') {
     copia = createDoor(
       { x: s.a.x + off, y: s.a.y + off },
       { x: s.b.x + off, y: s.b.y + off },
-      { description: s.description, color: s.color, tab: s.tab, hinge: s.hinge, swing: s.swing }
+      { description: s.description, color: s.color, tab: s.tab, hinge: s.hinge, swing: s.swing, ...copyShapeExtras(s) }
     );
     addDoor(copia);
   } else {
     copia = createRuler(
       { x: s.a.x + off, y: s.a.y + off },
       { x: s.b.x + off, y: s.b.y + off },
-      { label: s.label, description: s.description, color: s.color }
+      { label: s.label, description: s.description, color: s.color, ...copyShapeExtras(s) }
     );
     addRuler(copia);
   }
