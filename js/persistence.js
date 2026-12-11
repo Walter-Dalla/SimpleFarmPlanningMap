@@ -313,14 +313,35 @@ function reloadFromJSONFile(input) {
 }
 
 // Try to load chacara.json from same directory (works on HTTP servers; blocked on file:// in Chrome)
+// Depois do base, abre ao lado dele o arquivo de cada projeto da lista, em ordem.
 async function tryLoadDefaultFile() {
   try {
     const res = await fetch('./chacara.json');
     if (!res.ok) return false;
     const data = await res.json();
-    if (data && (data.version === 1 || data.version === 2)) { deserializeState(data); return true; }
+    if (data && data.kind !== 'project' && (data.version === 1 || data.version === 2)) {
+      deserializeState(data);
+      await loadListedProjectFiles();
+      return true;
+    }
   } catch (e) { /* file:// CORS block or file not found */ }
   return false;
+}
+
+// Sem diálogo nem alerta na partida: arquivo que não abre ou não é projeto = faltando
+async function loadListedProjectFiles() {
+  const arquivos = projectFileMap();
+  for (const p of state.projects.slice()) {
+    if (isProjectLoaded(p)) continue;
+    let r = 'invalid';
+    try {
+      const res = await fetch('./' + encodeURIComponent(arquivos.get(p.id)));
+      if (res.ok) r = applyProjectData(await res.json(), { silent: true });
+    } catch (e) { /* arquivo ausente ou ilegível */ }
+    if (r !== 'loaded') { p.missing = true; p.loaded = false; }
+  }
+  resetHistory();
+  renderSidebar();
 }
 
 // Silently restore from localStorage if data exists and no default file loaded
