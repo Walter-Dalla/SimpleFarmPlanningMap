@@ -1,0 +1,313 @@
+// ── ESPÉCIES: TELAS ──
+// Aba Planta do painel direito, seletor de espécie com busca e o rascunho de
+// espécie nova. A marcação mora em js/ui/painel-abas.js, js/ui/painel-planta.js
+// e js/ui/especies-dialogos.js; os dados, em js/species.js.
+
+const SPECIES_HELP_EDIT = 'O que você muda aqui vale para todas as plantas desta espécie.';
+const SPECIES_HELP_NONE = 'Escolha uma espécie para ver e editar os dados desta planta. Os dados são digitados uma vez e valem para todas as plantas da espécie.';
+const CHEVRON_DOWN = 'M6 9l6 6 6-6';
+const CHEVRON_UP = 'M6 15l6-6 6 6';
+
+// Espécie nova ainda não salva: { shapeId, popular, scientific, family, kind, notes }
+let speciesDraft = null;
+
+// Busca do seletor: ignora maiúsculas e acentos
+function speciesSearchKey(text) {
+  return String(text ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+}
+
+// Espécies cujo nome popular ou científico contém a busca, em ordem de nome popular
+function speciesMatches(query) {
+  const q = speciesSearchKey(query).trim();
+  return state.species
+    .filter(s => !q || speciesSearchKey(s.popular).includes(q) || speciesSearchKey(s.scientific).includes(q))
+    .sort((a, b) => a.popular.localeCompare(b.popular, 'pt-BR'));
+}
+
+// A planta que o painel mostra: exatamente um objeto selecionado, de categoria de planta
+function selectedPlantShape() {
+  if (state.selectedIds.length !== 1) return null;
+  const sel = findSelected();
+  if (!sel || (sel.type !== 'polygon' && sel.type !== 'circle')) return null;
+  return isPlantShape(sel.shape) ? sel.shape : null;
+}
+
+function selectedPlantShapes() {
+  return selectedShapes()
+    .filter(sel => (sel.type === 'polygon' || sel.type === 'circle') && isPlantShape(sel.shape))
+    .map(sel => sel.shape);
+}
+
+function setPlantTab(on) {
+  state.plantTab = !!on;
+  renderSidebar();
+}
+
+// Dá a espécie (null tira) a cada planta selecionada, num passo de desfazer
+function setSelectionSpecies(id) {
+  const alvo = id ?? null;
+  if (alvo !== null && !speciesById(alvo)) return false;
+  speciesDraft = null;
+  const plantas = selectedPlantShapes();
+  if (plantas.length) {
+    pushHistory(null);
+    plantas.forEach(shape => {
+      if (alvo === null) delete shape.speciesId;
+      else shape.speciesId = alvo;
+    });
+    state.dirty = true;
+    scheduleAutosave();
+    scheduleRender();
+  }
+  renderSidebar();
+  return true;
+}
+
+// ── Aba Planta ──
+function renderPlantPanel() {
+  const tabs = document.getElementById('sb-tabs');
+  const plant = document.getElementById('sb-plant');
+  const title = document.getElementById('sb-title');
+  // o título some junto com o cabeçalho quando ele não tem mais nada
+  const head = title.parentElement && title.parentElement.children.length === 1 ? title.parentElement : title;
+  const shape = selectedPlantShape();
+  if (!shape || (speciesDraft && speciesDraft.shapeId !== shape.id)) speciesDraft = null;
+  if (!shape) {
+    tabs.style.display = 'none';
+    plant.style.display = 'none';
+    head.style.display = '';
+    return;
+  }
+  tabs.style.display = '';
+  head.style.display = 'none';
+  [['sb-tab-elemento', !state.plantTab], ['sb-tab-planta', state.plantTab]].forEach(([id, on]) => {
+    const b = document.getElementById(id);
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  if (!state.plantTab) { plant.style.display = 'none'; return; }
+  document.getElementById('sb-form').style.display = 'none';
+  plant.style.display = '';
+  fillPlantPanel(shape);
+}
+
+// Campo com foco não é reescrito: o texto que o dono digita fica como está
+function setFieldValue(id, value) {
+  const el = document.getElementById(id);
+  if (document.activeElement !== el) el.value = value;
+}
+
+function fillPlantPanel(shape) {
+  const combo = document.getElementById('sb-species-combo');
+  const comboText = document.getElementById('sb-species-combo-text');
+  const fields = document.getElementById('sb-species-fields');
+  const count = document.getElementById('sb-species-count');
+  const all = document.getElementById('sb-species-all');
+  const help = document.getElementById('sb-species-help');
+  const popular = document.getElementById('sb-species-popular');
+  const sp = speciesById(shape.speciesId);
+
+  if (speciesDraft) {
+    comboText.textContent = 'Nova espécie';
+    combo.classList.remove('is-placeholder');
+    fields.style.display = '';
+    SPECIES_FIELDS.forEach(k => setFieldValue('sb-species-' + k, speciesDraft[k]));
+    count.textContent = 'Ainda não salva';
+    all.style.display = 'none';
+    help.textContent = SPECIES_HELP_EDIT;
+    return;
+  }
+
+  showSpeciesError(null);
+  if (!sp) {
+    comboText.textContent = 'Sem espécie';
+    combo.classList.add('is-placeholder');
+    fields.style.display = 'none';
+    popular.classList.remove('is-invalid');
+    help.textContent = SPECIES_HELP_NONE;
+    return;
+  }
+  comboText.textContent = sp.popular;
+  combo.classList.remove('is-placeholder');
+  fields.style.display = '';
+  SPECIES_FIELDS.forEach(k => setFieldValue('sb-species-' + k, sp[k]));
+  // nome recusado continua marcado enquanto o dono não o corrige
+  const recusado = document.activeElement === popular && speciesNameKey(popular.value) !== speciesNameKey(sp.popular);
+  popular.classList.toggle('is-invalid', recusado);
+  const n = speciesCount(sp.id);
+  count.textContent = n === 1 ? '1 planta desta espécie' : n + ' plantas desta espécie';
+  all.style.display = n > 1 ? '' : 'none';
+  help.textContent = SPECIES_HELP_EDIT;
+}
+
+// Erro do nome popular; existing = a espécie que já tem o nome (null esconde)
+function showSpeciesError(existing) {
+  const err = document.getElementById('sb-species-error');
+  const popular = document.getElementById('sb-species-popular');
+  err.textContent = '';
+  if (!existing) { err.style.display = 'none'; return; }
+  err.append('Já existe uma espécie chamada “' + existing.popular + '”. ');
+  const usar = document.createElement('button');
+  usar.className = 'link';
+  usar.id = 'sb-species-use';
+  usar.type = 'button';
+  usar.textContent = 'Usar a existente';
+  usar.addEventListener('click', e => {
+    e.preventDefault(); // dentro de um label: não devolve o clique ao campo
+    setSelectionSpecies(existing.id);
+  });
+  err.append(usar);
+  err.style.display = '';
+  popular.classList.add('is-invalid');
+}
+
+// Digitação num campo da aba Planta: no rascunho fica guardada; numa espécie, vale para ela
+function plantSpeciesInput(field, value) {
+  const popular = document.getElementById('sb-species-popular');
+  if (speciesDraft) {
+    speciesDraft[field] = value;
+    if (field === 'popular') { popular.classList.remove('is-invalid'); showSpeciesError(null); }
+    return;
+  }
+  const shape = selectedPlantShape();
+  const sp = shape && speciesById(shape.speciesId);
+  if (!sp) return;
+  const ok = updateSpecies(sp.id, { [field]: value });
+  if (field === 'popular') popular.classList.toggle('is-invalid', !ok);
+}
+
+// Rascunho: ao confirmar o nome popular, cria a espécie e a dá à planta, num passo
+function plantSpeciesPopularChange(value) {
+  if (!speciesDraft) return;
+  const nome = String(value ?? '').trim();
+  if (!nome) return;
+  const existente = speciesByName(nome);
+  if (existente) { showSpeciesError(existente); return; }
+  const campos = Object.assign({}, speciesDraft, { popular: nome });
+  historyGroup(null, () => {
+    const nova = createSpecies(campos);
+    if (nova) setSelectionSpecies(nova.id);
+  });
+}
+
+function startSpeciesDraft() {
+  const shape = selectedPlantShape();
+  if (!shape) return;
+  closeSpeciesCombo(false);
+  speciesDraft = { shapeId: shape.id, popular: '', scientific: '', family: '', kind: '', notes: '' };
+  state.plantTab = true;
+  renderSidebar();
+  document.getElementById('sb-species-popular').focus();
+}
+
+function selectPlantSpeciesShapes() {
+  const shape = selectedPlantShape();
+  if (shape && speciesById(shape.speciesId)) selectSpeciesShapes(shape.speciesId);
+}
+
+// ── Seletor de espécie ──
+// { buttonId, onPick, allowNew, currentId } do seletor aberto
+let speciesCombo = null;
+
+function speciesComboOpen() {
+  return document.getElementById('species-pop').style.display !== 'none';
+}
+
+function setComboChevron(button, open) {
+  const path = button && button.querySelector('svg path');
+  if (path) path.setAttribute('d', open ? CHEVRON_UP : CHEVRON_DOWN);
+}
+
+// Abre o seletor sob o botão; onPick(id) recebe a espécie escolhida
+function openSpeciesCombo(buttonId, onPick, allowNew, currentId) {
+  if (speciesComboOpen()) closeSpeciesCombo(false);
+  const button = document.getElementById(buttonId);
+  const pop = document.getElementById('species-pop');
+  const search = document.getElementById('species-search');
+  speciesCombo = { buttonId, onPick, allowNew: !!allowNew, currentId: currentId ?? null };
+  button.classList.add('is-open');
+  button.setAttribute('aria-expanded', 'true');
+  setComboChevron(button, true);
+  const r = button.getBoundingClientRect();
+  pop.style.left = r.left + 'px';
+  pop.style.top = (r.bottom + 4) + 'px';
+  pop.style.width = Math.max(r.width, 240) + 'px';
+  pop.style.display = '';
+  search.value = '';
+  renderSpeciesItems();
+  document.getElementById('species-new').style.display = speciesCombo.allowNew ? '' : 'none';
+  search.focus();
+}
+
+function closeSpeciesCombo(refocus) {
+  const pop = document.getElementById('species-pop');
+  if (pop.style.display === 'none') return;
+  pop.style.display = 'none';
+  const button = speciesCombo && document.getElementById(speciesCombo.buttonId);
+  if (button) {
+    button.classList.remove('is-open');
+    button.setAttribute('aria-expanded', 'false');
+    setComboChevron(button, false);
+    if (refocus) button.focus();
+  }
+  speciesCombo = null;
+}
+
+function renderSpeciesItems() {
+  const box = document.getElementById('species-items');
+  const query = document.getElementById('species-search').value;
+  const atual = speciesCombo ? speciesCombo.currentId : null;
+  box.textContent = '';
+  speciesMatches(query).forEach(s => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'combo-item' + (s.id === atual ? ' is-current' : '');
+    b.setAttribute('role', 'option');
+    b.setAttribute('aria-selected', s.id === atual ? 'true' : 'false');
+    const nome = document.createElement('span');
+    nome.textContent = s.popular;
+    b.append(nome);
+    if (s.scientific) {
+      const sci = document.createElement('span');
+      sci.className = 'sci muted small';
+      sci.textContent = s.scientific;
+      b.append(sci);
+    }
+    b.addEventListener('click', () => pickSpecies(s.id));
+    box.append(b);
+  });
+}
+
+function pickSpecies(id) {
+  const onPick = speciesCombo && speciesCombo.onPick;
+  closeSpeciesCombo(true);
+  if (onPick) onPick(id);
+}
+
+function pickNewSpecies() {
+  closeSpeciesCombo(false);
+  startSpeciesDraft();
+}
+
+function openPlantSpeciesCombo() {
+  if (speciesComboOpen() && speciesCombo && speciesCombo.buttonId === 'sb-species-combo') {
+    closeSpeciesCombo(true);
+    return;
+  }
+  const shape = selectedPlantShape();
+  openSpeciesCombo('sb-species-combo', setSelectionSpecies, true, shape ? shape.speciesId : null);
+}
+
+registerSidebarPart(renderPlantPanel);
+
+// Clique fora do seletor (e fora do botão que o abriu) fecha
+document.addEventListener('mousedown', e => {
+  if (!speciesComboOpen()) return;
+  const button = speciesCombo && document.getElementById(speciesCombo.buttonId);
+  if (document.getElementById('species-pop').contains(e.target)) return;
+  if (button && button.contains(e.target)) return;
+  closeSpeciesCombo(false);
+}, true);
+
+// O seletor fica por cima dos diálogos: registrado por último, o Esc o fecha primeiro
+registerEscape(speciesComboOpen, () => closeSpeciesCombo(true));
