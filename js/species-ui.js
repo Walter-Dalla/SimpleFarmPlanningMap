@@ -365,8 +365,206 @@ document.getElementById('species-apply').addEventListener('click', e => {
   if (e.target === e.currentTarget) closeSpeciesApply();
 });
 
+// ── Seção Espécies e catálogo ──
+let speciesDeleteId = null; // espécie em uso esperando a confirmação de exclusão
+let speciesEditId = null;   // espécie no editor (null = nova)
+
+function renderSpeciesSummary() {
+  const n = state.species.length;
+  document.getElementById('species-summary').textContent =
+    n === 0 ? 'Nenhuma espécie cadastrada' : n === 1 ? '1 espécie cadastrada' : n + ' espécies cadastradas';
+}
+
+function speciesInUseText(name, n) {
+  return n === 1
+    ? '“' + name + '” está em uso por 1 planta. Se excluir, ela continua no mapa, mas fica sem espécie.'
+    : '“' + name + '” está em uso por ' + n + ' plantas. Se excluir, elas continuam no mapa, mas ficam sem espécie.';
+}
+
+function speciesCatalogOpen() {
+  return document.getElementById('species-catalog').style.display !== 'none';
+}
+
+function speciesEditorOpen() {
+  return document.getElementById('species-editor').style.display !== 'none';
+}
+
+function speciesAlertOpen() {
+  return document.getElementById('species-alert').style.display !== 'none';
+}
+
+// Linhas da tabela, na ordem do seletor; acompanham o catálogo enquanto o diálogo está aberto
+function renderSpeciesCatalog() {
+  if (!speciesCatalogOpen()) return;
+  if (speciesDeleteId && !speciesById(speciesDeleteId)) hideSpeciesAlert();
+  const tbody = document.getElementById('species-rows');
+  tbody.textContent = '';
+  speciesMatches('').forEach(s => {
+    const tr = document.createElement('tr');
+    tr.dataset.id = s.id;
+    if (s.id === speciesDeleteId) tr.classList.add('is-target');
+    const th = document.createElement('th');
+    th.scope = 'row';
+    th.append(s.popular);
+    if (s.scientific) {
+      const sci = document.createElement('span');
+      sci.className = 'sci muted';
+      sci.textContent = s.scientific;
+      th.append(' ', sci);
+    }
+    const kind = document.createElement('td');
+    kind.className = 'kind';
+    if (s.kind) kind.textContent = s.kind;
+    else {
+      const vazio = document.createElement('span');
+      vazio.className = 'muted';
+      vazio.textContent = '—';
+      kind.append(vazio);
+    }
+    const num = document.createElement('td');
+    num.className = 'num';
+    num.textContent = String(speciesCount(s.id));
+    const acts = document.createElement('td');
+    acts.className = 'acts';
+    const row = document.createElement('div');
+    row.className = 'acts-row';
+    [['edit', 'Editar'], ['delete', 'Excluir']].forEach(([act, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'link';
+      b.dataset.act = act;
+      b.textContent = label;
+      row.append(b);
+    });
+    acts.append(row);
+    tr.append(th, kind, num, acts);
+    tbody.append(tr);
+  });
+}
+
+function openSpeciesCatalog() {
+  hideSpeciesAlert();
+  showSpeciesTable();
+  document.getElementById('species-catalog').style.display = '';
+  renderSpeciesCatalog();
+  document.getElementById('species-catalog-close').focus();
+}
+
+function closeSpeciesCatalog() {
+  if (!speciesCatalogOpen()) return;
+  document.getElementById('species-catalog').style.display = 'none';
+  hideSpeciesAlert();
+  showSpeciesTable();
+  document.getElementById('btn-species-catalog').focus();
+}
+
+// Esc: fecha o editor ou o aviso primeiro, depois o diálogo
+function escapeSpeciesCatalog() {
+  if (speciesEditorOpen()) closeSpeciesEditor();
+  else if (speciesAlertOpen()) cancelSpeciesDelete();
+  else closeSpeciesCatalog();
+}
+
+function hideSpeciesAlert() {
+  speciesDeleteId = null;
+  document.getElementById('species-alert').style.display = 'none';
+  document.querySelectorAll('#species-rows tr.is-target').forEach(tr => tr.classList.remove('is-target'));
+}
+
+function askSpeciesDelete(id) {
+  const s = speciesById(id);
+  if (!s) return;
+  const n = speciesCount(id);
+  if (!n) { hideSpeciesAlert(); deleteSpecies(id); return; }
+  speciesDeleteId = id;
+  document.getElementById('species-alert-text').textContent = speciesInUseText(s.popular, n);
+  document.getElementById('species-alert').style.display = '';
+  renderSpeciesCatalog();
+  document.getElementById('species-alert-cancel').focus();
+}
+
+function cancelSpeciesDelete() {
+  hideSpeciesAlert();
+}
+
+function confirmSpeciesDelete() {
+  const id = speciesDeleteId;
+  hideSpeciesAlert();
+  if (id) deleteSpecies(id);
+}
+
+// Tabela ou editor: um aparece de cada vez
+function showSpeciesTable() {
+  document.getElementById('species-editor').style.display = 'none';
+  document.getElementById('species-table').style.display = '';
+  document.getElementById('species-new-row').style.display = '';
+  speciesEditId = null;
+}
+
+function setSpeciesEditError(text) {
+  const err = document.getElementById('species-edit-error');
+  err.textContent = text || '';
+  err.style.display = text ? '' : 'none';
+}
+
+function openSpeciesEditor(id) {
+  const s = speciesById(id);
+  hideSpeciesAlert();
+  speciesEditId = s ? s.id : null;
+  SPECIES_FIELDS.forEach(k => { document.getElementById('species-edit-' + k).value = s ? s[k] : ''; });
+  document.getElementById('species-edit-popular').classList.remove('is-invalid');
+  setSpeciesEditError('');
+  document.getElementById('species-table').style.display = 'none';
+  document.getElementById('species-new-row').style.display = 'none';
+  document.getElementById('species-editor').style.display = '';
+  document.getElementById('species-edit-popular').focus();
+}
+
+function closeSpeciesEditor() {
+  showSpeciesTable();
+  renderSpeciesCatalog();
+  document.getElementById('species-new-btn').focus();
+}
+
+function saveSpeciesEditor() {
+  const campos = {};
+  SPECIES_FIELDS.forEach(k => { campos[k] = document.getElementById('species-edit-' + k).value; });
+  const popular = document.getElementById('species-edit-popular');
+  const nome = campos.popular.trim();
+  const outra = nome ? speciesByName(nome) : null;
+  if (!nome || (outra && outra.id !== speciesEditId)) {
+    popular.classList.add('is-invalid');
+    setSpeciesEditError(outra ? 'Já existe uma espécie chamada “' + outra.popular + '”.' : '');
+    popular.focus();
+    return;
+  }
+  const ok = speciesEditId ? updateSpecies(speciesEditId, campos) : !!createSpecies(campos);
+  if (!ok) { popular.classList.add('is-invalid'); return; }
+  closeSpeciesEditor();
+}
+
+document.getElementById('species-rows').addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]');
+  const tr = b && b.closest('tr');
+  if (!tr) return;
+  if (b.dataset.act === 'edit') openSpeciesEditor(tr.dataset.id);
+  else askSpeciesDelete(tr.dataset.id);
+});
+
+document.getElementById('species-catalog').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeSpeciesCatalog();
+});
+
+document.getElementById('species-edit-popular').addEventListener('input', e => {
+  e.target.classList.remove('is-invalid');
+  setSpeciesEditError('');
+});
+
 registerSidebarPart(renderPlantPanel);
 registerSidebarPart(renderMultiSpecies);
+registerSidebarPart(renderSpeciesSummary);
+registerSidebarPart(renderSpeciesCatalog);
+registerEscape(speciesCatalogOpen, escapeSpeciesCatalog);
 registerEscape(speciesApplyOpen, closeSpeciesApply);
 
 // Clique fora do seletor (e fora do botão que o abriu) fecha

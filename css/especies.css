@@ -30,3 +30,5 @@
 /* seletor de espécie: flutua sob o botão que o abriu, acima dos diálogos */
 #species-pop{position:fixed;z-index:20;max-height:320px;overflow-y:auto}
 #species-items{display:flex;flex-direction:column;gap:2px}
+/* catálogo: largo, mas sem ocupar a tela inteira */
+#species-catalog .dialog.wide{width:min(760px,100%);max-height:calc(100vh - 40px);overflow-y:auto}
