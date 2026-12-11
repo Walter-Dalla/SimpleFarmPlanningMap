@@ -36,6 +36,7 @@ const state = {
   utilities: [],
   projects: [],              // projetos: { id, name, visible }
   activeProjectId: null,     // projeto onde os objetos novos entram (null = mapa base)
+  species: [],               // espécies: { id, popular, scientific, family, kind, notes }
   tool: 'select',
   utilityKind: 'agua',
   doorAngle: 0,              // orientação da próxima porta, girada com as setas
