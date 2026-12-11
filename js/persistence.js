@@ -371,7 +371,9 @@ async function loadListedProjectFiles() {
     let r = 'invalid';
     try {
       const res = await fetch('./' + encodeURIComponent(arquivos.get(p.id)));
-      if (res.ok) r = applyProjectData(await res.json(), { silent: true });
+      const data = res.ok ? await res.json() : null;
+      // arquivo de outro projeto (id diferente) também conta como faltando
+      if (data && data.project && data.project.id === p.id) r = applyProjectData(data, { silent: true });
     } catch (e) { /* arquivo ausente ou ilegível */ }
     if (r !== 'loaded') { p.missing = true; p.loaded = false; }
   }
