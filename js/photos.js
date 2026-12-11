@@ -168,7 +168,7 @@ function photoHasImage(marker) {
   return marker.photos.some(p => typeof state.images[p.imageId] === 'string');
 }
 
-// normal, hover, open, dragging ou noimg (nessa precedência, de trás para a frente)
+// Aparência, nesta precedência: dragging, open, noimg, hover, normal
 function photoMarkerLook(marker) {
   const pd = state.photoDrag;
   if (pd.active && pd.moved && !pd.pan && pd.id === marker.id) return 'dragging';
