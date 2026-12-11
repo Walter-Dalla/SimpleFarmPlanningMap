@@ -1,5 +1,16 @@
+// ── SEÇÕES DO DOCUMENTO ──
+// Partes do documento além das cinco listas e do satélite. Cada seção diz como
+// salvar, carregar, entrar no desfazer, encolher no autosave e sair do hash:
+// { key, save, load, undo, snapshot, restore, slim, strip, hasContent }
+const docSections = [];
+function registerDocSection(section) { docSections.push(section); }
+
+// Quem precisa se atualizar quando o documento muda (chamados pelo autosave)
+const docChangeListeners = [];
+function onDocChange(fn) { docChangeListeners.push(fn); }
+
 function buildSaveData() {
-  return {
+  const data = {
     version: 2,
     gridCols: state.gridCols,
     gridRows: state.gridRows,
@@ -8,9 +19,27 @@ function buildSaveData() {
     rulers: state.rulers,
     doors: state.doors,
     utilities: state.utilities,
-    satellite: { dataUrl: state.satellite.dataUrl, opacity: state.satellite.opacity, visible: state.satellite.visible },
-    savedAt: new Date().toISOString()
+    satellite: { dataUrl: state.satellite.dataUrl, opacity: state.satellite.opacity, visible: state.satellite.visible }
   };
+  docSections.forEach(s => {
+    const v = s.save ? s.save() : undefined;
+    if (v !== undefined) data[s.key] = v;
+  });
+  data.savedAt = new Date().toISOString();
+  return data;
+}
+
+// O que o autosave grava no localStorage
+function buildAutosaveData() {
+  return buildSaveData();
+}
+
+// Versão menor para quando o localStorage não comporta tudo
+function slimAutosaveData(data) {
+  const slim = { ...data };
+  if (data.satellite) slim.satellite = { ...data.satellite, dataUrl: null };
+  docSections.forEach(s => { if (s.slim) s.slim(slim); });
+  return slim;
 }
 
 // File System Access API handle (Chrome/Edge) for true auto-save to file
@@ -120,6 +149,9 @@ function deserializeState(data) {
     }
   }
 
+  // Seções: a chave ausente chega como undefined e a seção volta ao vazio
+  docSections.forEach(s => { if (s.load) s.load(data[s.key], data); });
+
   clearSelection();
   resetHistory();
   renderSidebar(); updateLegend(); scheduleRender();
@@ -127,6 +159,9 @@ function deserializeState(data) {
 
 let _autosaveTimer = null;
 function scheduleAutosave() {
+  docChangeListeners.forEach(fn => {
+    try { fn(); } catch (e) { console.error(e); }
+  });
   clearTimeout(_autosaveTimer);
   _autosaveTimer = setTimeout(async () => {
     // 1. Auto-save to file handle if available
@@ -140,13 +175,12 @@ function scheduleAutosave() {
     }
     // 2. Save to localStorage — try with satellite image, fall back without if quota exceeded
     try {
-      const data = buildSaveData();
+      const data = buildAutosaveData();
       localStorage.setItem('chacara_autosave', JSON.stringify(data));
       localStorage.setItem('chacara_autosave_ts', new Date().toISOString());
     } catch (e) {
       try {
-        const data = buildSaveData();
-        const slim = { ...data, satellite: { ...data.satellite, dataUrl: null } };
+        const slim = slimAutosaveData(buildAutosaveData());
         localStorage.setItem('chacara_autosave', JSON.stringify(slim));
         localStorage.setItem('chacara_autosave_ts', new Date().toISOString());
       } catch (e2) { /* quota even without satellite */ }
@@ -179,6 +213,7 @@ function normalizeForHash(data) {
   if (d.rulers) d.rulers.sort((a, b) => a.id.localeCompare(b.id));
   if (d.doors) d.doors.sort((a, b) => a.id.localeCompare(b.id));
   if (d.utilities) d.utilities.sort((a, b) => a.id.localeCompare(b.id));
+  docSections.forEach(s => { if (s.strip) s.strip(d); });
   return sortedStringify(d);
 }
 
@@ -238,7 +273,8 @@ function restoreFromLocalStorage() {
     const data = JSON.parse(raw);
     if (!data) return false;
     const temConteudo = (data.polygons || []).length || (data.circles || []).length
-      || (data.rulers || []).length || (data.doors || []).length || (data.utilities || []).length;
+      || (data.rulers || []).length || (data.doors || []).length || (data.utilities || []).length
+      || docSections.some(s => s.hasContent && s.hasContent(data));
     if (!temConteudo) return false;
     deserializeState(data);
     return true;

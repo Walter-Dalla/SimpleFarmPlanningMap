@@ -5,6 +5,12 @@ const HISTORY_LIMIT = 50;
 const editHistory = { undo: [], redo: [], lastTag: null, lastAt: 0, paused: false };
 
 function snapshotDoc() {
+  // Seções com undo entram na fotografia (registerDocSection, em persistence.js)
+  const sections = {};
+  docSections.forEach(s => {
+    if (!s.undo) return;
+    sections[s.key] = s.snapshot ? s.snapshot() : (s.save ? s.save() : undefined);
+  });
   return JSON.stringify({
     polygons: state.polygons,
     circles: state.circles,
@@ -12,7 +18,8 @@ function snapshotDoc() {
     doors: state.doors,
     utilities: state.utilities,
     gridCols: state.gridCols,
-    gridRows: state.gridRows
+    gridRows: state.gridRows,
+    sections
   });
 }
 
@@ -48,6 +55,12 @@ function applySnapshot(snap) {
   state.utilities = d.utilities || [];
   state.gridCols = d.gridCols;
   state.gridRows = d.gridRows;
+  const sections = d.sections || {};
+  docSections.forEach(s => {
+    if (!s.undo) return;
+    if (s.restore) s.restore(sections[s.key]);
+    else if (s.load) s.load(sections[s.key], d);
+  });
   document.getElementById('grid-cols').value = state.gridCols;
   document.getElementById('grid-rows').value = state.gridRows;
   updateGridHint();
