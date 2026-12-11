@@ -4,7 +4,7 @@ Editor 2D em canvas para mapear e planejar um terreno (grade de 30 cm por célul
 
 ## Onde fica cada coisa
 
-- `index.html`: página única; toolbar, painel lateral e a ordem de carga dos scripts. O `README.md` ainda a chama de `mapa_chacara.html`.
+- `index.html`: página única; barra superior, trilho de ferramentas, painéis esquerdo ("Mostrar no mapa") e direito ("Elemento selecionado"), rodapé e a ordem de carga dos scripts. O `README.md` ainda a chama de `mapa_chacara.html`.
 - `css/style.css`: estilos da interface.
 - `js/`: um arquivo por camada, todos globais (sem módulos); um símbolo só existe para os scripts carregados depois dele em `index.html`.
   - `state.js`: constantes e o objeto `state` (fonte única do estado).

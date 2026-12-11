@@ -3,11 +3,11 @@ aliases: [painel lateral, sidebar, propriedades da forma, legenda]
 ---
 # Painel lateral e legenda
 
-Edita as propriedades da forma selecionada (nome, categoria, status, camada, cor, raio, descrição) e mostra a legenda com a contagem por categoria.
+Dois painéis fixos de 280 px. O esquerdo, "Mostrar no mapa", tem os grupos com contagem e olho, satélite, grade e a legenda. O direito, "Elemento selecionado", edita as propriedades da forma selecionada (nome, categoria, status, camada, cor, raio, notas) com pílulas marcadas por `markPills`.
 
 ## Símbolos de entrada
 
-- `renderSidebar`, `updateLegend`
+- `renderSidebar`, `updateLegend`, `markPills`
 - `updateSelected`, `applyDefaultColor`, `updateCircleRadius`
 - `CATEGORY_DEFAULTS`, `CATEGORY_LABELS`
 
