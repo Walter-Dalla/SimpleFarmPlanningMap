@@ -12,7 +12,7 @@
 <header class="topbar">
 <div class="brand"><span class="brand-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19l5-9 4 5 3-4 4 8z"></path></svg></span><div><h1 class="brand-name">Mapa da Chácara</h1><span class="muted small">1 projeto com alterações não salvas</span></div></div>
 <div class="seg" role="group" aria-label="Camada visível"><button class="seg-btn is-on" aria-pressed="true">Ambos</button><button class="seg-btn" aria-pressed="false">Atual</button><button class="seg-btn" aria-pressed="false">Futuro</button></div>
-<div class="row"><button class="btn">Carregar</button><button class="btn primary">Salvar tudo</button></div>
+<div class="row"><button class="icon-btn" aria-label="Desfazer (Ctrl+Z)" title="Desfazer (Ctrl+Z)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"></path></svg></button><button class="icon-btn" aria-label="Refazer (Ctrl+Y)" title="Refazer (Ctrl+Y)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"></path></svg></button><button class="btn">Carregar</button><button class="btn primary">Salvar tudo</button></div>
 </header>
 <div class="workspace">
 <aside class="side left" aria-label="Projetos e camadas">
@@ -54,9 +54,9 @@
 <div class="section-head"><h2 class="section-title">Mostrar no mapa</h2></div>
 <div class="cat-list">
 <div class="cat"><span class="cat-swatch sw-construcao"></span><span class="cat-name">Construção</span><span class="muted small">1</span><button class="icon-btn" aria-pressed="true" aria-label="Mostrar Construção"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button></div>
-<div class="cat"><span class="cat-swatch sw-arvore"></span><span class="cat-name">Árvore</span><span class="muted small">1</span><button class="icon-btn" aria-pressed="true" aria-label="Mostrar Árvore"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button></div>
-<div class="cat"><span class="cat-swatch sw-frutifera"></span><span class="cat-name">Árvore frutífera</span><span class="muted small">5</span><button class="icon-btn" aria-pressed="true" aria-label="Mostrar Árvore frutífera"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button></div>
-<div class="cat"><span class="cat-swatch sw-plantio"></span><span class="cat-name">Plantio</span><span class="muted small">2</span><button class="icon-btn" aria-pressed="true" aria-label="Mostrar Plantio"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button></div>
+<div class="cat"><span class="cat-swatch sw-arvore"></span><span class="cat-name">Árvores</span><span class="muted small">6</span><button class="icon-btn" aria-pressed="true" aria-label="Mostrar Árvores"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button></div>
+<div class="cat"><span class="cat-swatch sw-regua"></span><span class="cat-name">Réguas</span><span class="muted small">1</span><button class="icon-btn" aria-pressed="true" aria-label="Mostrar Réguas"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button></div>
+<div class="cat"><span class="cat-swatch sw-instal"></span><span class="cat-name">Instalações</span><span class="muted small">1</span><button class="icon-btn" aria-pressed="true" aria-label="Mostrar Instalações"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button></div>
 <div class="cat"><span class="cat-swatch sw-foto"></span><span class="cat-name">Fotos</span><span class="muted small">3</span><button class="icon-btn" aria-pressed="true" aria-label="Mostrar Fotos"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button></div>
 </div>
 </div>
@@ -70,6 +70,9 @@
 <button class="tool is-on" aria-label="Selecionar (S)" title="Selecionar (S)" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 2-2 6z"></path></svg></button>
 <button class="tool" aria-label="Polígono (D)" title="Polígono (D)" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 6-3 10H7L4 9z"></path></svg></button>
 <button class="tool" aria-label="Círculo (C)" title="Círculo (C)" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z"></path></svg></button>
+<button class="tool" aria-label="Régua (R)" title="Régua (R)" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17L17 4l3 3L7 20zM8 13l2 2M11 10l2 2M14 7l2 2"></path></svg></button>
+<button class="tool" aria-label="Porta (O)" title="Porta (O)" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V4h8v16M4 20h16M11 12h.01"></path></svg></button>
+<button class="tool" aria-label="Instalação: água, energia ou ar (T)" title="Instalação: água, energia ou ar (T)" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15c3 0 3-6 6.5-6s3 6 6.5 6 3-6 7-6"></path></svg></button>
 <button class="tool" aria-label="Foto (F)" title="Foto (F)" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7z"></path></svg></button>
 <button class="tool" aria-label="Mover mapa (Espaço)" title="Mover mapa (Espaço)" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"></path></svg></button>
 </div>
@@ -86,6 +89,8 @@
 <div class="shape round k-frutifera futuro s-p2"><span class="shape-label">Limão</span></div>
 <div class="shape round k-frutifera futuro s-p3"><span class="shape-label">Jabuticaba</span></div>
 <div class="shape round k-frutifera futuro s-p4"><span class="shape-label">Acerola</span></div>
+<div class="m-pipe" title="Instalação de água"></div>
+<div class="m-ruler"><span class="shape-label">13,1 m</span></div>
 
 <div class="p-card"><div class="card sp-card"><span class="sp-card-name">Mangueira do portão</span><dl><dt>Popular</dt><dd>Mangueira</dd><dt>Científico</dt><dd class="sci">Mangifera indica</dd><dt>Família</dt><dd>Anacardiaceae</dd><dt>Tipo</dt><dd>Árvore frutífera</dd></dl></div></div>
 </div>
@@ -104,7 +109,7 @@
 </div>
 </aside>
 </div>
-<footer class="statusbar"><span><b>S</b> Selecionar · <b>D</b> Polígono · <b>C</b> Círculo · <b>F</b> Foto · <b>Espaço</b> Mover · <b>Del</b> Apagar · <b>Esc</b> Cancelar</span><span>4 de 5 projetos visíveis · Terreno 40 × 50 m</span></footer>
+<footer class="statusbar"><span><b>S</b> Selecionar · <b>D</b> Polígono · <b>C</b> Círculo · <b>R</b> Régua · <b>O</b> Porta · <b>T</b> Instalação · <b>F</b> Foto · <b>Espaço</b> Mover · <button class="link">Todos os atalhos</button></span><span>Terreno 40 × 50 m · grade de 10 cm</span></footer>
 </div>
 <div class="sheet">
 <h2 class="sheet-title">Espécies — estados</h2>

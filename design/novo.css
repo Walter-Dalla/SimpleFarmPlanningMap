@@ -244,3 +244,15 @@ textarea.input{min-height:64px;padding:10px 12px;resize:vertical}
 .pj-sub .link{font-size:12px}
 .sw-foto{border-radius:50%;border:2px solid #fff;background:var(--accent);box-shadow:0 0 0 1px var(--line-strong)}
 .row > .field{flex:1;min-width:0}
+
+/* ── atualizações para o app do main: réguas, portas, instalações, parede ── */
+.switch{position:relative;width:40px;height:24px;flex-shrink:0;border:1px solid var(--line-strong);border-radius:999px;background:#E6EAE3}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.switch.is-on{border-color:var(--accent);background:var(--accent)}
+.switch.is-on::after{left:18px}
+.sw-regua,.sw-instal{height:3px;border-radius:2px}
+.sw-regua{background:#C2410C}
+.sw-instal{background:#0284C7}
+.m-ruler{position:absolute;left:40px;top:372px;width:170px;height:0;border-top:2px solid #C2410C}
+.m-ruler .shape-label{position:absolute;left:50%;top:-10px;transform:translateX(-50%);color:#8A2E08}
+.m-pipe{position:absolute;left:210px;top:164px;width:20px;height:278px;border-right:2px solid #0284C7;border-bottom:2px solid #0284C7}
