@@ -48,7 +48,8 @@ function setSelectionSpecies(id) {
   const alvo = id ?? null;
   if (alvo !== null && !speciesById(alvo)) return false;
   speciesDraft = null;
-  const plantas = selectedPlantShapes();
+  // só as que mudam: escolher a espécie que já têm não cria passo de desfazer
+  const plantas = selectedPlantShapes().filter(shape => (shape.speciesId ?? null) !== alvo);
   if (plantas.length) {
     pushHistory(null);
     plantas.forEach(shape => {
