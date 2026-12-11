@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa da Chácara — Espécies</title>
+<link rel="stylesheet" href="mapa.css">
+</head>
+<body>
+<div class="app tall">
+<div id="toolbar">
+<button class="tb-btn active" title="Selecionar (S)">&#9654; Selecionar</button>
+<button class="tb-btn" title="Desenhar polígono (D)">&#9670; Desenhar</button>
+<button class="tb-btn" title="Desenhar círculo por diâmetro (C)">&#9711; Círculo</button>
+<button class="tb-btn" title="Mover mapa (P / Espaço)">&#10021; Mover</button>
+<button class="tb-btn" title="Marcar foto no mapa (F)">&#9673; Foto</button>
+<div class="tb-sep"></div>
+<div class="tab-group">
+<button class="tb-btn active">Atual</button>
+<button class="tb-btn active">Futuro</button>
+<button class="tb-btn active">Construção</button>
+<button class="tb-btn active">Árvores</button>
+<button class="tb-btn active" title="Mostrar ou ocultar os marcadores de foto">Fotos</button>
+</div>
+<div class="tb-sep"></div>
+<button class="tb-btn">&#128190; Salvar</button>
+<button class="tb-btn">&#128194; Carregar</button>
+<button class="tb-btn">&#8635; JSON</button>
+<button class="tb-btn">&#128248; Satélite</button>
+<button class="tb-btn">&#8982; Ajustar</button>
+<span id="coord-display">x:18.3m y:24.6m | 1.0×</span>
+</div>
+<div id="main">
+<div id="canvas-wrap">
+<div class="m-plot">
+<span class="m-edge top">Rua Adolfo Germano Rogge — frente (40m)</span>
+<span class="m-edge bottom">Vizinho Campo de Futebol — fundo (40m)</span>
+<div class="m-shape c-construcao m-casa">Casa</div>
+<div class="m-shape c-frutifera is-round m-mangueira is-selected">Mangueira</div>
+<div class="m-shape c-arvore is-round m-ipe">Ipê</div>
+<div class="m-shape c-plantio m-horta">Horta</div>
+<div class="m-shape c-plantio is-futuro m-canteiro">Canteiro</div>
+<div class="m-shape c-frutifera is-futuro is-round m-pomar-1">Laranja</div>
+<div class="m-shape c-frutifera is-futuro is-round m-pomar-2">Limão</div>
+<div class="m-shape c-frutifera is-futuro is-round m-pomar-3">Jabuticaba</div>
+<div class="m-shape c-frutifera is-futuro is-round m-pomar-4">Acerola</div>
+
+<span class="m-cursor"></span><div class="m-card"><div class="pop sp-card"><div class="sp-card-name">Mangueira do portão</div><dl><dt>Popular</dt><dd>Mangueira</dd><dt>Científico</dt><dd class="sci">Mangifera indica</dd><dt>Família</dt><dd>Anacardiaceae</dd><dt>Tipo</dt><dd>Árvore frutífera</dd></dl></div></div>
+</div>
+<button class="pj-chip" title="Projeto ativo — abrir gestão de projetos"><span class="muted">Projeto ativo:</span><span class="pj-chip-name">Pomar novo</span><span>&#9662;</span></button>
+<div id="kb-hint">
+<b>S</b> Selecionar &nbsp;|&nbsp; <b>D</b> Polígono &nbsp;|&nbsp; <b>C</b> Círculo &nbsp;|&nbsp; <b>F</b> Foto &nbsp;|&nbsp; <b>Espaço</b> Mover<br>
+<b>Scroll</b> Zoom &nbsp;|&nbsp; <b>Del</b> Apagar selecionado<br>
+<b>2× clique</b> Fechar polígono &nbsp;|&nbsp; <b>Esc</b> Cancelar
+</div>
+</div>
+<div id="sidebar">
+<div class="sb-section"><div class="sb-title">Forma Selecionada</div>
+<div class="sb-row"><label class="sb-label">Nome / Label</label><input class="sb-input" type="text" value="Mangueira do portão"></div>
+<div class="sb-row"><label class="sb-label">Categoria</label><select class="sb-select"><option>Construção</option><option>Árvore</option><option selected="selected">Árvore Frutífera</option><option>Plantio</option></select></div>
+<div class="sb-row"><label class="sb-label">Status</label><select class="sb-select"><option selected="selected">Existe</option><option>Projeto</option><option>Em construção</option></select></div>
+<div class="sb-row"><label class="sb-label">Camada</label><select class="sb-select"><option selected="selected">Atual</option><option>Futuro</option></select></div>
+<div class="sb-row"><label class="sb-label">Projeto</label><select class="sb-select"><option selected="selected">Mapa base (sem projeto)</option><option>Pomar novo</option><option>Horta e canteiros</option><option>Galinheiro</option></select></div>
+<div class="sb-row"><label class="sb-label">Cor</label><div class="sb-row-inline"><input class="sb-color" type="color" value="#6b8e23"><span class="sb-hint">Clique para personalizar</span></div></div>
+<div class="sb-row"><label class="sb-label">Descrição / Notas</label><textarea class="sb-textarea" placeholder="Dimensões, materiais, observações..."></textarea></div>
+<div class="sb-stack">
+<button class="sb-btn">&#8853; Fundir com outra forma</button>
+<button class="sb-btn danger">Apagar esta forma</button>
+</div></div>
+<div class="sb-section">
+<div class="sb-title">Planta</div>
+<div class="sb-row"><label class="sb-label">Espécie</label><button class="combo"><span>Mangueira</span><span>&#9662;</span></button></div>
+<div class="sb-row"><label class="sb-label">Nome popular</label><input class="sb-input" type="text" value="Mangueira"></div>
+<div class="sb-row"><label class="sb-label">Nome científico</label><input class="sb-input" type="text" value="Mangifera indica" placeholder="opcional"></div>
+<div class="sb-row"><label class="sb-label">Família</label><input class="sb-input" type="text" value="Anacardiaceae" placeholder="opcional"></div>
+<div class="sb-row"><label class="sb-label">Tipo</label><input class="sb-input" type="text" value="Árvore frutífera" placeholder="opcional"></div>
+<div class="sb-row"><label class="sb-label">Notas da espécie</label><textarea class="sb-textarea" placeholder="Época de plantio, espaçamento, cuidados..."></textarea></div>
+<div class="sb-hint muted">Estes dados valem para todas as plantas desta espécie.</div>
+<div class="sp-count"><span>2 plantas desta espécie</span><button class="link-btn">ver todas</button></div>
+</div>
+</div>
+</div>
+</div>
+<div class="sheet">
+<h2 class="sheet-title">Espécies — estados</h2>
+<div class="state">
+<div class="state-cap">Seletor de espécie — aberto, com busca</div>
+<div class="state-box">
+<div class="sb-frag"><div class="sb-section"><div class="sb-title">Planta</div><label class="sb-label">Espécie</label><button class="combo is-open"><span>Mangueira</span><span>&#9652;</span></button>
+<div class="pop combo-pop"><input class="sb-input combo-search" type="text" value="man" aria-label="Buscar espécie">
+<button class="combo-item is-current"><span>Mangueira</span><span class="sci muted">Mangifera indica</span></button>
+<button class="combo-item"><span>Mandioca</span><span class="sci muted">Manihot esculenta</span></button>
+<button class="combo-item"><span>Manjericão</span><span class="sci muted">Ocimum basilicum</span></button>
+<button class="combo-item combo-new">+ Nova espécie…</button></div></div></div>
+</div>
+</div>
+<div class="state">
+<div class="state-cap">Planta sem espécie</div>
+<div class="state-box">
+<div class="sb-frag"><div class="sb-section">
+<div class="sb-title">Planta</div>
+<div class="sb-row"><label class="sb-label">Espécie</label><button class="combo is-placeholder"><span>Sem espécie</span><span>&#9662;</span></button></div>
+<div class="sb-hint muted">Escolha uma espécie para ver e editar os dados desta planta.</div>
+</div></div>
+</div>
+</div>
+<div class="state">
+<div class="state-cap">Espécie com campos opcionais vazios</div>
+<div class="state-box">
+<div class="sb-frag"><div class="sb-section">
+<div class="sb-title">Planta</div>
+<div class="sb-row"><label class="sb-label">Espécie</label><button class="combo"><span>Jabuticabeira</span><span>&#9662;</span></button></div>
+<div class="sb-row"><label class="sb-label">Nome popular</label><input class="sb-input" type="text" value="Jabuticabeira"></div>
+<div class="sb-row"><label class="sb-label">Nome científico</label><input class="sb-input" type="text" value="" placeholder="opcional"></div>
+<div class="sb-row"><label class="sb-label">Família</label><input class="sb-input" type="text" value="" placeholder="opcional"></div>
+<div class="sb-row"><label class="sb-label">Tipo</label><input class="sb-input" type="text" value="" placeholder="opcional"></div>
+<div class="sb-row"><label class="sb-label">Notas da espécie</label><textarea class="sb-textarea" placeholder="Época de plantio, espaçamento, cuidados..."></textarea></div>
+<div class="sb-hint muted">Estes dados valem para todas as plantas desta espécie.</div>
+<div class="sp-count"><span>1 planta desta espécie</span></div>
+</div></div>
+</div>
+</div>
+<div class="state">
+<div class="state-cap">Nova espécie — nome duplicado</div>
+<div class="state-box">
+<div class="sb-frag"><div class="sb-section">
+<div class="sb-title">Planta</div>
+<div class="sb-row"><label class="sb-label">Espécie</label><button class="combo"><span>Nova espécie</span><span>&#9662;</span></button></div>
+<div class="sb-row"><label class="sb-label">Nome popular</label><input class="sb-input is-invalid" type="text" value="Mangueira"><div class="sb-error">Já existe uma espécie chamada “Mangueira”. <button class="link-btn">Usar a existente</button></div></div>
+<div class="sb-row"><label class="sb-label">Nome científico</label><input class="sb-input" type="text" value="" placeholder="opcional"></div>
+<div class="sb-row"><label class="sb-label">Família</label><input class="sb-input" type="text" value="" placeholder="opcional"></div>
+<div class="sb-row"><label class="sb-label">Tipo</label><input class="sb-input" type="text" value="" placeholder="opcional"></div>
+<div class="sb-row"><label class="sb-label">Notas da espécie</label><textarea class="sb-textarea" placeholder="Época de plantio, espaçamento, cuidados..."></textarea></div>
+<div class="sb-hint muted">Estes dados valem para todas as plantas desta espécie.</div>
+<div class="sp-count"><span>Ainda não salva</span></div>
+</div></div>
+</div>
+</div>
+<div class="state">
+<div class="state-cap">Cartão no mapa — completo, só nome popular, sem espécie</div>
+<div class="state-box">
+<div class="pop sp-card"><div class="sp-card-name">Mangueira do portão</div><dl><dt>Popular</dt><dd>Mangueira</dd><dt>Científico</dt><dd class="sci">Mangifera indica</dd><dt>Família</dt><dd>Anacardiaceae</dd><dt>Tipo</dt><dd>Árvore frutífera</dd></dl></div>
+<div class="pop sp-card"><div class="sp-card-name">Jabuticaba</div><dl><dt>Popular</dt><dd>Jabuticabeira</dd></dl></div>
+<div class="pop sp-card"><div class="sp-card-name">Árvore do fundo</div><div class="muted">Sem espécie definida</div></div>
+</div>
+</div>
+<div class="state">
+<div class="state-cap">Seleção múltipla — Definir espécie…</div>
+<div class="state-box dim">
+<div class="pop dlg"><div class="dlg-title">Definir espécie para 3 plantas</div><div class="dlg-body"><label class="sb-label">Espécie</label><button class="combo"><span>Laranjeira</span><span>&#9662;</span></button></div><div class="dlg-actions"><button class="btn">Cancelar</button><button class="btn primary">Aplicar</button></div></div>
+</div>
+</div>
+<div class="state span-2">
+<div class="state-cap">Diálogo “Espécies” — lista e exclusão de espécie em uso</div>
+<div class="state-box dim">
+<div class="pop dlg wide"><div class="dlg-head"><div class="dlg-title">Espécies</div><button class="icon-btn" aria-label="Fechar">&#10005;</button></div>
+<table class="sp-table">
+<thead><tr><th scope="col">Espécie</th><th scope="col" class="col-t">Tipo</th><th scope="col" class="col-n">Plantas</th><th scope="col" class="col-a"><br></th></tr></thead>
+<tbody>
+<tr><th scope="row">Alface <span class="sci muted">Lactuca sativa</span></th><td class="col-t">Hortaliça</td><td class="col-n">1</td><td class="col-a"><div class="cell-actions"><button class="link-btn">Editar</button><button class="link-btn">Excluir</button></div></td></tr>
+<tr><th scope="row">Ipê-amarelo <span class="sci muted">Handroanthus albus</span></th><td class="col-t">Árvore</td><td class="col-n">1</td><td class="col-a"><div class="cell-actions"><button class="link-btn">Editar</button><button class="link-btn">Excluir</button></div></td></tr>
+<tr><th scope="row">Jabuticabeira</th><td class="col-t"><span class="muted">—</span></td><td class="col-n">1</td><td class="col-a"><div class="cell-actions"><button class="link-btn">Editar</button><button class="link-btn">Excluir</button></div></td></tr>
+<tr><th scope="row">Laranjeira <span class="sci muted">Citrus × sinensis</span></th><td class="col-t">Árvore frutífera</td><td class="col-n">0</td><td class="col-a"><div class="cell-actions"><button class="link-btn">Editar</button><button class="link-btn">Excluir</button></div></td></tr>
+<tr class="is-target"><th scope="row">Mangueira <span class="sci muted">Mangifera indica</span></th><td class="col-t">Árvore frutífera</td><td class="col-n">2</td><td class="col-a"><div class="cell-actions"><button class="link-btn">Editar</button><button class="link-btn">Excluir</button></div></td></tr>
+</tbody>
+</table>
+<div class="sp-inuse">“Mangueira” está em uso por 2 plantas. Se excluir, elas continuam no mapa, mas ficam sem espécie.<div class="dlg-actions"><button class="btn">Cancelar</button><button class="btn danger-solid">Excluir espécie</button></div></div>
+<div class="dlg-foot"><button class="btn primary">Nova espécie…</button></div></div>
+</div>
+</div>
+</div>
+</body>
+</html>
