@@ -401,7 +401,7 @@ function sanitizeActiveProjectId(value) {
 // ── CARREGAR PROJETO ──
 // Lê o arquivo de um projeto por cima do mapa. Devolve 'invalid', 'duplicate'
 // ou 'loaded'. opts.replace troca os objetos de um projeto já carregado;
-// opts.silent não avisa (carga automática da partida).
+// opts.silent não avisa nem suja o documento (carga automática: partida, autosave).
 function applyProjectData(data, opts) {
   const o = opts || {};
   const valido = data && typeof data === 'object' && data.version === 2 && data.kind === 'project'
@@ -431,8 +431,11 @@ function applyProjectData(data, opts) {
   p.missing = false;
   markProjectSaved(id);
   resetHistory();
-  state.dirty = true;
-  scheduleAutosave();
+  // carga automática (partida, volta do autosave) não suja o documento
+  if (!o.silent) {
+    state.dirty = true;
+    scheduleAutosave();
+  }
   scheduleRender();
   updateLegend();
   renderSidebar();
