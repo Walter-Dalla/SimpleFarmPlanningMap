@@ -80,7 +80,7 @@ function viewerEntry() {
 }
 
 // Valor de um campo, sem atrapalhar quem está digitando nele
-function setFieldValue(el, v) {
+function setViewerField(el, v) {
   if (el.value !== v && document.activeElement !== el) el.value = v;
 }
 
@@ -111,7 +111,7 @@ function refreshViewer() {
   const hasImg = typeof src === 'string';
   const title = typeof spec.title === 'function' ? spec.title() : spec.title;
   const nameEl = document.getElementById('photo-viewer-name');
-  setFieldValue(nameEl, title || '');
+  setViewerField(nameEl, title || '');
   nameEl.readOnly = !!spec.titleReadOnly || !spec.onTitle;
 
   const stage = document.getElementById('photo-viewer-stage');
@@ -143,11 +143,11 @@ function refreshViewer() {
   const comFoto = !loading && !!entry;
   const dateEl = document.getElementById('photo-viewer-date');
   showEl('photo-viewer-date', comFoto);
-  setFieldValue(dateEl, entry ? entry.date || '' : '');
+  setViewerField(dateEl, entry ? entry.date || '' : '');
   dateEl.readOnly = !spec.onDate;
   const capEl = document.getElementById('photo-viewer-caption');
   showEl('photo-viewer-caption', comFoto);
-  setFieldValue(capEl, entry ? entry.caption || '' : '');
+  setViewerField(capEl, entry ? entry.caption || '' : '');
   capEl.readOnly = !spec.onCaption;
 
   showEl('photo-viewer-add', comFoto && hasImg && !!spec.onAdd);
