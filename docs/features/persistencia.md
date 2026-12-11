@@ -3,16 +3,28 @@ aliases: [persistência, salvar, carregar, autosave, chacara.json, localStorage]
 ---
 # Salvar e carregar
 
-Exporta e importa o mapa como `chacara.json` (formato `version: 1`), salva sozinho no `localStorage` e, no Chrome/Edge, no arquivo escolhido.
+Exporta e importa o mapa base como `chacara.json` (`version: 2`, lê também `version: 1`) com o manifesto dos projetos, mais um `projeto-<nome>.json` por projeto; salva sozinho no `localStorage` e, no Chrome/Edge, no arquivo escolhido.
 
 ## Símbolos de entrada
 
-- `saveToJSON`, `buildSaveData`
+- `saveToJSON`, `buildSaveData`, `writeSaveTarget`
+- `registerDocSection`, `onDocChange`, `buildAutosaveData`, `slimAutosaveData`
 - `triggerLoad`, `loadFromJSON`, `deserializeState`
+- `replaceBaseMap`, `baseMapError`, `loadListedProjectFiles`, `autosaveProjectFiles`
 - `reloadFromJSONFile`, `normalizeForHash`, `sortedStringify`, `simpleHash`
 - `scheduleAutosave`, `tryLoadDefaultFile`, `restoreFromLocalStorage`
 
+## Invariantes
+
+- Cada parte nova do documento entra no salvar, no autosave e no desfazer por `registerDocSection`.
+- Só um cancelamento real (`AbortError`) interrompe o salvar; outro erro da janela de salvar baixa o arquivo.
+- "Carregar" e "Recarregar JSON" passam por `replaceBaseMap`: com projeto alterado, perguntam antes de descartar.
+- Por HTTP, um projeto listado cujo arquivo não abre volta do autosave, marcado como alterado.
+
 ## Interações
+
+- [projetos.md](projetos.md): manifesto, arquivos por projeto e galeria.
+- [especies.md](especies.md), [fotos.md](fotos.md): seções `species`, `photos` e `images`.
 
 - [formas.md](formas.md): `deserializeState` reconstrói os polígonos com `createPolygon`; os círculos entram como vieram no arquivo.
 - [satelite.md](satelite.md): `deserializeState` recria a imagem a partir do `dataUrl`.

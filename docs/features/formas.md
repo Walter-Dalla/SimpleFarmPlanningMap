@@ -20,3 +20,4 @@ Criar, selecionar, mover, redimensionar e apagar polígonos e círculos no canva
 - [camadas.md](camadas.md): a forma nova nasce em `futuro` quando só esse filtro está ligado; o clique só acerta formas visíveis.
 - [painel-lateral.md](painel-lateral.md): selecionar chama `renderSidebar`; criar e apagar chamam `updateLegend`.
 - [persistencia.md](persistencia.md): toda mudança chama `scheduleAutosave`.
+- [projetos.md](projetos.md), [especies.md](especies.md): `projectId` e `speciesId` são campos extras da forma (`SHAPE_EXTRA_FIELDS`, `copyShapeExtras`).
