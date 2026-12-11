@@ -268,7 +268,9 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
 #photo-viewer{position:absolute;right:16px;top:76px;z-index:4;width:400px;max-width:calc(100% - 112px)}
 .viewer-head input{min-width:0;padding:2px 4px;border:0;border-radius:4px;background:transparent;color:inherit;font-family:inherit}
 .viewer-head .viewer-name{font-size:15px}
-#photo-viewer-date{flex:none;width:auto}
+#photo-viewer-date{flex:none;width:11ch;text-align:right}
+#photo-viewer-date.is-invalid{color:var(--danger);background:var(--danger-soft)}
+.viewer-actions .btn{padding:0 10px}
 #photo-viewer-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .viewer-nav:disabled{opacity:.4}
 </style>
@@ -459,7 +461,7 @@ mountUI('canvas-wrap', `
 // Palco: visualizador de fotos (cartão à direita do mapa, não modal) e o seletor de arquivo da foto; a lógica fica em js/photo-viewer.js.
 mountUI('canvas-wrap', `
     <div class="card viewer" id="photo-viewer" role="dialog" aria-label="Fotos" style="display:none">
-      <div class="viewer-head"><input class="viewer-name" id="photo-viewer-name" type="text" aria-label="Nome do marcador" placeholder="Sem nome" oninput="viewerTitleInput(this.value)"><input class="muted small" id="photo-viewer-date" type="date" aria-label="Data da foto" oninput="viewerDateInput(this.value)"><button class="icon-btn" id="photo-viewer-close" aria-label="Fechar (Esc)" title="Fechar (Esc)" onclick="closePhotoViewer()"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+      <div class="viewer-head"><input class="viewer-name" id="photo-viewer-name" type="text" aria-label="Nome do marcador" placeholder="Sem nome" oninput="viewerTitleInput(this.value)"><input class="muted small" id="photo-viewer-date" type="text" placeholder="dd/mm/aaaa" inputmode="numeric" aria-label="Data da foto" onchange="viewerDateChange(this)"><button class="icon-btn" id="photo-viewer-close" aria-label="Fechar (Esc)" title="Fechar (Esc)" onclick="closePhotoViewer()"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
       <div class="viewer-stage" id="photo-viewer-stage">
         <img id="photo-viewer-img" alt="Foto" style="display:none">
         <div class="spinner" id="photo-viewer-spinner" style="display:none"></div>
@@ -1763,7 +1765,8 @@ function drawPhotoMarker(m, look) {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     const w = ctx.measureText(m.label).width + pad * 2;
-    const x = p.x + r + gap, y = p.y - h / 2;
+    // rótulo centrado embaixo do pino
+    const x = p.x - w / 2, y = p.y + r + gap;
     ctx.beginPath();
     if (ctx.roundRect) ctx.roundRect(x, y, w, h, h / 2);
     else ctx.rect(x, y, w, h);
@@ -3876,12 +3879,62 @@ function triggerLoad() { document.getElementById('file-load').click(); }
 async function loadFromJSON(input) {
   const file = input.files[0]; if (!file) return;
   const reader = new FileReader();
-  reader.onload = e => {
-    try { deserializeState(JSON.parse(e.target.result)); }
+  reader.onload = async e => {
+    try { await replaceBaseMap(JSON.parse(e.target.result)); }
     catch (err) { alert('Erro ao carregar: ' + err.message); }
   };
   reader.readAsText(file);
   input.value = '';
+}
+
+// Página servida por HTTP: os arquivos ao lado de chacara.json podem ser lidos
+function servedOverHttp() {
+  return location.protocol === 'http:' || location.protocol === 'https:';
+}
+
+function discardProjectsText(n) {
+  return (n === 1 ? '1 projeto tem alterações não salvas.' : n + ' projetos têm alterações não salvas.')
+    + ' Carregar o arquivo agora descarta essas alterações.';
+}
+
+// Texto do alerta de um arquivo que não é mapa base; null quando é
+function baseMapError(data) {
+  if (data && data.kind === 'project') return 'Este arquivo é um projeto. Use Carregar projeto.';
+  if (!data || (data.version !== 1 && data.version !== 2)) return 'Formato de arquivo inválido.';
+  return null;
+}
+
+// Troca o mapa base pelo de um arquivo escolhido. Com projeto alterado, pergunta
+// antes de descartar. Projeto carregado e salvo continua carregado (igual ao
+// arquivo dele); por HTTP os arquivos da lista são lidos de novo. Resolve true
+// quando trocou, false quando o dono desistiu ou o arquivo não serve.
+async function replaceBaseMap(data) {
+  const erro = baseMapError(data);
+  if (erro) { alert(erro); return false; }
+  const n = changedProjectCount();
+  const descartou = n > 0;
+  if (descartou) {
+    const ok = await askConfirm({
+      title: 'Descartar alterações não salvas?',
+      text: discardProjectsText(n),
+      ok: 'Carregar e descartar',
+      danger: true
+    });
+    if (!ok) return false;
+  }
+  const guardados = new Map();
+  state.projects.forEach(p => {
+    if (isProjectLoaded(p) && !projectChanged(p.id)) guardados.set(p.id, buildProjectData(p.id));
+  });
+  deserializeState(data);
+  if (servedOverHttp()) await loadListedProjectFiles({ skipAutosave: descartou });
+  state.projects.slice().forEach(p => {
+    const guardado = guardados.get(p.id);
+    if (!isProjectLoaded(p) && guardado) applyProjectData(guardado, { silent: true });
+  });
+  resetHistory();
+  renderSidebar();
+  return true;
 }
 
 // Mapas salvos na grade antiga (células de 30cm) são convertidos para 10cm.
@@ -3915,8 +3968,8 @@ function migrateLegacyGrid(data) {
 }
 
 function deserializeState(data) {
-  if (data && data.kind === 'project') { alert('Este arquivo é um projeto. Use Carregar projeto.'); return; }
-  if (!data || (data.version !== 1 && data.version !== 2)) { alert('Formato de arquivo inválido.'); return; }
+  const erro = baseMapError(data);
+  if (erro) { alert(erro); return; }
   migrateLegacyGrid(data);
   state.baseVisible = true;
   state.polygons = (data.polygons || []).map(p => Object.assign(createPolygon(p.vertices, p), p));
@@ -4026,11 +4079,12 @@ function normalizeForHash(data) {
 function reloadFromJSONFile(input) {
   const file = input.files[0]; if (!file) return;
   const reader = new FileReader();
-  reader.onload = e => {
+  reader.onload = async e => {
     try {
       const jsonData = JSON.parse(e.target.result);
 
-      const lsRaw = localStorage.getItem('chacara_autosave');
+      // Com projeto alterado, a pergunta de replaceBaseMap fica no lugar desta
+      const lsRaw = changedProjectCount() > 0 ? null : localStorage.getItem('chacara_autosave');
       if (lsRaw) {
         const lsData = JSON.parse(lsRaw);
         const lsNorm = normalizeForHash(lsData);
@@ -4051,7 +4105,7 @@ function reloadFromJSONFile(input) {
         }
       }
 
-      deserializeState(jsonData);
+      await replaceBaseMap(jsonData);
     } catch (err) {
       alert('Erro ao carregar JSON: ' + err.message);
     }
@@ -4076,9 +4130,21 @@ async function tryLoadDefaultFile() {
   return false;
 }
 
-// Sem diálogo nem alerta na partida: arquivo que não abre ou não é projeto = faltando
-async function loadListedProjectFiles() {
+// Arquivos de projeto guardados no autosave (projectFiles); [] se não há ou não é JSON
+function autosaveProjectFiles() {
+  try {
+    const raw = localStorage.getItem('chacara_autosave');
+    const data = raw ? JSON.parse(raw) : null;
+    return data && Array.isArray(data.projectFiles) ? data.projectFiles : [];
+  } catch (e) { return []; }
+}
+
+// Sem diálogo nem alerta na partida: arquivo que não abre ou não é projeto = faltando.
+// Projeto cujo arquivo não abre volta do autosave, se ele o tem, e fica alterado
+// (o Salvar grava o arquivo). opts.skipAutosave: o dono acabou de descartar as alterações.
+async function loadListedProjectFiles(opts) {
   const arquivos = projectFileMap();
+  const guardados = opts && opts.skipAutosave ? [] : autosaveProjectFiles();
   for (const p of state.projects.slice()) {
     if (isProjectLoaded(p)) continue;
     let r = 'invalid';
@@ -4088,6 +4154,13 @@ async function loadListedProjectFiles() {
       // arquivo de outro projeto (id diferente) também conta como faltando
       if (data && data.project && data.project.id === p.id) r = applyProjectData(data, { silent: true });
     } catch (e) { /* arquivo ausente ou ilegível */ }
+    if (r !== 'loaded') {
+      const doAutosave = guardados.find(f => f && f.project && f.project.id === p.id);
+      if (doAutosave && applyProjectData(doAutosave, { silent: true }) === 'loaded') {
+        forgetProjectSaved(p.id);
+        r = 'loaded';
+      }
+    }
     if (r !== 'loaded') { p.missing = true; p.loaded = false; }
   }
   resetHistory();
@@ -6239,6 +6312,19 @@ function formatPhotoDate(iso) {
   return d + '/' + m + '/' + a;
 }
 
+// dd/mm/aaaa digitado (dia e mês com um ou dois dígitos) → aaaa-mm-dd;
+// '' para campo vazio; null para o que não é uma data assim
+function parsePhotoDate(text) {
+  const t = String(text ?? '').trim();
+  if (!t) return '';
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(t);
+  if (!m) return null;
+  const d = +m[1], mes = +m[2];
+  if (d < 1 || d > 31 || mes < 1 || mes > 12) return null;
+  const dois = n => String(n).padStart(2, '0');
+  return m[3] + '-' + dois(mes) + '-' + dois(d);
+}
+
 function validPhotoDate(v) {
   return typeof v === 'string' && PHOTO_DATE_RE.test(v) ? v : '';
 }
@@ -6682,14 +6768,14 @@ registerDocSection({
 //   onReplace(entry, dataUrl) ou null, onRemove(entry), onRemoveAll() ou null, emptyText }
 // A cada renderSidebar o visualizador relê entries(): segue o desfazer.
 
-let _viewer = null;     // { spec, index, imageId, count, loading }
+let _viewer = null;     // { spec, index, imageId, count, loading, badDate }
 let _viewerToken = 0;   // muda ao abrir e ao fechar: leitura que termina depois não anexa nada
 
 function photoViewerOpen() { return !!_viewer; }
 
 function showViewer(spec) {
   _viewerToken++;
-  _viewer = { spec, index: Math.max(0, spec.index || 0), imageId: null, count: null, loading: false };
+  _viewer = { spec, index: Math.max(0, spec.index || 0), imageId: null, count: null, loading: false, badDate: null };
   openPhotoMarkerId = spec.markerId || null;
   hideViewerError();
   document.getElementById('photo-viewer').style.display = '';
@@ -6818,7 +6904,13 @@ function refreshViewer() {
   const comFoto = !loading && !!entry;
   const dateEl = document.getElementById('photo-viewer-date');
   showEl('photo-viewer-date', comFoto);
-  setViewerField(dateEl, entry ? entry.date || '' : '');
+  // data recusada continua no campo enquanto a foto é a mesma
+  const dataRuim = !!entry && v.badDate === entry.imageId;
+  if (!dataRuim) {
+    v.badDate = null;
+    setViewerField(dateEl, entry ? formatPhotoDate(entry.date) : '');
+  }
+  dateEl.classList.toggle('is-invalid', dataRuim);
   dateEl.readOnly = !spec.onDate;
   const capEl = document.getElementById('photo-viewer-caption');
   showEl('photo-viewer-caption', comFoto);
@@ -6852,11 +6944,21 @@ function viewerCaptionInput(text) {
   if (e && _viewer.spec.onCaption) _viewer.spec.onCaption(e, text);
 }
 
-// Data digitada pela metade chega como '' com badInput: não apaga a data guardada
-function viewerDateInput(iso) {
-  if (document.getElementById('photo-viewer-date').validity.badInput) return;
+// Data digitada como dd/mm/aaaa, gravada ao sair do campo. A que não é data
+// marca o campo e não apaga a data guardada.
+function viewerDateChange(el) {
   const e = viewerEntry();
-  if (e && _viewer.spec.onDate) _viewer.spec.onDate(e, iso);
+  if (!e || !_viewer.spec.onDate || el.readOnly) return;
+  const iso = parsePhotoDate(el.value);
+  if (iso === null) {
+    _viewer.badDate = e.imageId;
+    el.classList.add('is-invalid');
+    return;
+  }
+  _viewer.badDate = null;
+  el.classList.remove('is-invalid');
+  _viewer.spec.onDate(e, iso);
+  el.value = formatPhotoDate(iso);
 }
 
 // Escolhe o arquivo e, se o visualizador ainda mostra o mesmo dono, faz a ação
