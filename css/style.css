@@ -1,11 +1,12 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;font-family:system-ui,sans-serif;font-size:13px;background:#f0f4f0;color:#2a3a2a}
+body{display:flex;flex-direction:column}
 
 /* ── TOOLBAR ── */
 #toolbar{
   display:flex;align-items:center;gap:6px;flex-wrap:wrap;
   padding:6px 10px;background:#fff;border-bottom:1px solid #c8d8c8;
-  height:44px;flex-shrink:0;
+  min-height:44px;flex-shrink:0;
 }
 .tb-sep{width:1px;height:24px;background:#c8d8c8;margin:0 2px}
 .tb-btn{
@@ -16,6 +17,11 @@ html,body{height:100%;overflow:hidden;font-family:system-ui,sans-serif;font-size
 }
 .tb-btn:hover{background:#e4f0e4;border-color:#a8c8a8}
 .tb-btn.active{background:#2a7a3a;color:#fff;border-color:#1a5a2a}
+.tb-select{
+  padding:4px 6px;border-radius:5px;border:1px solid #c8d8c8;background:#f5f9f5;
+  font-size:12px;color:#2a3a2a;cursor:pointer;outline:none;
+}
+.tb-select:hover{background:#e4f0e4;border-color:#a8c8a8}
 .tab-group{display:flex;border:1px solid #c8d8c8;border-radius:5px;overflow:hidden}
 .tab-group .tb-btn{border:none;border-radius:0;border-right:1px solid #c8d8c8;margin:0}
 .tab-group .tb-btn:last-child{border-right:none}
@@ -23,7 +29,7 @@ html,body{height:100%;overflow:hidden;font-family:system-ui,sans-serif;font-size
 #coord-display{margin-left:auto;font-size:11px;color:#6a8a6a;min-width:130px;text-align:right}
 
 /* ── MAIN AREA ── */
-#main{display:flex;flex:1;overflow:hidden;height:calc(100vh - 44px)}
+#main{display:flex;flex:1;min-height:0;overflow:hidden}
 
 /* ── CANVAS ── */
 #canvas-wrap{flex:1;position:relative;overflow:hidden;background:#d4edda;cursor:crosshair}

@@ -30,6 +30,9 @@ function cellToWorld(cx, cy) {
 }
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
+// Pixels de tela por metro — base para decidir o que ainda é legível
+function pixelsPerMeter() { return state.zoom * CELL_PX / CELL_M; }
+
 function zoomAt(sx, sy, factor) {
   const newZoom = clamp(state.zoom * factor, MIN_ZOOM, MAX_ZOOM);
   const wx = (sx * dpr - state.panX) / state.zoom;
