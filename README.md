@@ -162,6 +162,7 @@ ChacaraMapa/
 │   ├── utilities.js        ← instalações (água, energia, ar)
 │   ├── merge.js            ← algoritmo de união de polígonos (Greiner-Hormann)
 │   ├── tools.js            ← gerenciamento de ferramentas ativas
+│   ├── dialogs.js          ← diálogo de confirmação, avisos e a tecla Esc
 │   ├── sidebar.js          ← painel lateral, legenda, grade
 │   ├── satellite.js        ← carregamento/remoção de foto de satélite
 │   ├── persistence.js      ← salvar/carregar JSON, localStorage, autosave

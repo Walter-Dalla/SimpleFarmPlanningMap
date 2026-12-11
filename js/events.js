@@ -512,6 +512,8 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { e.preventDefault(); closeShortcuts(); }
     return;
   }
+  // Com um diálogo modal aberto, os atalhos do mapa (Ctrl+Z e Ctrl+S inclusive) não agem
+  if (overlayOpen()) return;
 
   if (e.ctrlKey || e.metaKey) {
     const k = e.key.toLowerCase();
