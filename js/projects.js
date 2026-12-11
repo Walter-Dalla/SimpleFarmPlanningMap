@@ -101,6 +101,38 @@ function setActiveProject(id) {
   return true;
 }
 
+// ── Visibilidade por projeto ──
+// Objeto escondido pelo olho do projeto dele (ou do mapa base, quando não tem
+// projeto). Vale por cima das camadas: escondido não é desenhado nem clicado.
+function objectHiddenByProject(shape) {
+  const id = shape ? (shape.projectId ?? null) : null;
+  if (id === null) return state.baseVisible === false;
+  const p = projectById(id);
+  return !!p && p.visible === false;
+}
+
+// Olho do mapa base: estado de vista, como as camadas (não é salvo nem desfeito)
+function setBaseVisible(on) {
+  state.baseVisible = !!on;
+  scheduleRender();
+  renderSidebar();
+}
+
+// Etiquetas com o nome do projeto no mapa: uma por projeto carregado e visível
+// que tem forma ou círculo à vista, presa à primeira delas. Com menos de dois
+// projetos assim, nenhuma (não há o que distinguir).
+function projectTagTargets() {
+  const formas = [...getVisiblePolygons(), ...getVisibleCircles()];
+  const alvos = [];
+  state.projects.forEach(p => {
+    if (p.visible === false || p.loaded === false) return;
+    const shape = formas.find(s => s.projectId === p.id);
+    if (!shape) return;
+    alvos.push({ shape, name: p.name, alt: p.id !== state.activeProjectId });
+  });
+  return alvos.length < 2 ? [] : alvos;
+}
+
 // ── Regra: tudo que é Futuro fica em um projeto ──
 // Projeto para um objeto da camada tab: null fora do Futuro; senão o ativo, o
 // primeiro da lista ou um "Projeto N" novo (o nome é pedido num aviso).

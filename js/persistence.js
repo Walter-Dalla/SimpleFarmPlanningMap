@@ -117,7 +117,8 @@ function migrateLegacyGrid(data) {
 function deserializeState(data) {
   if (!data || (data.version !== 1 && data.version !== 2)) { alert('Formato de arquivo inválido.'); return; }
   migrateLegacyGrid(data);
-  state.polygons = (data.polygons || []).map(p => Object.assign(createPolygon(p.vertices, p), p));
+  state.baseVisible = true;
+  state.polygons =(data.polygons || []).map(p => Object.assign(createPolygon(p.vertices, p), p));
   state.circles = (data.circles || []).map(c => Object.assign({ showMeasures: false, wall: defaultWall() }, c));
   state.rulers = (data.rulers || []).map(r => createRuler(r.a, r.b, r));
   state.doors = (data.doors || []).map(d => createDoor(d.a, d.b, d));

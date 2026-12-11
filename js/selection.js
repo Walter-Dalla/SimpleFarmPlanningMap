@@ -74,9 +74,9 @@ function shapeBBox(sel) {
 function shapeIsVisible(sel) {
   if (sel.type === 'polygon') return getVisiblePolygons().indexOf(sel.shape) !== -1;
   if (sel.type === 'circle') return getVisibleCircles().indexOf(sel.shape) !== -1;
-  if (sel.type === 'ruler') return state.activeLayers.reguas;
+  if (sel.type === 'ruler') return !!state.activeLayers.reguas && !objectHiddenByProject(sel.shape);
   if (sel.type === 'door') return doorIsVisible(sel.shape);
-  return state.activeLayers.instalacoes;
+  return !!state.activeLayers.instalacoes && !objectHiddenByProject(sel.shape);
 }
 
 function todasAsFormas() {

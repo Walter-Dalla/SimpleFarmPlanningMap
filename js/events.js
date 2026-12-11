@@ -304,7 +304,7 @@ canvas.addEventListener('mousedown', e => {
     // Pontas do segmento selecionado (régua ou porta) têm prioridade
     const selSeg = findShapeById(state.selectedId);
     if (selSeg && (selSeg.type === 'ruler' || selSeg.type === 'door')) {
-      const visivel = selSeg.type === 'door' ? doorIsVisible(selSeg.shape) : state.activeLayers.reguas;
+      const visivel = shapeIsVisible(selSeg);
       const ep = visivel && (selSeg.type === 'door'
         ? doorEndpointHit(selSeg.shape, fx, fy)
         : rulerEndpointHit(selSeg.shape, fx, fy));
@@ -326,7 +326,7 @@ canvas.addEventListener('mousedown', e => {
     }
 
     const selU = state.utilities.find(u => u.id === state.selectedId);
-    if (selU && state.activeLayers.instalacoes) {
+    if (selU && shapeIsVisible({ type: 'utility', shape: selU })) {
       const vi = utilityVertexHit(selU, fx, fy);
       if (vi !== null) {
         state.utilDrag = { active: true, id: selU.id, vertexIndex: vi, startCell: cell, startPoints: selU.points.map(p => ({ ...p })), pushed: false };

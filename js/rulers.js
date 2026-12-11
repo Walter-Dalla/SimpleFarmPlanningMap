@@ -56,6 +56,7 @@ function rulerHitTest(cx, cy) {
   const tol = cellTolerance(7);
   for (let i = state.rulers.length - 1; i >= 0; i--) {
     const r = state.rulers[i];
+    if (objectHiddenByProject(r)) continue;
     if (distPointToSegment(cx, cy, r.a.x, r.a.y, r.b.x, r.b.y) <= tol) return r;
   }
   return null;
