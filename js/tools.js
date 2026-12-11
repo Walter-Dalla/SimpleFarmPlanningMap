@@ -44,3 +44,17 @@ function setLayerMode(m) {
   });
   scheduleRender();
 }
+
+// Diálogo "Todos os atalhos"
+function openShortcuts() {
+  document.getElementById('shortcuts').style.display = '';
+  document.getElementById('btn-shortcuts-close').focus();
+}
+
+function closeShortcuts() {
+  document.getElementById('shortcuts').style.display = 'none';
+}
+
+function shortcutsOpen() {
+  return document.getElementById('shortcuts').style.display !== 'none';
+}
