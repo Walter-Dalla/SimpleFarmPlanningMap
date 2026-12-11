@@ -87,28 +87,36 @@ function saveTargetWritten(target) {
   else state.dirty = false;
 }
 
-// Grava um alvo { name, data, projectId }. Resolve false quando o dono desistiu
-// na janela de salvar.
-async function writeSaveTarget(target) {
-  if (hasFilePicker()) {
-    if (!_fileHandles[target.name]) {
+// Grava um alvo { name, data, projectId }. Devolve 'written' (pelo handle),
+// 'downloaded' (baixado) ou 'cancel' (o dono fechou a janela de salvar).
+// opts.download pula a janela e baixa direto.
+async function writeSaveTarget(target, opts) {
+  if (hasFilePicker() && !(opts && opts.download)) {
+    let handle = _fileHandles[target.name];
+    if (!handle) {
       try {
-        _fileHandles[target.name] = await window.showSaveFilePicker({
+        handle = await window.showSaveFilePicker({
           suggestedName: target.name,
           types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }]
         });
-      } catch (e) { return false; }
+        _fileHandles[target.name] = handle;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return 'cancel';
+        handle = null; // sem a janela (ex.: falta o clique do dono): baixa o arquivo
+      }
     }
-    try {
-      const w = await _fileHandles[target.name].createWritable();
-      await w.write(JSON.stringify(target.data, null, 2)); await w.close();
-      saveTargetWritten(target);
-      return true;
-    } catch (e) { delete _fileHandles[target.name]; }
+    if (handle) {
+      try {
+        const w = await handle.createWritable();
+        await w.write(JSON.stringify(target.data, null, 2)); await w.close();
+        saveTargetWritten(target);
+        return 'written';
+      } catch (e) { delete _fileHandles[target.name]; }
+    }
   }
   downloadJSON(target.name, target.data);
   saveTargetWritten(target);
-  return true;
+  return 'downloaded';
 }
 
 let _saveToastAnswer = null; // resolve do aviso "Salvar vai baixar" aberto
@@ -133,13 +141,19 @@ function askSaveDownloads(targets) {
   });
 }
 
-// Salvar: os projetos alterados primeiro, chacara.json por último. Resolve
+// Salvar: os projetos alterados e chacara.json (último nos downloads). Resolve
 // quando gravou tudo ou o dono desistiu.
 async function saveToJSON() {
   const targets = saveTargets();
   if (!hasFilePicker() && targets.length > 1 && !(await askSaveDownloads(targets))) return;
-  for (const t of targets) {
-    if (!(await writeSaveTarget(t))) break;
+  // Com a janela de arquivos, o base vai primeiro: só a primeira janela tem
+  // garantido o clique do dono. Se uma janela falha, o resto é baixado.
+  const ordem = hasFilePicker() ? [targets[targets.length - 1], ...targets.slice(0, -1)] : targets;
+  let baixar = false;
+  for (const t of ordem) {
+    const r = await writeSaveTarget(t, { download: baixar });
+    if (r === 'cancel') break;
+    if (r === 'downloaded') baixar = true;
   }
   renderSidebar();
 }
