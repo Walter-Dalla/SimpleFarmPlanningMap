@@ -192,6 +192,9 @@ function adoptOrphanObjects() {
     state.projects.push(destino);
   }
   orfaos.forEach(o => { o.shape.projectId = destino.id; });
+  // grava a migração, senão ela (e o aviso) voltam a cada carga
+  state.dirty = true;
+  scheduleAutosave();
   const ids = orfaos.map(o => o.shape.id);
   const n = orfaos.length;
   showToast({
