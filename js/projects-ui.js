@@ -79,6 +79,8 @@ function renderProjectPanel() {
   const anterior = renamingProjectId ? projectRowEl(renamingProjectId) : null;
   const emEdicao = anterior && anterior.querySelector('.pj-rename') ? anterior : null;
   const tinhaFoco = !!emEdicao && emEdicao.contains(document.activeElement);
+  // o menu da linha não sobrevive à lista nova
+  projectMenu = null;
   list.innerHTML = projectPanelRows().map(projectRowHtml).join('');
   if (emEdicao) {
     projectRowEl(renamingProjectId).replaceWith(emEdicao);
@@ -89,9 +91,9 @@ function renderProjectPanel() {
   if (!state.projects.length) closeToast('project-name');
 }
 
-// Recalcula agora as etiquetas Alterado
+// Recalcula agora as etiquetas Alterado (com o menu de uma linha aberto, espera a próxima vez)
 function refreshProjectTags() {
-  renderProjectPanel();
+  if (!projectMenuOpen()) renderProjectPanel();
 }
 
 // ── Novo projeto e renomear no lugar ──
@@ -153,17 +155,152 @@ function toggleProjectEye(id) {
   if (p) setProjectVisible(id, p.visible === false);
 }
 
+// ── Menu da linha ──
+// Menu aberto: { id, el } (o elemento só existe enquanto está aberto)
+let projectMenu = null;
+
+// Itens do menu; 'sep' é o separador
+function projectMenuItems(p) {
+  if (!isProjectLoaded(p)) {
+    return [{ act: 'locate', label: 'Localizar arquivo…' }, 'sep', { act: 'delete', label: 'Excluir…', danger: true }];
+  }
+  return [
+    { act: 'rename', label: 'Renomear' },
+    { act: 'save', label: 'Salvar' },
+    { act: 'unload', label: 'Remover do mapa' },
+    'sep',
+    { act: 'delete', label: 'Excluir…', danger: true }
+  ];
+}
+
+function projectMenuOpen() {
+  return !!projectMenu && document.contains(projectMenu.el);
+}
+
+function openProjectMenu(id) {
+  closeProjectMenu(false);
+  const p = projectById(id);
+  const li = p ? projectRowEl(id) : null;
+  if (!li) return;
+  const menu = document.createElement('div');
+  menu.className = 'card menu';
+  menu.setAttribute('role', 'menu');
+  projectMenuItems(p).forEach(item => {
+    if (item === 'sep') {
+      const sep = document.createElement('div');
+      sep.className = 'menu-sep';
+      menu.append(sep);
+      return;
+    }
+    const b = document.createElement('button');
+    b.className = 'menu-item' + (item.danger ? ' danger' : '');
+    b.dataset.act = item.act;
+    b.setAttribute('role', 'menuitem');
+    b.textContent = item.label;
+    menu.append(b);
+  });
+  li.append(menu);
+  const more = li.querySelector('.pj-more');
+  more.classList.add('is-open');
+  more.setAttribute('aria-expanded', 'true');
+  projectMenu = { id, el: menu };
+  menu.querySelector('.menu-item').focus();
+}
+
+// devolverFoco: o foco volta ao botão "Mais ações" da linha
+function closeProjectMenu(devolverFoco) {
+  if (!projectMenu) return;
+  const el = projectMenu.el;
+  projectMenu = null;
+  const li = el.parentElement;
+  el.remove();
+  const more = li && li.querySelector('.pj-more');
+  if (!more) return;
+  more.classList.remove('is-open');
+  more.setAttribute('aria-expanded', 'false');
+  if (devolverFoco && document.contains(more)) more.focus();
+}
+
+// Setas, Home e End andam entre os itens do menu aberto
+function moveProjectMenuFocus(key) {
+  const itens = [...projectMenu.el.querySelectorAll('.menu-item')];
+  const i = itens.indexOf(document.activeElement);
+  let j;
+  if (key === 'Home') j = 0;
+  else if (key === 'End') j = itens.length - 1;
+  else if (key === 'ArrowDown') j = i < 0 ? 0 : (i + 1) % itens.length;
+  else j = i < 0 ? itens.length - 1 : (i - 1 + itens.length) % itens.length;
+  itens[j].focus();
+}
+
+function runProjectAction(act, id) {
+  if (act === 'rename') startProjectRename(id);
+  else if (act === 'save') saveProject(id);
+  else if (act === 'unload') askUnloadProject(id);
+  else if (act === 'locate') triggerLoadProject();
+  else if (act === 'delete') askDeleteProject(id);
+}
+
+// Sem alteração pendente sai na hora; com alteração, pergunta antes
+function askUnloadProject(id) {
+  const p = projectById(id);
+  if (!p) return;
+  if (!projectChanged(id)) { unloadProject(id); return; }
+  askConfirm({
+    title: 'Remover “' + p.name + '” do mapa?',
+    text: 'Este projeto tem alterações não salvas. Se remover agora, elas se perdem.',
+    ok: 'Remover do mapa',
+    danger: true
+  }).then(ok => { if (ok) unloadProject(id); });
+}
+
+async function askDeleteProject(id) {
+  const p = projectById(id);
+  if (!p) return;
+  const ok = await askConfirm({
+    title: 'Excluir “' + p.name + '”?',
+    text: deleteProjectText(projectObjects(id).length, 0),
+    ok: 'Excluir projeto',
+    danger: true
+  });
+  if (ok) deleteProject(id);
+}
+
+// Texto da confirmação de excluir: n elementos e f fotos do projeto
+function deleteProjectText(n, f) {
+  const fim = ' O arquivo salvo no seu computador não é apagado.';
+  if (!n && !f) return 'Este projeto sai da lista.' + fim;
+  const partes = [];
+  if (n) partes.push(n === 1 ? 'o elemento' : 'os ' + n + ' elementos');
+  if (f) partes.push(f === 1 ? 'a foto' : 'as ' + f + ' fotos');
+  const sujeito = partes.join(' e ');
+  const verbo = partes.length > 1 || n > 1 || f > 1 ? 'saem' : 'sai';
+  return sujeito.charAt(0).toUpperCase() + sujeito.slice(1) + ' deste projeto ' + verbo + ' do mapa e da lista.' + fim;
+}
+
 (function ligarListaDeProjetos() {
   const list = document.getElementById('pj-list');
   list.addEventListener('click', e => {
     const li = e.target.closest('.pj');
     if (!li || !list.contains(li)) return;
     const id = li.dataset.id || null;
-    if (e.target.closest('.pj-eye')) toggleProjectEye(id);
+    const item = e.target.closest('.menu-item');
+    if (item) {
+      closeProjectMenu(true);
+      runProjectAction(item.dataset.act, id);
+    } else if (e.target.closest('.pj-more')) {
+      if (projectMenu && projectMenu.id === id) closeProjectMenu(true);
+      else openProjectMenu(id);
+    } else if (e.target.closest('.pj-eye')) toggleProjectEye(id);
     else if (e.target.closest('.pj-pick')) setActiveProject(id);
     else if (e.target.closest('.pj-sub .link')) triggerLoadProject();
   });
   list.addEventListener('keydown', e => {
+    if (projectMenu && projectMenu.el.contains(e.target)) {
+      if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) { e.preventDefault(); moveProjectMenuFocus(e.key); }
+      else if (e.key === 'Tab') closeProjectMenu(false);
+      return;
+    }
     if (!e.target.classList.contains('pj-rename')) return;
     if (e.key === 'Enter') { e.preventDefault(); commitProjectRename(e.target); }
     else if (e.key === 'Escape') { e.preventDefault(); cancelProjectRename(); }
@@ -179,3 +316,13 @@ onDocChange(() => {
 
 registerSidebarPart(renderProjectPanel);
 registerEscape(() => projectRenameOpen() && !dialogOpen(), cancelProjectRename);
+registerEscape(projectMenuOpen, () => closeProjectMenu(true));
+
+// Clique fora do menu (e fora do botão que o abriu) fecha
+document.addEventListener('click', e => {
+  if (!projectMenu) return;
+  const li = projectMenu.el.parentElement;
+  const more = li && li.querySelector('.pj-more');
+  if (projectMenu.el.contains(e.target) || (more && more.contains(e.target))) return;
+  closeProjectMenu(false);
+});
