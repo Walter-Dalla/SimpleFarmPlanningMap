@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa da Chácara — Espécies</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600&display=swap">
+<link rel="stylesheet" href="novo.css">
+</head>
+<body class="v2">
+<div class="shell frame">
+<header class="topbar">
+<div class="brand"><span class="brand-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19l5-9 4 5 3-4 4 8z"></path></svg></span><div><h1 class="brand-name">Mapa da Chácara</h1><span class="muted small">1 projeto com alterações não salvas</span></div></div>
+<div class="seg" role="group" aria-label="Camada visível"><button class="seg-btn is-on" aria-pressed="true">Ambos</button><button class="seg-btn" aria-pressed="false">Atual</button><button class="seg-btn" aria-pressed="false">Futuro</button></div>
+<div class="row"><button class="icon-btn" aria-label="Desfazer (Ctrl+Z)" title="Desfazer (Ctrl+Z)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"></path></svg></button><button class="icon-btn" aria-label="Refazer (Ctrl+Y)" title="Refazer (Ctrl+Y)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"></path></svg></button><button class="btn">Carregar</button><button class="btn primary">Salvar tudo</button></div>
+</header>
+<div class="workspace">
+<aside class="side left" aria-label="Projetos e camadas">
+<div class="section">
+<div class="section-head"><h2 class="section-title">Projetos</h2><button class="icon-btn" aria-label="Novo projeto" title="Novo projeto"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></div>
+<ul class="pj-list">
+<li class="pj">
+<button class="icon-btn" aria-pressed="true" aria-label="Ocultar do mapa"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button>
+<div class="pj-body">
+<button class="pj-pick" title="Tornar este o projeto ativo"><span class="pj-name">Mapa base</span></button>
+<span class="pj-sub">9 objetos · o que já existe no terreno</span>
+</div>
+
+
+</li>
+<li class="pj is-active">
+<button class="icon-btn" aria-pressed="true" aria-label="Ocultar do mapa"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button>
+<div class="pj-body">
+<button class="pj-pick" title="Tornar este o projeto ativo"><span class="pj-name">Pomar novo</span><span class="tag active">Ativo</span></button>
+<span class="pj-sub">12 objetos · <button class="link">3 fotos</button></span>
+</div>
+<button class="icon-btn" aria-label="Mais ações"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></button>
+
+</li>
+<li class="pj">
+<button class="icon-btn" aria-pressed="true" aria-label="Ocultar do mapa"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button>
+<div class="pj-body">
+<button class="pj-pick" title="Tornar este o projeto ativo"><span class="pj-name">Horta e canteiros</span><span class="tag changed">Alterado</span></button>
+<span class="pj-sub">7 objetos · <button class="link">Adicionar foto…</button></span>
+</div>
+<button class="icon-btn" aria-label="Mais ações"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></button>
+
+</li>
+</ul>
+
+<div class="pj-actions"><button class="btn primary grow">Novo projeto</button><button class="btn grow">Carregar…</button></div>
+</div>
+<div class="section">
+<div class="section-head"><h2 class="section-title">Mostrar no mapa</h2></div>
+<div class="cat-list">
+<div class="cat"><span class="cat-swatch sw-construcao"></span><span class="cat-name">Construção</span><span class="muted small">1</span><button class="icon-btn" aria-pressed="true" aria-label="Mostrar Construção"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button></div>
+<div class="cat"><span class="cat-swatch sw-arvore"></span><span class="cat-name">Árvores</span><span class="muted small">6</span><button class="icon-btn" aria-pressed="true" aria-label="Mostrar Árvores"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button></div>
+<div class="cat"><span class="cat-swatch sw-regua"></span><span class="cat-name">Réguas</span><span class="muted small">1</span><button class="icon-btn" aria-pressed="true" aria-label="Mostrar Réguas"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button></div>
+<div class="cat"><span class="cat-swatch sw-instal"></span><span class="cat-name">Instalações</span><span class="muted small">1</span><button class="icon-btn" aria-pressed="true" aria-label="Mostrar Instalações"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button></div>
+<div class="cat"><span class="cat-swatch sw-foto"></span><span class="cat-name">Fotos</span><span class="muted small">3</span><button class="icon-btn" aria-pressed="true" aria-label="Mostrar Fotos"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button></div>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><h2 class="section-title">Espécies</h2></div>
+<div class="row between"><span class="muted">5 espécies cadastradas</span><button class="btn">Abrir catálogo</button></div>
+</div>
+</aside>
+<main class="stage">
+<div class="card tool-rail" role="toolbar" aria-label="Ferramentas">
+<button class="tool is-on" aria-label="Selecionar (S)" title="Selecionar (S)" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 2-2 6z"></path></svg></button>
+<button class="tool" aria-label="Polígono (D)" title="Polígono (D)" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 6-3 10H7L4 9z"></path></svg></button>
+<button class="tool" aria-label="Círculo (C)" title="Círculo (C)" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z"></path></svg></button>
+<button class="tool" aria-label="Régua (R)" title="Régua (R)" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17L17 4l3 3L7 20zM8 13l2 2M11 10l2 2M14 7l2 2"></path></svg></button>
+<button class="tool" aria-label="Porta (O)" title="Porta (O)" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V4h8v16M4 20h16M11 12h.01"></path></svg></button>
+<button class="tool" aria-label="Instalação: água, energia ou ar (T)" title="Instalação: água, energia ou ar (T)" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15c3 0 3-6 6.5-6s3 6 6.5 6 3-6 7-6"></path></svg></button>
+<button class="tool" aria-label="Foto (F)" title="Foto (F)" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7z"></path></svg></button>
+<button class="tool" aria-label="Mover mapa (Espaço)" title="Mover mapa (Espaço)" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"></path></svg></button>
+</div>
+<button class="card target" title="Trocar o projeto ativo"><span class="muted">Desenhando em</span><span class="target-name">Pomar novo</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+<div class="plot">
+<span class="edge top">Frente · Rua Adolfo Germano Rogge</span>
+<span class="edge bottom">Fundo · Vizinho Campo de Futebol</span>
+<div class="shape rect k-construcao s-casa"><span class="shape-label">Casa</span></div>
+<div class="shape round k-frutifera s-mangueira is-selected"><span class="shape-label">Mangueira</span></div>
+<div class="shape round k-arvore s-ipe"><span class="shape-label">Ipê</span></div>
+<div class="shape rect k-plantio s-horta"><span class="shape-label">Horta</span></div>
+<div class="shape rect k-plantio futuro s-canteiro"><span class="shape-label">Canteiro</span></div>
+<div class="shape round k-frutifera futuro s-p1"><span class="shape-label">Laranja</span></div>
+<div class="shape round k-frutifera futuro s-p2"><span class="shape-label">Limão</span></div>
+<div class="shape round k-frutifera futuro s-p3"><span class="shape-label">Jabuticaba</span></div>
+<div class="shape round k-frutifera futuro s-p4"><span class="shape-label">Acerola</span></div>
+<div class="m-pipe" title="Instalação de água"></div>
+<div class="m-ruler"><span class="shape-label">13,1 m</span></div>
+
+<div class="p-card"><div class="card sp-card"><span class="sp-card-name">Mangueira do portão</span><dl><dt>Popular</dt><dd>Mangueira</dd><dt>Científico</dt><dd class="sci">Mangifera indica</dd><dt>Família</dt><dd>Anacardiaceae</dd><dt>Tipo</dt><dd>Árvore frutífera</dd></dl></div></div>
+</div>
+<div class="card zoom"><button class="icon-btn" aria-label="Diminuir zoom">−</button><span class="zoom-val">100%</span><button class="icon-btn" aria-label="Aumentar zoom">+</button><button class="btn">Ajustar</button></div>
+</main>
+<aside class="side right" aria-label="Propriedades">
+<div class="section">
+<div class="seg full" role="tablist"><button class="seg-btn" role="tab" aria-selected="false">Elemento</button><button class="seg-btn is-on" role="tab" aria-selected="true">Planta</button></div>
+<div class="field"><span class="field-label">Espécie</span><button class="input combo" aria-haspopup="listbox"><span>Mangueira</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+<label class="field"><span class="field-label">Nome popular</span><input class="input" type="text" value="Mangueira"></label>
+<label class="field"><span class="field-label">Nome científico</span><input class="input" type="text" value="Mangifera indica" placeholder="Opcional"></label>
+<div class="row"><label class="field"><span class="field-label">Família</span><input class="input" type="text" value="Anacardiaceae" placeholder="Opcional"></label><label class="field"><span class="field-label">Tipo</span><input class="input" type="text" value="Árvore frutífera" placeholder="Opcional"></label></div>
+<label class="field"><span class="field-label">Notas da espécie</span><textarea class="input" placeholder="Época de plantio, espaçamento, cuidados…"></textarea></label>
+<div class="kv"><span class="muted small">2 plantas desta espécie</span><button class="link">ver todas</button></div>
+<p class="muted small">O que você muda aqui vale para todas as plantas desta espécie.</p>
+</div>
+</aside>
+</div>
+<footer class="statusbar"><span><b>S</b> Selecionar · <b>D</b> Polígono · <b>C</b> Círculo · <b>R</b> Régua · <b>O</b> Porta · <b>T</b> Instalação · <b>F</b> Foto · <b>Espaço</b> Mover · <button class="link">Todos os atalhos</button></span><span>Terreno 40 × 50 m · grade de 10 cm</span></footer>
+</div>
+<div class="sheet">
+<h2 class="sheet-title">Espécies — estados</h2>
+<div class="state"><div class="state-cap">Seletor de espécie — aberto, com busca</div><div class="state-box">
+<div class="panel-frag"><div class="section"><div class="field"><span class="field-label">Espécie</span><button class="input combo is-open" aria-haspopup="listbox"><span>Mangueira</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button></div>
+<div class="card combo-pop"><input class="input" type="text" value="man" aria-label="Buscar espécie">
+<button class="combo-item is-current"><span>Mangueira</span><span class="sci muted small">Mangifera indica</span></button>
+<button class="combo-item"><span>Mandioca</span><span class="sci muted small">Manihot esculenta</span></button>
+<button class="combo-item"><span>Manjericão</span><span class="sci muted small">Ocimum basilicum</span></button>
+<button class="combo-item combo-new"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Nova espécie…</button></div></div></div>
+</div></div>
+<div class="state"><div class="state-cap">Planta sem espécie</div><div class="state-box">
+<div class="panel-frag"><div class="section">
+<div class="seg full" role="tablist"><button class="seg-btn" role="tab" aria-selected="false">Elemento</button><button class="seg-btn is-on" role="tab" aria-selected="true">Planta</button></div>
+<div class="field"><span class="field-label">Espécie</span><button class="input combo is-placeholder" aria-haspopup="listbox"><span>Sem espécie</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+<p class="muted small">Escolha uma espécie para ver e editar os dados desta planta. Os dados são digitados uma vez e valem para todas as plantas da espécie.</p>
+</div></div>
+</div></div>
+<div class="state"><div class="state-cap">Espécie com campos opcionais vazios</div><div class="state-box">
+<div class="panel-frag"><div class="section">
+<div class="seg full" role="tablist"><button class="seg-btn" role="tab" aria-selected="false">Elemento</button><button class="seg-btn is-on" role="tab" aria-selected="true">Planta</button></div>
+<div class="field"><span class="field-label">Espécie</span><button class="input combo" aria-haspopup="listbox"><span>Jabuticabeira</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+<label class="field"><span class="field-label">Nome popular</span><input class="input" type="text" value="Jabuticabeira"></label>
+<label class="field"><span class="field-label">Nome científico</span><input class="input" type="text" value="" placeholder="Opcional"></label>
+<div class="row"><label class="field"><span class="field-label">Família</span><input class="input" type="text" value="" placeholder="Opcional"></label><label class="field"><span class="field-label">Tipo</span><input class="input" type="text" value="" placeholder="Opcional"></label></div>
+<label class="field"><span class="field-label">Notas da espécie</span><textarea class="input" placeholder="Época de plantio, espaçamento, cuidados…"></textarea></label>
+<div class="kv"><span class="muted small">1 planta desta espécie</span></div>
+<p class="muted small">O que você muda aqui vale para todas as plantas desta espécie.</p>
+</div></div>
+</div></div>
+<div class="state"><div class="state-cap">Nova espécie — nome duplicado</div><div class="state-box">
+<div class="panel-frag"><div class="section">
+<div class="seg full" role="tablist"><button class="seg-btn" role="tab" aria-selected="false">Elemento</button><button class="seg-btn is-on" role="tab" aria-selected="true">Planta</button></div>
+<div class="field"><span class="field-label">Espécie</span><button class="input combo" aria-haspopup="listbox"><span>Nova espécie</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+<label class="field"><span class="field-label">Nome popular</span><input class="input is-invalid" type="text" value="Mangueira"><span class="field-error">Já existe uma espécie chamada “Mangueira”. <button class="link">Usar a existente</button></span></label>
+<label class="field"><span class="field-label">Nome científico</span><input class="input" type="text" value="" placeholder="Opcional"></label>
+<div class="row"><label class="field"><span class="field-label">Família</span><input class="input" type="text" value="" placeholder="Opcional"></label><label class="field"><span class="field-label">Tipo</span><input class="input" type="text" value="" placeholder="Opcional"></label></div>
+<label class="field"><span class="field-label">Notas da espécie</span><textarea class="input" placeholder="Época de plantio, espaçamento, cuidados…"></textarea></label>
+<div class="kv"><span class="muted small">Ainda não salva</span></div>
+<p class="muted small">O que você muda aqui vale para todas as plantas desta espécie.</p>
+</div></div>
+</div></div>
+<div class="state"><div class="state-cap">Cartão no mapa — completo, só nome popular, sem espécie</div><div class="state-box stack">
+<div class="card sp-card"><span class="sp-card-name">Mangueira do portão</span><dl><dt>Popular</dt><dd>Mangueira</dd><dt>Científico</dt><dd class="sci">Mangifera indica</dd><dt>Família</dt><dd>Anacardiaceae</dd><dt>Tipo</dt><dd>Árvore frutífera</dd></dl></div>
+<div class="card sp-card"><span class="sp-card-name">Jabuticaba</span><dl><dt>Popular</dt><dd>Jabuticabeira</dd></dl></div>
+<div class="card sp-card"><span class="sp-card-name">Árvore do fundo</span><span class="muted small">Sem espécie definida</span></div>
+</div></div>
+<div class="state"><div class="state-cap">Seleção múltipla — Definir espécie…</div><div class="state-box dim">
+<div class="card dialog"><h3 class="dialog-title">Definir espécie para 3 plantas</h3><div class="field"><span class="field-label">Espécie</span><button class="input combo" aria-haspopup="listbox"><span>Laranjeira</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div><div class="row end"><button class="btn">Cancelar</button><button class="btn primary">Aplicar</button></div></div>
+</div></div>
+<div class="state span-2"><div class="state-cap">Catálogo de espécies — lista e exclusão de espécie em uso</div><div class="state-box dim">
+<div class="card dialog wide"><div class="row between"><h3 class="dialog-title">Espécies</h3><button class="icon-btn" aria-label="Fechar"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<table class="table">
+<thead><tr><th scope="col">Espécie</th><th scope="col" class="kind">Tipo</th><th scope="col" class="num">Plantas</th><th scope="col" class="acts"><br></th></tr></thead>
+<tbody>
+<tr><th scope="row">Alface <span class="sci muted">Lactuca sativa</span></th><td class="kind">Hortaliça</td><td class="num">1</td><td class="acts"><div class="acts-row"><button class="link">Editar</button><button class="link">Excluir</button></div></td></tr>
+<tr><th scope="row">Ipê-amarelo <span class="sci muted">Handroanthus albus</span></th><td class="kind">Árvore</td><td class="num">1</td><td class="acts"><div class="acts-row"><button class="link">Editar</button><button class="link">Excluir</button></div></td></tr>
+<tr><th scope="row">Jabuticabeira</th><td class="kind"><span class="muted">—</span></td><td class="num">1</td><td class="acts"><div class="acts-row"><button class="link">Editar</button><button class="link">Excluir</button></div></td></tr>
+<tr><th scope="row">Laranjeira <span class="sci muted">Citrus × sinensis</span></th><td class="kind">Árvore frutífera</td><td class="num">0</td><td class="acts"><div class="acts-row"><button class="link">Editar</button><button class="link">Excluir</button></div></td></tr>
+<tr class="is-target"><th scope="row">Mangueira <span class="sci muted">Mangifera indica</span></th><td class="kind">Árvore frutífera</td><td class="num">2</td><td class="acts"><div class="acts-row"><button class="link">Editar</button><button class="link">Excluir</button></div></td></tr>
+</tbody>
+</table>
+<div class="alert"><span>“Mangueira” está em uso por 2 plantas. Se excluir, elas continuam no mapa, mas ficam sem espécie.</span><div class="row end"><button class="btn">Cancelar</button><button class="btn danger-solid">Excluir espécie</button></div></div>
+<div class="row"><button class="btn primary">Nova espécie…</button></div></div>
+</div></div>
+</div>
+</body>
+</html>

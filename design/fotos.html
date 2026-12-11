@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa da Chácara — Fotos no mapa</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600&display=swap">
+<link rel="stylesheet" href="novo.css">
+</head>
+<body class="v2">
+<div class="shell frame">
+<header class="topbar">
+<div class="brand"><span class="brand-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19l5-9 4 5 3-4 4 8z"></path></svg></span><div><h1 class="brand-name">Mapa da Chácara</h1><span class="muted small">1 projeto com alterações não salvas</span></div></div>
+<div class="seg" role="group" aria-label="Camada visível"><button class="seg-btn is-on" aria-pressed="true">Ambos</button><button class="seg-btn" aria-pressed="false">Atual</button><button class="seg-btn" aria-pressed="false">Futuro</button></div>
+<div class="row"><button class="icon-btn" aria-label="Desfazer (Ctrl+Z)" title="Desfazer (Ctrl+Z)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"></path></svg></button><button class="icon-btn" aria-label="Refazer (Ctrl+Y)" title="Refazer (Ctrl+Y)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"></path></svg></button><button class="btn">Carregar</button><button class="btn primary">Salvar tudo</button></div>
+</header>
+<div class="workspace">
+<aside class="side left" aria-label="Projetos e camadas">
+<div class="section">
+<div class="section-head"><h2 class="section-title">Projetos</h2><button class="icon-btn" aria-label="Novo projeto" title="Novo projeto"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></div>
+<ul class="pj-list">
+<li class="pj">
+<button class="icon-btn" aria-pressed="true" aria-label="Ocultar do mapa"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button>
+<div class="pj-body">
+<button class="pj-pick" title="Tornar este o projeto ativo"><span class="pj-name">Mapa base</span></button>
+<span class="pj-sub">9 objetos · o que já existe no terreno</span>
+</div>
+
+
+</li>
+<li class="pj is-active">
+<button class="icon-btn" aria-pressed="true" aria-label="Ocultar do mapa"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button>
+<div class="pj-body">
+<button class="pj-pick" title="Tornar este o projeto ativo"><span class="pj-name">Pomar novo</span><span class="tag active">Ativo</span></button>
+<span class="pj-sub">12 objetos · <button class="link">3 fotos</button></span>
+</div>
+<button class="icon-btn" aria-label="Mais ações"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></button>
+
+</li>
+<li class="pj">
+<button class="icon-btn" aria-pressed="true" aria-label="Ocultar do mapa"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button>
+<div class="pj-body">
+<button class="pj-pick" title="Tornar este o projeto ativo"><span class="pj-name">Horta e canteiros</span><span class="tag changed">Alterado</span></button>
+<span class="pj-sub">7 objetos · <button class="link">Adicionar foto…</button></span>
+</div>
+<button class="icon-btn" aria-label="Mais ações"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></button>
+
+</li>
+</ul>
+
+<div class="pj-actions"><button class="btn primary grow">Novo projeto</button><button class="btn grow">Carregar…</button></div>
+</div>
+<div class="section">
+<div class="section-head"><h2 class="section-title">Mostrar no mapa</h2></div>
+<div class="cat-list">
+<div class="cat"><span class="cat-swatch sw-construcao"></span><span class="cat-name">Construção</span><span class="muted small">1</span><button class="icon-btn" aria-pressed="true" aria-label="Mostrar Construção"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button></div>
+<div class="cat"><span class="cat-swatch sw-arvore"></span><span class="cat-name">Árvores</span><span class="muted small">6</span><button class="icon-btn" aria-pressed="true" aria-label="Mostrar Árvores"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button></div>
+<div class="cat"><span class="cat-swatch sw-regua"></span><span class="cat-name">Réguas</span><span class="muted small">1</span><button class="icon-btn" aria-pressed="true" aria-label="Mostrar Réguas"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button></div>
+<div class="cat"><span class="cat-swatch sw-instal"></span><span class="cat-name">Instalações</span><span class="muted small">1</span><button class="icon-btn" aria-pressed="true" aria-label="Mostrar Instalações"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button></div>
+<div class="cat"><span class="cat-swatch sw-foto"></span><span class="cat-name">Fotos</span><span class="muted small">3</span><button class="icon-btn" aria-pressed="true" aria-label="Mostrar Fotos"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button></div>
+</div>
+</div>
+</aside>
+<main class="stage">
+<div class="card tool-rail" role="toolbar" aria-label="Ferramentas">
+<button class="tool is-on" aria-label="Selecionar (S)" title="Selecionar (S)" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 2-2 6z"></path></svg></button>
+<button class="tool" aria-label="Polígono (D)" title="Polígono (D)" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 6-3 10H7L4 9z"></path></svg></button>
+<button class="tool" aria-label="Círculo (C)" title="Círculo (C)" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z"></path></svg></button>
+<button class="tool" aria-label="Régua (R)" title="Régua (R)" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17L17 4l3 3L7 20zM8 13l2 2M11 10l2 2M14 7l2 2"></path></svg></button>
+<button class="tool" aria-label="Porta (O)" title="Porta (O)" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V4h8v16M4 20h16M11 12h.01"></path></svg></button>
+<button class="tool" aria-label="Instalação: água, energia ou ar (T)" title="Instalação: água, energia ou ar (T)" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15c3 0 3-6 6.5-6s3 6 6.5 6 3-6 7-6"></path></svg></button>
+<button class="tool" aria-label="Foto (F)" title="Foto (F)" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7z"></path></svg></button>
+<button class="tool" aria-label="Mover mapa (Espaço)" title="Mover mapa (Espaço)" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"></path></svg></button>
+</div>
+<button class="card target" title="Trocar o projeto ativo"><span class="muted">Desenhando em</span><span class="target-name">Pomar novo</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+<div class="plot left">
+<span class="edge top">Frente · Rua Adolfo Germano Rogge</span>
+<span class="edge bottom">Fundo · Vizinho Campo de Futebol</span>
+<div class="shape rect k-construcao s-casa"><span class="shape-label">Casa</span></div>
+<div class="shape round k-frutifera s-mangueira"><span class="shape-label">Mangueira</span></div>
+<div class="shape round k-arvore s-ipe"><span class="shape-label">Ipê</span></div>
+<div class="shape rect k-plantio s-horta"><span class="shape-label">Horta</span></div>
+<div class="shape rect k-plantio futuro s-canteiro"><span class="shape-label">Canteiro</span></div>
+<div class="shape round k-frutifera futuro s-p1"><span class="shape-label">Laranja</span></div>
+<div class="shape round k-frutifera futuro s-p2"><span class="shape-label">Limão</span></div>
+<div class="shape round k-frutifera futuro s-p3"><span class="shape-label">Jabuticaba</span></div>
+<div class="shape round k-frutifera futuro s-p4"><span class="shape-label">Acerola</span></div>
+<div class="m-pipe" title="Instalação de água"></div>
+<div class="m-ruler"><span class="shape-label">13,1 m</span></div>
+<div class="pin p-pin a"><span class="marker is-open"></span><span class="pin-label">Frente da casa</span></div>
+<div class="pin p-pin b"><span class="marker"></span></div>
+<div class="pin p-pin c"><span class="marker"></span><span class="pin-label">Horta em setembro</span></div>
+
+</div>
+<div class="card viewer at-right">
+<div class="viewer-head"><span class="viewer-name">Frente da casa</span><span class="muted small">12/09/2026</span><button class="icon-btn" aria-label="Fechar (Esc)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div class="viewer-stage">
+<div class="viewer-img" role="img" aria-label="Foto"></div>
+<button class="viewer-nav prev" aria-label="Foto anterior"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><button class="viewer-nav next" aria-label="Próxima foto"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><span class="viewer-count">1 / 2</span>
+</div>
+<div class="viewer-body">
+
+<input class="input" type="text" value="Antes da reforma da varanda" placeholder="Legenda" aria-label="Legenda">
+<div class="viewer-actions"><button class="btn">Adicionar foto…</button><button class="btn">Substituir…</button><button class="btn danger">Excluir foto</button><button class="btn danger">Excluir marcador</button></div>
+</div>
+</div>
+<div class="card zoom"><button class="icon-btn" aria-label="Diminuir zoom">−</button><span class="zoom-val">100%</span><button class="icon-btn" aria-label="Aumentar zoom">+</button><button class="btn">Ajustar</button></div>
+</main>
+<aside class="side right" aria-label="Propriedades">
+<div class="section">
+<div class="section-head"><h2 class="section-title">Nada selecionado</h2></div>
+<p class="muted">Selecione um elemento no mapa para ver e editar os dados dele.</p>
+</div>
+</aside>
+</div>
+<footer class="statusbar"><span><b>S</b> Selecionar · <b>D</b> Polígono · <b>C</b> Círculo · <b>R</b> Régua · <b>O</b> Porta · <b>T</b> Instalação · <b>F</b> Foto · <b>Espaço</b> Mover · <button class="link">Todos os atalhos</button></span><span>Terreno 40 × 50 m · grade de 10 cm</span></footer>
+</div>
+<div class="sheet">
+<h2 class="sheet-title">Fotos no mapa — estados</h2>
+<div class="state span-2"><div class="state-cap">Marcador — estados (raio de 9 px, tamanho fixo na tela)</div><div class="state-box row-wrap">
+<div class="demo"><div class="demo-stage"><div class="pin"><span class="marker"></span></div></div><span class="small">Normal</span></div>
+<div class="demo"><div class="demo-stage"><div class="pin"><span class="marker is-hover"></span></div></div><span class="small">Hover</span></div>
+<div class="demo"><div class="demo-stage"><div class="pin"><span class="marker is-open"></span></div></div><span class="small">Aberto</span></div>
+<div class="demo"><div class="demo-stage"><div class="pin"><span class="marker is-dragging"></span></div></div><span class="small">Arrastando</span></div>
+<div class="demo"><div class="demo-stage"><div class="pin"><span class="marker is-noimg"></span></div></div><span class="small">Sem imagem</span></div>
+<div class="demo"><div class="demo-stage"><div class="pin"><span class="marker"></span><span class="pin-label">Horta</span></div></div><span class="small">Com rótulo</span></div>
+<div class="demo"><div class="demo-stage"><div class="pin"><span class="marker is-preview"></span></div></div><span class="small">Prévia ao posicionar</span></div>
+</div></div>
+<div class="state"><div class="state-cap">Fotos ligadas, sem marcadores</div><div class="state-box">
+<div class="card hint-card">Nenhuma foto no mapa ainda. Escolha a ferramenta <b>Foto</b> <span class="kbd">F</span> e clique no mapa.</div>
+</div></div>
+<div class="state"><div class="state-cap">Visualizador — carregando</div><div class="state-box dim">
+<div class="card viewer">
+<div class="viewer-head"><span class="viewer-name">Frente da casa</span><button class="icon-btn" aria-label="Fechar (Esc)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div class="viewer-stage">
+<div class="spinner"></div><span>Carregando foto…</span>
+
+</div>
+<div class="viewer-body">
+
+
+<div class="viewer-actions"><button class="btn danger">Excluir marcador</button></div>
+</div>
+</div>
+</div></div>
+<div class="state"><div class="state-cap">Visualizador — imagem ausente</div><div class="state-box dim">
+<div class="card viewer">
+<div class="viewer-head"><span class="viewer-name">Frente da casa</span><span class="muted small">12/09/2026</span><button class="icon-btn" aria-label="Fechar (Esc)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div class="viewer-stage is-missing">
+<span>Foto não disponível: recarregue o JSON.</span>
+
+</div>
+<div class="viewer-body">
+
+<input class="input" type="text" value="Antes da reforma da varanda" placeholder="Legenda" aria-label="Legenda">
+<div class="viewer-actions"><button class="btn">Substituir…</button><button class="btn danger">Excluir marcador</button></div>
+</div>
+</div>
+</div></div>
+<div class="state"><div class="state-cap">Visualizador — uma foto só (sem anterior/próxima)</div><div class="state-box dim">
+<div class="card viewer">
+<div class="viewer-head"><span class="viewer-name">Horta em setembro</span><span class="muted small">03/09/2026</span><button class="icon-btn" aria-label="Fechar (Esc)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div class="viewer-stage">
+<div class="viewer-img" role="img" aria-label="Foto"></div>
+
+</div>
+<div class="viewer-body">
+
+<input class="input" type="text" value="" placeholder="Legenda" aria-label="Legenda">
+<div class="viewer-actions"><button class="btn">Adicionar foto…</button><button class="btn">Substituir…</button><button class="btn danger">Excluir foto</button><button class="btn danger">Excluir marcador</button></div>
+</div>
+</div>
+</div></div>
+<div class="state"><div class="state-cap">Visualizador — erro de leitura</div><div class="state-box dim">
+<div class="card viewer">
+<div class="viewer-head"><span class="viewer-name">Frente da casa</span><span class="muted small">12/09/2026</span><button class="icon-btn" aria-label="Fechar (Esc)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div class="viewer-stage">
+<div class="viewer-img" role="img" aria-label="Foto"></div>
+<button class="viewer-nav prev" aria-label="Foto anterior"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><button class="viewer-nav next" aria-label="Próxima foto"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><span class="viewer-count">1 / 2</span>
+</div>
+<div class="viewer-body">
+<div class="alert">Não foi possível ler “varanda.jpg”. Tente escolher o arquivo de novo.</div>
+<input class="input" type="text" value="Antes da reforma da varanda" placeholder="Legenda" aria-label="Legenda">
+<div class="viewer-actions"><button class="btn">Adicionar foto…</button><button class="btn">Substituir…</button><button class="btn danger">Excluir foto</button><button class="btn danger">Excluir marcador</button></div>
+</div>
+</div>
+</div></div>
+<div class="state"><div class="state-cap">Visualizador — arquivo não suportado</div><div class="state-box dim">
+<div class="card viewer">
+<div class="viewer-head"><span class="viewer-name">Frente da casa</span><span class="muted small">12/09/2026</span><button class="icon-btn" aria-label="Fechar (Esc)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div class="viewer-stage">
+<div class="viewer-img" role="img" aria-label="Foto"></div>
+<button class="viewer-nav prev" aria-label="Foto anterior"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><button class="viewer-nav next" aria-label="Próxima foto"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><span class="viewer-count">1 / 2</span>
+</div>
+<div class="viewer-body">
+<div class="alert">“IMG_2041.heic” não é um formato suportado. Use PNG, JPG ou WEBP.</div>
+<input class="input" type="text" value="Antes da reforma da varanda" placeholder="Legenda" aria-label="Legenda">
+<div class="viewer-actions"><button class="btn">Adicionar foto…</button><button class="btn">Substituir…</button><button class="btn danger">Excluir foto</button><button class="btn danger">Excluir marcador</button></div>
+</div>
+</div>
+</div></div>
+</div>
+</body>
+</html>
