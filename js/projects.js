@@ -39,7 +39,7 @@ function createProject(name) {
   const existente = projectByName(nome);
   if (existente) return existente;
   pushHistory(null);
-  const p = { id: newId(), name: nome, visible: true, loaded: true };
+  const p = { id: newId(), name: nome, visible: true, loaded: true, gallery: [] };
   state.projects.push(p);
   state.activeProjectId = p.id;
   projectsChanged();
@@ -65,15 +65,98 @@ function deleteProject(id) {
   const p = projectById(id);
   if (!p) return false;
   pushHistory(null);
-  const doProjeto = o => o.projectId === id;
-  projectObjects(id).forEach(o => forgetSelection(o.shape.id));
-  state.polygons = state.polygons.filter(o => !doProjeto(o));
-  state.circles = state.circles.filter(o => !doProjeto(o));
-  state.rulers = state.rulers.filter(o => !doProjeto(o));
-  state.doors = state.doors.filter(o => !doProjeto(o));
-  state.utilities = state.utilities.filter(o => !doProjeto(o));
+  const antes = galleryImageIds();
+  removeProjectObjects(id);
   state.projects = state.projects.filter(q => q !== p);
   if (state.activeProjectId === id) state.activeProjectId = null;
+  settleGalleryImages(antes);
+  projectsChanged();
+  return true;
+}
+
+// ── Galeria do projeto ──
+// Fotos de um projeto futuro (um render pronto também serve): project.gallery
+// guarda [{ imageId, caption, date }], as imagens ficam em state.images como as
+// dos marcadores. Vai no arquivo do projeto, nunca na lista do arquivo base.
+
+function projectGallery(p) {
+  if (!Array.isArray(p.gallery)) p.gallery = [];
+  return p.gallery;
+}
+
+// Galeria vinda de arquivo: a mesma validação das fotos dos marcadores
+function sanitizeGallery(value) {
+  return Array.isArray(value) ? value.map(sanitizePhotoEntry).filter(Boolean) : [];
+}
+
+// Imagens das galerias que saíram da memória (projeto removido do mapa, excluído,
+// foto apagada) ficam guardadas aqui: o desfazer as traz de volta
+const galleryImageStash = new Map();
+
+function galleryImageIds() {
+  const ids = new Set();
+  state.projects.forEach(p => (p.gallery || []).forEach(e => ids.add(e.imageId)));
+  return ids;
+}
+
+// Depois de uma mudança nas galerias: imagem que nenhuma galeria usa mais sai de
+// state.images (vai para a guarda); imagem de galeria que voltou sai da guarda
+function settleGalleryImages(antes) {
+  const agora = galleryImageIds();
+  const dosMarcadores = new Set();
+  state.photos.forEach(m => m.photos.forEach(f => dosMarcadores.add(f.imageId)));
+  antes.forEach(id => {
+    if (agora.has(id) || dosMarcadores.has(id) || typeof state.images[id] !== 'string') return;
+    galleryImageStash.set(id, state.images[id]);
+    delete state.images[id];
+  });
+  agora.forEach(id => {
+    if (typeof state.images[id] !== 'string' && galleryImageStash.has(id)) state.images[id] = galleryImageStash.get(id);
+  });
+}
+
+function projectGalleryEntry(projectId, imageId) {
+  const p = projectById(projectId);
+  if (!isProjectLoaded(p)) return null;
+  return projectGallery(p).find(e => e.imageId === imageId) || null;
+}
+
+// Guarda a imagem e a põe na galeria com a data de hoje. Um passo de desfazer.
+// null para projeto desconhecido ou não carregado (ou imagem que não é imagem)
+function addProjectImage(projectId, dataUrl, caption) {
+  const p = projectById(projectId);
+  if (!isProjectLoaded(p)) return null;
+  const imageId = addImageData(dataUrl);
+  if (!imageId) return null;
+  pushHistory(null);
+  const entry = { imageId, caption: typeof caption === 'string' ? caption : '', date: todayISO() };
+  projectGallery(p).push(entry);
+  projectsChanged();
+  return entry;
+}
+
+// Legenda e data de uma foto da galeria. Digitar vira um passo só de desfazer.
+function updateProjectImage(projectId, imageId, patch) {
+  const e = projectGalleryEntry(projectId, imageId);
+  if (!e) return false;
+  const p = patch || {};
+  const novos = {};
+  if (typeof p.caption === 'string') novos.caption = p.caption;
+  if (p.date !== undefined) novos.date = validPhotoDate(p.date);
+  if (!Object.keys(novos).some(k => e[k] !== novos[k])) return true;
+  pushHistory('project-photo:' + projectId + ':' + imageId);
+  Object.assign(e, novos);
+  projectsChanged();
+  return true;
+}
+
+function removeProjectImage(projectId, imageId) {
+  if (!projectGalleryEntry(projectId, imageId)) return false;
+  const p = projectById(projectId);
+  pushHistory(null);
+  const antes = galleryImageIds();
+  p.gallery = p.gallery.filter(e => e.imageId !== imageId);
+  settleGalleryImages(antes);
   projectsChanged();
   return true;
 }
@@ -222,7 +305,7 @@ function adoptOrphanObjects() {
   if (!orfaos.length) { closeToast('orphans'); return; }
   let destino = projectByName('Sem projeto');
   if (!destino) {
-    destino = { id: newId(), name: 'Sem projeto', visible: true, loaded: true };
+    destino = { id: newId(), name: 'Sem projeto', visible: true, loaded: true, gallery: [] };
     state.projects.push(destino);
   }
   orfaos.forEach(o => { o.shape.projectId = destino.id; });
@@ -254,7 +337,7 @@ function sanitizeProjects(value) {
     if (!p || typeof p.id !== 'string' || typeof p.name !== 'string' || !p.name.trim()) return;
     if (vistos.has(p.id)) return;
     vistos.add(p.id);
-    const item = { id: p.id, name: p.name.trim(), visible: typeof p.visible === 'boolean' ? p.visible : true };
+    const item = { id: p.id, name: p.name.trim(), visible: typeof p.visible === 'boolean' ? p.visible : true, gallery: [] };
     if (validProjectFile(p.file)) item.file = p.file;
     lista.push(item);
   });
@@ -272,6 +355,7 @@ function restoreProjects(value) {
   lista.forEach((p, i) => {
     const v = value[i] && value[i].id === p.id ? value[i] : value.find(q => q && q.id === p.id);
     p.loaded = !!(v && v.loaded);
+    p.gallery = sanitizeGallery(v && v.gallery);
     if (v && v.missing) p.missing = true;
   });
   return lista;
@@ -318,20 +402,27 @@ function isProjectLoaded(p) {
   return !!p && p.loaded !== false;
 }
 
-// Conteúdo do arquivo de um projeto carregado; null se não há ou não está na memória
+// Conteúdo do arquivo de um projeto carregado; null se não há ou não está na memória.
+// images leva só as imagens que a galeria dele usa.
 function buildProjectData(id) {
   const p = projectById(id);
   if (!isProjectLoaded(p)) return null;
   const doProjeto = o => o.projectId === id;
+  const gallery = projectGallery(p).map(e => ({ imageId: e.imageId, caption: e.caption, date: e.date }));
+  const images = {};
+  gallery.forEach(e => {
+    if (typeof state.images[e.imageId] === 'string') images[e.imageId] = state.images[e.imageId];
+  });
   return {
     version: 2,
     kind: 'project',
-    project: { id: p.id, name: p.name },
+    project: { id: p.id, name: p.name, gallery },
     polygons: state.polygons.filter(doProjeto),
     circles: state.circles.filter(doProjeto),
     rulers: state.rulers.filter(doProjeto),
     doors: state.doors.filter(doProjeto),
     utilities: state.utilities.filter(doProjeto),
+    images,
     savedAt: new Date().toISOString()
   };
 }
@@ -343,6 +434,8 @@ function projectContentKey(id) {
   const d = buildProjectData(id);
   if (!d) return null;
   delete d.savedAt;
+  // a galeria já traz os ids; comparar as imagens custaria caro e não diz nada a mais
+  delete d.images;
   return sortedStringify(d);
 }
 
@@ -427,10 +520,18 @@ function applyProjectData(data, opts) {
   state.rulers.push(...lidos.rulers);
   state.doors.push(...lidos.doors);
   state.utilities.push(...lidos.utilities);
+  // galeria e as imagens dela; imagem que não é data:image/ fica de fora
+  const antes = galleryImageIds();
+  p.gallery = sanitizeGallery(data.project.gallery);
+  const imagens = sanitizeImages(data.images);
+  p.gallery.forEach(e => { if (imagens[e.imageId]) state.images[e.imageId] = imagens[e.imageId]; });
+  settleGalleryImages(antes);
   p.loaded = true;
   p.missing = false;
   markProjectSaved(id);
   resetHistory();
+  // sem desfazer, nada mais traz de volta o que a guarda tinha
+  galleryImageStash.clear();
   // carga automática (partida, volta do autosave) não suja o documento
   if (!o.silent) {
     state.dirty = true;
@@ -506,9 +607,12 @@ function unloadProject(id) {
   const p = projectById(id);
   if (!isProjectLoaded(p)) return false;
   pushHistory(null);
+  const antes = galleryImageIds();
   removeProjectObjects(id);
   p.loaded = false;
+  p.gallery = [];
   if (state.activeProjectId === id) state.activeProjectId = null;
+  settleGalleryImages(antes);
   projectsChanged();
   return true;
 }
@@ -537,6 +641,7 @@ registerDocSection({
   load: value => {
     state.projects = sanitizeProjects(value);
     savedProjectContent.clear();
+    galleryImageStash.clear();
     // projeto listado só está carregado se o arquivo base trouxe objetos dele (arquivo antigo, de um arquivo só)
     const comObjetos = new Set(todasAsFormas().map(o => o.shape.projectId).filter(id => id != null));
     state.projects.forEach(p => { p.loaded = comObjetos.has(p.id); });
@@ -544,7 +649,11 @@ registerDocSection({
   },
   undo: true,
   snapshot: () => state.projects.map(p => ({ ...p })),
-  restore: value => { state.projects = Array.isArray(value) ? restoreProjects(value) : []; },
+  restore: value => {
+    const antes = galleryImageIds();
+    state.projects = Array.isArray(value) ? restoreProjects(value) : [];
+    settleGalleryImages(antes);
+  },
   hasContent: data => Array.isArray(data.projects) && data.projects.length > 0
 });
 

@@ -59,6 +59,8 @@ function applyAutosaveProjectFiles(list) {
 function slimAutosaveData(data) {
   const slim = { ...data };
   if (data.satellite) slim.satellite = { ...data.satellite, dataUrl: null };
+  // as fotos das galerias também ficam de fora
+  if (Array.isArray(data.projectFiles)) slim.projectFiles = data.projectFiles.map(f => ({ ...f, images: {} }));
   docSections.forEach(s => { if (s.slim) s.slim(slim); });
   return slim;
 }
