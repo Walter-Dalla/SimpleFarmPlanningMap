@@ -121,15 +121,18 @@ function drawBorderLabels() {
   ctx.restore();
 }
 
-function getVisiblePolygons() {
+// Uma forma aparece quando a sua camada (Atual/Futuro) está ligada E o seu grupo
+// (Construção, Árvores) também; categorias sem grupo dependem só da camada.
+function layerVisible(s) {
   const L = state.activeLayers;
-  return state.polygons.filter(p => {
-    if (L.atual && p.tab === 'atual') return true;
-    if (L.futuro && p.tab === 'futuro') return true;
-    if (L.construcao && p.category === 'construcao') return true;
-    if (L.arvores && (p.category === 'arvore' || p.category === 'arvore_frutifera')) return true;
-    return false;
-  });
+  if (!((s.tab || 'atual') === 'futuro' ? L.futuro : L.atual)) return false;
+  if (s.category === 'construcao') return L.construcao;
+  if (s.category === 'arvore' || s.category === 'arvore_frutifera') return L.arvores;
+  return true;
+}
+
+function getVisiblePolygons() {
+  return state.polygons.filter(layerVisible);
 }
 
 function drawPolygons() {
@@ -210,14 +213,7 @@ function drawPolygon(poly, isSelected) {
 }
 
 function getVisibleCircles() {
-  const L = state.activeLayers;
-  return state.circles.filter(c => {
-    if (L.atual && c.tab === 'atual') return true;
-    if (L.futuro && c.tab === 'futuro') return true;
-    if (L.construcao && c.category === 'construcao') return true;
-    if (L.arvores && (c.category === 'arvore' || c.category === 'arvore_frutifera')) return true;
-    return false;
-  });
+  return state.circles.filter(layerVisible);
 }
 
 function drawCircles() {

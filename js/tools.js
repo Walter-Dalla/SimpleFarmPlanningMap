@@ -27,3 +27,12 @@ function toggleLayer(v) {
   document.getElementById('tab-' + v).classList.toggle('active', state.activeLayers[v]);
   scheduleRender();
 }
+
+// Modo das camadas: 'ambos', 'atual' ou 'futuro'
+function setLayerMode(m) {
+  state.activeLayers.atual = m !== 'futuro';
+  state.activeLayers.futuro = m !== 'atual';
+  document.getElementById('tab-atual').classList.toggle('active', state.activeLayers.atual);
+  document.getElementById('tab-futuro').classList.toggle('active', state.activeLayers.futuro);
+  scheduleRender();
+}
