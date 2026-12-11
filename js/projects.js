@@ -94,6 +94,8 @@ function setActiveProject(id) {
   const alvo = id ?? null;
   if (alvo !== null && !projectById(alvo)) return false;
   if (state.activeProjectId === alvo) return true;
+  // o projeto ativo entra no desfazer, então a troca é um passo próprio
+  pushHistory(null);
   state.activeProjectId = alvo;
   projectsChanged();
   return true;
