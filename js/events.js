@@ -194,8 +194,12 @@ canvas.addEventListener('mousedown', e => {
   }
 
   if (state.tool === 'door') {
-    const porta = doorAtCell(cell);
-    addDoor(porta);
+    let porta;
+    // um passo de desfazer, mesmo quando a porta cria o projeto
+    historyGroup(null, () => {
+      porta = Object.assign(doorAtCell(cell), newObjectFields('door'));
+      addDoor(porta);
+    });
     selectOnly(porta.id);
     setTool('select');
     renderSidebar();
@@ -210,8 +214,11 @@ canvas.addEventListener('mousedown', e => {
       const A = state.drawing.rulerStart, B = { x: cell.x, y: cell.y };
       state.drawing.rulerStart = null;
       if (Math.hypot(B.x - A.x, B.y - A.y) >= MIN_RULER_CELLS) {
-        const r = createRuler(A, B);
-        addRuler(r);
+        let r;
+        historyGroup(null, () => {
+          r = createRuler(A, B, newObjectFields('ruler'));
+          addRuler(r);
+        });
         selectOnly(r.id);
         setTool('select');
         renderSidebar();
@@ -230,9 +237,11 @@ canvas.addEventListener('mousedown', e => {
       const center = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
       const radius = Math.hypot(B.x - A.x, B.y - A.y) / 2;
       if (radius >= MIN_RADIUS_CELLS) {
-        const tabDefault = (state.activeLayers.futuro && !state.activeLayers.atual) ? 'futuro' : 'atual';
-        const c = createCircle(center, radius, { tab: tabDefault });
-        addCircle(c);
+        let c;
+        historyGroup(null, () => {
+          c = createCircle(center, radius, newObjectFields('circle'));
+          addCircle(c);
+        });
         selectOnly(c.id);
         state.drawing.circleStart = null;
         setTool('select');
@@ -581,9 +590,12 @@ document.addEventListener('keyup', e => {
 function finalizeUtility() {
   const pts = state.drawing.utilityPoints;
   if (pts.length < 2) { state.drawing.utilityPoints = []; scheduleRender(); return; }
-  const u = createUtility(pts, { kind: state.utilityKind });
+  let u;
   state.drawing.utilityPoints = [];
-  addUtility(u);
+  historyGroup(null, () => {
+    u = createUtility(pts, { kind: state.utilityKind, ...newObjectFields('utility') });
+    addUtility(u);
+  });
   selectOnly(u.id);
   setTool('select');
   renderSidebar();
@@ -592,10 +604,12 @@ function finalizeUtility() {
 function finalizePolygon() {
   const d = state.drawing;
   if (d.vertices.length < 3) { d.active = false; d.vertices = []; scheduleRender(); return; }
-  const tabDefault = (state.activeLayers.futuro && !state.activeLayers.atual) ? 'futuro' : 'atual';
-  const poly = createPolygon(d.vertices, { tab: tabDefault });
+  let poly;
+  historyGroup(null, () => {
+    poly = createPolygon(d.vertices, newObjectFields('polygon'));
+    addPolygon(poly);
+  });
   d.active = false; d.vertices = [];
-  addPolygon(poly);
   selectOnly(poly.id);
   setTool('select');
   renderSidebar();

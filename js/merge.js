@@ -156,7 +156,8 @@ function mergeSelectedWith(targetId) {
     label: s.label, description: s.description,
     category: s.category, color: s.color, tab: s.tab,
     showMeasures: !!s.showMeasures,
-    wall: Object.assign(cloneWall(shapeWall(s)), { sides: null }) // lados mudam na fusão
+    wall: Object.assign(cloneWall(shapeWall(s)), { sides: null }), // lados mudam na fusão
+    ...copyShapeExtras(s)
   });
 
   historyGroup(null, () => {
