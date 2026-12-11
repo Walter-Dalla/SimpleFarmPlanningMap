@@ -1,10 +1,13 @@
 function buildSaveData() {
   return {
-    version: 1,
+    version: 2,
     gridCols: state.gridCols,
     gridRows: state.gridRows,
     polygons: state.polygons,
     circles: state.circles,
+    rulers: state.rulers,
+    doors: state.doors,
+    utilities: state.utilities,
     satellite: { dataUrl: state.satellite.dataUrl, opacity: state.satellite.opacity, visible: state.satellite.visible },
     savedAt: new Date().toISOString()
   };
@@ -52,12 +55,46 @@ async function loadFromJSON(input) {
   input.value = '';
 }
 
+// Mapas salvos na grade antiga (células de 30cm) são convertidos para 10cm.
+function migrateLegacyGrid(data) {
+  if (!data || data.version !== 1) return data;
+  const k = Math.round(0.3 / CELL_M); // 3 células de 10cm por célula antiga
+  (data.polygons || []).forEach(p => {
+    p.vertices = (p.vertices || []).map(v => ({ x: v.x * k, y: v.y * k }));
+  });
+  (data.circles || []).forEach(c => {
+    if (c.center) c.center = { x: c.center.x * k, y: c.center.y * k };
+    c.radius = c.radius * k;
+  });
+  [...(data.polygons || []), ...(data.circles || [])].forEach(s => {
+    if (s.wall && s.wall.thickness) s.wall.thickness *= k;
+  });
+  [...(data.rulers || []), ...(data.doors || [])].forEach(seg => {
+    if (seg.a) seg.a = { x: seg.a.x * k, y: seg.a.y * k };
+    if (seg.b) seg.b = { x: seg.b.x * k, y: seg.b.y * k };
+  });
+  (data.utilities || []).forEach(u => {
+    u.points = (u.points || []).map(p => ({ x: p.x * k, y: p.y * k }));
+  });
+  // A grade antiga de 30cm não fechava em metros redondos (133×167 = 39.9×50.1m);
+  // ao converter, arredonda para metros inteiros — o terreno padrão volta a ser 40×50m.
+  const emMetros = n => Math.max(CELLS_PER_M, Math.round(n * k / CELLS_PER_M) * CELLS_PER_M);
+  data.gridCols = emMetros(data.gridCols || 133);
+  data.gridRows = emMetros(data.gridRows || 167);
+  data.version = 2;
+  return data;
+}
+
 function deserializeState(data) {
-  if (!data || data.version !== 1) { alert('Formato de arquivo inválido.'); return; }
+  if (!data || (data.version !== 1 && data.version !== 2)) { alert('Formato de arquivo inválido.'); return; }
+  migrateLegacyGrid(data);
   state.polygons = (data.polygons || []).map(p => Object.assign(createPolygon(p.vertices, p), p));
-  state.circles = (data.circles || []);
-  state.gridCols = data.gridCols || 133;
-  state.gridRows = data.gridRows || 167;
+  state.circles = (data.circles || []).map(c => Object.assign({ showMeasures: false, wall: defaultWall() }, c));
+  state.rulers = (data.rulers || []).map(r => createRuler(r.a, r.b, r));
+  state.doors = (data.doors || []).map(d => createDoor(d.a, d.b, d));
+  state.utilities = (data.utilities || []).map(u => createUtility(u.points || [], u));
+  state.gridCols = data.gridCols || DEFAULT_COLS;
+  state.gridRows = data.gridRows || DEFAULT_ROWS;
   document.getElementById('grid-cols').value = state.gridCols;
   document.getElementById('grid-rows').value = state.gridRows;
   updateGridHint();
@@ -83,7 +120,8 @@ function deserializeState(data) {
     }
   }
 
-  state.selectedId = null;
+  clearSelection();
+  resetHistory();
   renderSidebar(); updateLegend(); scheduleRender();
 }
 
@@ -133,11 +171,14 @@ function sortedStringify(obj) {
 }
 
 function normalizeForHash(data) {
-  const d = JSON.parse(JSON.stringify(data));
+  const d = migrateLegacyGrid(JSON.parse(JSON.stringify(data)));
   delete d.savedAt;
   if (d.satellite) d.satellite.dataUrl = null;
   if (d.polygons) d.polygons.sort((a, b) => a.id.localeCompare(b.id));
   if (d.circles) d.circles.sort((a, b) => a.id.localeCompare(b.id));
+  if (d.rulers) d.rulers.sort((a, b) => a.id.localeCompare(b.id));
+  if (d.doors) d.doors.sort((a, b) => a.id.localeCompare(b.id));
+  if (d.utilities) d.utilities.sort((a, b) => a.id.localeCompare(b.id));
   return sortedStringify(d);
 }
 
@@ -184,7 +225,7 @@ async function tryLoadDefaultFile() {
     const res = await fetch('./chacara.json');
     if (!res.ok) return false;
     const data = await res.json();
-    if (data && data.version === 1) { deserializeState(data); return true; }
+    if (data && (data.version === 1 || data.version === 2)) { deserializeState(data); return true; }
   } catch (e) { /* file:// CORS block or file not found */ }
   return false;
 }
@@ -195,7 +236,10 @@ function restoreFromLocalStorage() {
     const raw = localStorage.getItem('chacara_autosave');
     if (!raw) return false;
     const data = JSON.parse(raw);
-    if (!data || !data.polygons || !data.polygons.length) return false;
+    if (!data) return false;
+    const temConteudo = (data.polygons || []).length || (data.circles || []).length
+      || (data.rulers || []).length || (data.doors || []).length || (data.utilities || []).length;
+    if (!temConteudo) return false;
     deserializeState(data);
     return true;
   } catch (e) { return false; }

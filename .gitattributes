@@ -1,0 +1,2 @@
+# Mantém os arquivos com LF no repositório, independentemente do sistema
+* text=auto eol=lf
