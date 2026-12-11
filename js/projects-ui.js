@@ -30,7 +30,7 @@ function projectPanelRows() {
     const loaded = isProjectLoaded(p);
     linhas.push({
       id: p.id, name: p.name, visible: p.visible !== false, loaded, missing: !!p.missing,
-      active: ativo === p.id, changed: loaded && projectChanged(p.id),
+      active: ativo === p.id, changed: loaded && changedProjectIds.has(p.id),
       count: loaded ? projectObjects(p.id).length : 0, renaming: p.id === renamingProjectId
     });
   });
@@ -92,20 +92,53 @@ function renderProjectPanel() {
   document.getElementById('pj-empty').style.display = state.projects.length ? 'none' : '';
   // o aviso "Criamos o Projeto N" perde o sentido quando o projeto deixou de existir
   if (!state.projects.length) closeToast('project-name');
-  renderUnsavedHint(linhas.filter(r => r.changed).length);
+  renderUnsavedHint();
+  // salvar, carregar e remover do mapa passam por aqui: as etiquetas se acertam logo depois
+  scheduleProjectTags();
+}
+
+// Projetos com alterações não salvas, na última vez que foram calculados
+// (projectChanged serializa o projeto: não roda a cada renderSidebar)
+let changedProjectIds = new Set();
+
+function computeChangedProjects() {
+  return new Set(state.projects.filter(p => isProjectLoaded(p) && projectChanged(p.id)).map(p => p.id));
 }
 
 // Recalcula agora as etiquetas Alterado e o aviso do topo (com o menu de uma
-// linha aberto, a lista espera a próxima vez)
-function refreshProjectTags() {
+// linha aberto, a lista espera a próxima vez). soSeMudou: refaz a lista só se
+// algum projeto mudou de estado.
+function refreshProjectTags(soSeMudou) {
+  clearTimeout(projectTagsTimer);
+  const novos = computeChangedProjects();
+  const mudou = novos.size !== changedProjectIds.size || [...novos].some(id => !changedProjectIds.has(id));
+  changedProjectIds = novos;
+  if (soSeMudou === true && !mudou) { renderUnsavedHint(); return; }
   if (projectMenuOpen()) renderUnsavedHint();
   else renderProjectPanel();
+  // o renderProjectPanel acima já tem o cálculo novo
+  clearTimeout(projectTagsTimer);
+  projectTagsFull = false;
+}
+
+// completo: a lista é refeita mesmo sem mudança de etiqueta (edição do documento
+// muda as contagens de objetos sem passar por renderSidebar)
+let projectTagsTimer = null;
+let projectTagsFull = false;
+function scheduleProjectTags(completo) {
+  if (completo === true) projectTagsFull = true;
+  clearTimeout(projectTagsTimer);
+  projectTagsTimer = setTimeout(() => {
+    const soSeMudou = !projectTagsFull;
+    projectTagsFull = false;
+    refreshProjectTags(soSeMudou);
+  }, 300);
 }
 
 // Aviso sob o nome do app: quantos projetos têm alterações não salvas
-function renderUnsavedHint(n) {
+function renderUnsavedHint() {
   const el = document.getElementById('unsaved-hint');
-  const total = n === undefined ? changedProjectCount() : n;
+  const total = state.projects.filter(p => changedProjectIds.has(p.id)).length;
   el.textContent = total === 1 ? '1 projeto com alterações não salvas' : total + ' projetos com alterações não salvas';
   el.style.display = total > 0 ? '' : 'none';
 }
@@ -250,7 +283,7 @@ function moveMenuFocus(menu, key) {
 
 function runProjectAction(act, id) {
   if (act === 'rename') startProjectRename(id);
-  else if (act === 'save') saveProject(id);
+  else if (act === 'save') Promise.resolve(saveProject(id)).then(() => refreshProjectTags());
   else if (act === 'unload') askUnloadProject(id);
   else if (act === 'locate') triggerLoadProject();
   else if (act === 'delete') askDeleteProject(id);
@@ -323,11 +356,7 @@ function deleteProjectText(n, f) {
 })();
 
 // Edições do documento: as etiquetas Alterado esperam a digitação parar
-let projectTagsTimer = null;
-onDocChange(() => {
-  clearTimeout(projectTagsTimer);
-  projectTagsTimer = setTimeout(refreshProjectTags, 300);
-});
+onDocChange(() => scheduleProjectTags(true));
 
 // ── "Desenhando em" ──
 function targetMenuOpen() {
