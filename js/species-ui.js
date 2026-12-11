@@ -179,7 +179,14 @@ function plantSpeciesInput(field, value) {
 
 // Rascunho: ao confirmar o nome popular, cria a espécie e a dá à planta, num passo
 function plantSpeciesPopularChange(value) {
-  if (!speciesDraft) return;
+  if (!speciesDraft) {
+    // numa espécie: nome recusado (vazio ou de outra) volta ao nome guardado ao sair do campo
+    const shape = selectedPlantShape();
+    const sp = shape && speciesById(shape.speciesId);
+    const popular = document.getElementById('sb-species-popular');
+    if (sp) { popular.value = sp.popular; popular.classList.remove('is-invalid'); }
+    return;
+  }
   const nome = String(value ?? '').trim();
   if (!nome) return;
   const existente = speciesByName(nome);
