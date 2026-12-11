@@ -49,14 +49,7 @@ function polygonHitTest(cx, cy) {
 }
 
 function circleHitTest(cx, cy) {
-  const L = state.activeLayers;
-  const vis = state.circles.filter(c => {
-    if (L.atual && c.tab === 'atual') return true;
-    if (L.futuro && c.tab === 'futuro') return true;
-    if (L.construcao && c.category === 'construcao') return true;
-    if (L.arvores && (c.category === 'arvore' || c.category === 'arvore_frutifera')) return true;
-    return false;
-  });
+  const vis = getVisibleCircles();
   for (let i = vis.length - 1; i >= 0; i--) {
     const c = vis[i];
     if (Math.hypot(cx - c.center.x, cy - c.center.y) <= c.radius + cellTolerance(6)) return c;

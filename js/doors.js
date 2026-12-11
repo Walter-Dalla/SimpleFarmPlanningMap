@@ -170,8 +170,7 @@ function doorEndpointHit(d, cx, cy) {
 }
 
 function syncDoorFields(d) {
-  const t = document.getElementById('sb-door-tab');
-  if (t) t.value = d.tab || 'atual';
+  markPills('sb-door-tab', d.tab || 'atual');
   const w = document.getElementById('sb-door-width');
   const a = document.getElementById('sb-door-angle');
   if (w) w.value = doorWidthM(d).toFixed(2);

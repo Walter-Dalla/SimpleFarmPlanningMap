@@ -43,6 +43,12 @@ function zoomAt(sx, sy, factor) {
   scheduleRender();
 }
 
+// Zoom pelos botões: centro da área do mapa
+function zoomStep(f) {
+  const wrap = document.getElementById('canvas-wrap');
+  zoomAt(wrap.clientWidth / 2, wrap.clientHeight / 2, f);
+}
+
 function fitView() {
   const wrap = document.getElementById('canvas-wrap');
   const W = wrap.clientWidth, H = wrap.clientHeight;

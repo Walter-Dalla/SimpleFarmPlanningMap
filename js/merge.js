@@ -130,7 +130,7 @@ function enterMergeMode() {
   canvas.style.cursor = 'crosshair';
   const btn = document.getElementById('sb-merge-btn');
   const hint = document.getElementById('sb-merge-hint');
-  if (btn) { btn.textContent = '✕ Cancelar fusão'; btn.onclick = cancelMergeMode; }
+  if (btn) { btn.textContent = 'Cancelar fusão'; btn.onclick = cancelMergeMode; }
   if (hint) hint.style.display = '';
 }
 

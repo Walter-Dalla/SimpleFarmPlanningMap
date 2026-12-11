@@ -8,379 +8,448 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mapa da Chácara</title>
 <style>
+/* =====================================================================
+   Mapa da Chácara — interface v2
+   1. TOKENS   mude aqui para trocar cor, raio, fonte de tudo
+   2. BASE     botões, campos, pílulas, diálogos
+   3. ESTRUTURA  barra superior, painéis, mapa, rodapé
+   4. APP      ajustes próprios do app
+   ===================================================================== */
+
+/* ── 1. TOKENS ─────────────────────────────────────────────────────── */
+:root{
+  --bg:#F4F6F2; --panel:#FFFFFF; --map:#E3E9DD;
+  --ink:#1C2420; --ink-2:#3D4A42; --muted:#5B665F;
+  --line:#DDE3DA; --line-strong:#C9D1C5;
+  --accent:#1F6B3A; --accent-ink:#FFFFFF; --accent-soft:#E8F1E9;
+  --danger:#A3301F; --danger-soft:#FBEDEA; --danger-line:#E3B4AC;
+  --warn-ink:#5C4300; --warn-soft:#FFF6DD; --warn-line:#E2C46A;
+  --radius:8px; --radius-lg:12px; --control:40px;
+  --shadow:0 2px 8px rgba(28,36,32,.08); --shadow-pop:0 10px 30px rgba(28,36,32,.18);
+  --font:Inter,system-ui,sans-serif; --display:'Space Grotesk',Inter,system-ui,sans-serif;
+}
+
+/* ── 2. BASE ───────────────────────────────────────────────────────── */
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;font-family:system-ui,sans-serif;font-size:13px;background:#f0f4f0;color:#2a3a2a}
-body{display:flex;flex-direction:column}
+.v2{font-family:var(--font);font-size:14px;line-height:1.4;color:var(--ink)}
+:where(.v2) button,:where(.v2) input,:where(.v2) select,:where(.v2) textarea{font:inherit;color:inherit}
+:where(.v2) button{cursor:pointer}
+.v2 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
 
-/* ── TOOLBAR ── */
-#toolbar{
-  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
-  padding:6px 10px;background:#fff;border-bottom:1px solid #c8d8c8;
-  min-height:44px;flex-shrink:0;
-}
-.tb-sep{width:1px;height:24px;background:#c8d8c8;margin:0 2px}
-.tb-btn{
-  display:flex;align-items:center;gap:4px;padding:4px 10px;border-radius:5px;
-  border:1px solid #c8d8c8;background:#f5f9f5;cursor:pointer;
-  font-size:12px;color:#2a3a2a;white-space:nowrap;
-  transition:background .12s,border-color .12s;
-}
-.tb-btn:hover{background:#e4f0e4;border-color:#a8c8a8}
-.tb-btn.active{background:#2a7a3a;color:#fff;border-color:#1a5a2a}
-.tb-select{
-  padding:4px 6px;border-radius:5px;border:1px solid #c8d8c8;background:#f5f9f5;
-  font-size:12px;color:#2a3a2a;cursor:pointer;outline:none;
-}
-.tb-select:hover{background:#e4f0e4;border-color:#a8c8a8}
-.tab-group{display:flex;border:1px solid #c8d8c8;border-radius:5px;overflow:hidden}
-.tab-group .tb-btn{border:none;border-radius:0;border-right:1px solid #c8d8c8;margin:0}
-.tab-group .tb-btn:last-child{border-right:none}
-.tab-group .tb-btn.active{background:#2a7a3a;color:#fff}
-#coord-display{margin-left:auto;font-size:11px;color:#6a8a6a;min-width:130px;text-align:right}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:var(--control);padding:0 14px;border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--panel);font-weight:500;white-space:nowrap}
+.btn:hover{background:var(--bg)}
+.btn.primary{border-color:var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.danger{border-color:var(--danger-line);color:var(--danger)}
+.btn.grow{flex:1}
+.btn.block{width:100%}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;flex-shrink:0;border:0;border-radius:var(--radius);background:transparent;color:var(--ink-2)}
+.icon-btn:hover,.icon-btn.is-open{background:var(--bg)}
+.icon-btn.is-off{color:#8A948D}
+.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.link{border:0;background:none;padding:0;color:var(--accent);font-weight:500;text-decoration:underline}
 
-/* ── MAIN AREA ── */
-#main{display:flex;flex:1;min-height:0;overflow:hidden}
+.field{display:flex;flex-direction:column;gap:6px}
+.field-label{font-size:12px;color:var(--muted)}
+.input{width:100%;min-height:var(--control);padding:0 12px;border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--panel)}
+textarea.input{min-height:64px;padding:10px 12px;resize:vertical}
 
-/* ── CANVAS ── */
-#canvas-wrap{flex:1;position:relative;overflow:hidden;background:#d4edda;cursor:crosshair}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{min-height:36px;padding:0 12px;border:1px solid var(--line-strong);border-radius:999px;background:var(--panel);font-size:13px;font-weight:500}
+.pill.is-on{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.seg{display:flex;gap:2px;padding:3px;border-radius:10px;background:#EDF0EA}
+.seg-btn{min-height:34px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:#4A564E;font-weight:500}
+.seg-btn.is-on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(28,36,32,.15)}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-pop)}
+.row{display:flex;align-items:center;gap:8px}
+.row.end{justify-content:flex-end}
+.row.between{justify-content:space-between}
+.dialog{display:flex;flex-direction:column;gap:10px;width:100%;max-width:380px;padding:20px}
+.dialog-title{font-family:var(--display);font-size:17px;font-weight:600}
+
+/* ── 3. ESTRUTURA ──────────────────────────────────────────────────── */
+.shell{display:flex;flex-direction:column;background:var(--bg)}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{display:flex;align-items:center;gap:12px;flex:1 1 240px;min-width:0}
+.brand-mark{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:var(--accent);color:#fff}
+.brand-name{font-family:var(--display);font-size:18px;font-weight:600;line-height:1.2}
+.workspace{flex:1;display:flex;flex-wrap:wrap;align-items:stretch;min-height:0}
+.side{flex:1 1 280px;min-width:0;max-width:100%;display:flex;flex-direction:column;background:var(--panel)}
+.side.left{border-right:1px solid var(--line)}
+.side.right{border-left:1px solid var(--line)}
+.section{display:flex;flex-direction:column;gap:12px;padding:16px;border-bottom:1px solid var(--line)}
+.section-head{display:flex;align-items:center;justify-content:space-between;min-height:28px}
+.section-title{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.stage{flex:999 1 560px;min-width:0;position:relative;background:var(--map)}
+.tool-rail{position:absolute;left:16px;top:16px;display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:var(--radius-lg)}
+.tool{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:var(--radius);background:transparent;color:var(--ink)}
+.tool.is-on{background:var(--accent);color:var(--accent-ink)}
+.tool .icon{width:22px;height:22px}
+.zoom{position:absolute;right:16px;bottom:16px;display:flex;align-items:center;gap:2px;padding:4px;border-radius:var(--radius-lg)}
+.zoom-val{min-width:48px;text-align:center;font-size:13px;font-weight:500}
+.statusbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;padding:8px 20px;border-top:1px solid var(--line);background:var(--panel);font-size:12px;color:var(--muted)}
+.cat{display:flex;align-items:center;gap:10px;min-height:36px}
+.cat-swatch{width:14px;height:14px;border-radius:4px}
+.cat-name{flex:1}
+
+.switch{position:relative;width:40px;height:24px;flex-shrink:0;border:1px solid var(--line-strong);border-radius:999px;background:#E6EAE3}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.switch.is-on{border-color:var(--accent);background:var(--accent)}
+.switch.is-on::after{left:18px}
+.sw-regua,.sw-instal{height:3px;border-radius:2px}
+.sw-regua{background:#C2410C}
+.sw-instal{background:#0284C7}
+
+/* ── 4. APP ────────────────────────────────────────────────────────── */
+html,body{height:100%;overflow:hidden}
+.shell{height:100%}
+.workspace{flex-wrap:nowrap}
+.side{flex:0 0 280px;overflow-y:auto}
+.stage{flex:1;min-width:0;overflow:hidden}
 #canvas{display:block;width:100%;height:100%}
+.cat-list{display:flex;flex-direction:column;gap:2px}
+.row > .field{flex:1;min-width:0}
+/* amostras de Mostrar no mapa: as cores de CATEGORY_DEFAULTS */
+.sw-construcao{background:#8B7355}
+.sw-arvore{background:#2D5A27}
 
-/* ── SIDEBAR ── */
-#sidebar{
-  width:270px;flex-shrink:0;overflow-y:auto;
-  background:#fff;border-left:1px solid #c8d8c8;
-}
-.sb-section{padding:10px 12px;border-bottom:1px solid #eef4ee}
-.sb-title{font-weight:600;color:#2a5a2a;font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
-.sb-row{margin-bottom:6px}
-.sb-label{display:block;font-size:11px;color:#6a8a6a;margin-bottom:2px}
-.sb-input,.sb-select,.sb-textarea{
-  width:100%;padding:4px 7px;border:1px solid #c8d8c8;border-radius:4px;
-  font-size:12px;background:#f8fbf8;color:#2a3a2a;outline:none;
-}
-.sb-input:focus,.sb-select:focus,.sb-textarea:focus{border-color:#4a9a5a}
-.sb-textarea{resize:vertical;min-height:60px;font-family:inherit}
-.sb-color{width:40px;height:26px;padding:1px;border:1px solid #c8d8c8;border-radius:4px;cursor:pointer}
-.sb-row-inline{display:flex;align-items:center;gap:8px}
-.sb-range{width:100%;accent-color:#2a7a3a}
-.sb-btn{
-  width:100%;padding:5px;border-radius:4px;border:1px solid #c8d8c8;
-  background:#f5f9f5;cursor:pointer;font-size:12px;color:#2a3a2a;
-  transition:background .12s;
-}
-.sb-btn:hover{background:#e4f0e4}
-.sb-btn.danger{border-color:#e8aaaa;color:#a03030}
-.sb-btn.danger:hover{background:#fde}
-.sb-btn.active{background:#d4edda;border-color:#4a8a5a;color:#1a4a2a;font-weight:600}
-.sb-empty{color:#8aaa8a;font-size:12px;padding:4px 0}
-.sb-hint{font-size:11px;color:#8aaa8a;margin-top:2px}
+/* olho de Mostrar no mapa: um dos dois desenhos, pela classe is-off */
+.icon-btn .eye-off{display:none}
+.icon-btn.is-off .eye-on{display:none}
+.icon-btn.is-off .eye-off{display:block}
 
-/* ── KEYBOARD HINT ── */
-#kb-hint{
-  position:absolute;bottom:8px;right:8px;
-  font-size:10px;color:#4a6a4a;background:rgba(255,255,255,.82);
-  padding:5px 8px;border-radius:4px;pointer-events:none;line-height:1.9;
-  border:1px solid #c8d8c8;
-}
+/* tipo da próxima instalação, ao lado do trilho */
+#utility-kind-card{position:absolute;left:84px;top:16px;padding:6px}
+#utility-kind-card .input{width:auto}
+
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=color]{width:44px;height:var(--control);padding:3px;border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--panel);cursor:pointer}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
+
+/* painel direito: cada formulário empilha os campos */
+.stack{display:flex;flex-direction:column;gap:12px}
+.btn.is-on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+#sb-wall-sides{display:flex;flex-direction:column;gap:6px}
+.wall-side > span{flex:1;min-width:0}
+.wall-side .input{width:140px;min-height:32px;padding:0 8px}
+.row > .input{flex:1;min-width:0}
+.row > .input + .muted{flex-shrink:0;white-space:nowrap}
+
+/* diálogo "Todos os atalhos": cobre a janela, fundo escurecido */
+#shortcuts{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(28,36,32,.45)}
+#shortcuts .dialog{max-width:460px}
+.shortcut-list{display:flex;flex-direction:column;gap:8px;padding-left:18px;font-size:13px;color:var(--ink-2)}
 </style>
 </head>
-<body>
+<body class="v2">
+<div class="shell">
 
-<div id="toolbar">
-  <button class="tb-btn active" id="btn-select" onclick="setTool('select')" title="Selecionar (S)">&#9654; Selecionar</button>
-  <button class="tb-btn" id="btn-draw" onclick="setTool('draw')" title="Desenhar polígono (D)">&#9670; Desenhar</button>
-  <button class="tb-btn" id="btn-drawCircle" onclick="setTool('drawCircle')" title="Desenhar círculo por diâmetro (C)">&#9711; Círculo</button>
-  <button class="tb-btn" id="btn-ruler" onclick="setTool('ruler')" title="Régua — medir distância (R)">&#128207; Régua</button>
-  <button class="tb-btn" id="btn-door" onclick="setTool('door')" title="Porta de 1m (O)">&#9647;&#9647; Porta</button>
-  <button class="tb-btn" id="btn-utility" onclick="setTool('utility')" title="Cabos e tubulação (T)">&#8621; Instalação</button>
-  <select class="tb-select" id="utility-kind" title="Tipo da próxima instalação" onchange="setUtilityToolKind(this.value)">
-    <option value="agua">Água</option>
-    <option value="energia">Energia</option>
-    <option value="ar">Ar</option>
-  </select>
-  <button class="tb-btn" id="btn-pan" onclick="setTool('pan')" title="Mover mapa (P / Espaço)">&#10021; Mover</button>
-
-  <div class="tb-sep"></div>
-
-  <div class="tab-group">
-    <button class="tb-btn active" id="tab-atual" onclick="toggleLayer('atual')">Atual</button>
-    <button class="tb-btn active" id="tab-futuro" onclick="toggleLayer('futuro')">Futuro</button>
-    <button class="tb-btn active" id="tab-construcao" onclick="toggleLayer('construcao')">Construção</button>
-    <button class="tb-btn active" id="tab-arvores" onclick="toggleLayer('arvores')">Árvores</button>
-    <button class="tb-btn active" id="tab-reguas" onclick="toggleLayer('reguas')" title="Mostrar/esconder a camada de réguas">Réguas</button>
-    <button class="tb-btn active" id="tab-instalacoes" onclick="toggleLayer('instalacoes')" title="Mostrar/esconder cabos e tubulação">Instalações</button>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19l5-9 4 5 3-4 4 8z"></path></svg></span>
+    <h1 class="brand-name">Mapa da Chácara</h1>
   </div>
+  <div class="seg" role="group" aria-label="Camada visível">
+    <button class="seg-btn is-on" id="seg-ambos" aria-pressed="true" onclick="setLayerMode('ambos')">Ambos</button>
+    <button class="seg-btn" id="tab-atual" aria-pressed="false" onclick="setLayerMode('atual')">Atual</button>
+    <button class="seg-btn" id="tab-futuro" aria-pressed="false" onclick="setLayerMode('futuro')">Futuro</button>
+  </div>
+  <div class="row">
+    <button class="icon-btn" id="btn-undo" onclick="undoEdit()" aria-label="Desfazer (Ctrl+Z)" title="Desfazer (Ctrl+Z)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"></path></svg></button>
+    <button class="icon-btn" id="btn-redo" onclick="redoEdit()" aria-label="Refazer (Ctrl+Y)" title="Refazer (Ctrl+Y)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"></path></svg></button>
+    <button class="icon-btn" id="btn-reload-json" onclick="document.getElementById('file-reload').click()" aria-label="Recarregar JSON" title="Recarregar JSON"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"></path></svg></button>
+    <button class="btn" onclick="triggerLoad()" title="Carregar arquivo JSON">Carregar</button>
+    <button class="btn primary" onclick="saveToJSON()" title="Salvar como chacara.json">Salvar</button>
+    <input type="file" id="file-load" accept=".json" style="display:none" onchange="loadFromJSON(this)">
+    <input type="file" id="file-reload" accept=".json" style="display:none" onchange="reloadFromJSONFile(this)">
+    <input type="file" id="file-satellite" accept=".png,.jpg,.jpeg,.webp,.gif,.bmp,image/*" style="display:none" onchange="loadSatelliteImage(this)">
+  </div>
+</header>
 
-  <div class="tb-sep"></div>
-
-  <button class="tb-btn" onclick="saveToJSON()" title="Salvar como chacara.json">&#128190; Salvar</button>
-  <button class="tb-btn" onclick="triggerLoad()" title="Carregar arquivo JSON">&#128194; Carregar</button>
-  <input type="file" id="file-load" accept=".json" style="display:none" onchange="loadFromJSON(this)">
-  <button class="tb-btn" onclick="document.getElementById('file-reload').click()" title="Recarregar chacara.json e comparar com dados locais">&#8635; JSON</button>
-  <input type="file" id="file-reload" accept=".json" style="display:none" onchange="reloadFromJSONFile(this)">
-
-  <button class="tb-btn" onclick="triggerSatellite()" title="Carregar foto de satélite PNG">&#128248; Satélite</button>
-  <input type="file" id="file-satellite" accept=".png,.jpg,.jpeg,.webp,.gif,.bmp,image/*" style="display:none" onchange="loadSatelliteImage(this)">
-
-  <button class="tb-btn" onclick="fitView()" title="Ajustar vista à propriedade">&#8982; Ajustar</button>
-
-  <span id="coord-display">—</span>
-</div>
-
-<div id="main">
-  <div id="canvas-wrap">
-    <canvas id="canvas"></canvas>
-    <div id="kb-hint">
-      <b>S</b> Selecionar &nbsp;|&nbsp; <b>D</b> Polígono &nbsp;|&nbsp; <b>C</b> Círculo &nbsp;|&nbsp; <b>R</b> Régua &nbsp;|&nbsp; <b>O</b> Porta &nbsp;|&nbsp; <b>T</b> Instalação &nbsp;|&nbsp; <b>Espaço</b> Mover<br>
-      <b>Scroll</b> Zoom &nbsp;|&nbsp; <b>Del</b> Apagar &nbsp;|&nbsp; <b>Shift+clique / Shift+arrastar</b> selecionar várias<br>
-      <b>2× clique</b> Fechar polígono/traçado &nbsp;|&nbsp; <b>← →</b> Girar 90° &nbsp;|&nbsp; <b>M</b> Medidas &nbsp;|&nbsp; <b>Esc</b> Cancelar<br>
-      <b>Ctrl+Z</b> Desfazer &nbsp;|&nbsp; <b>Ctrl+Y</b> Refazer &nbsp;|&nbsp; <b>Ctrl+C</b> Duplicar &nbsp;|&nbsp; <b>Ctrl+S</b> Salvar
+<div class="workspace">
+  <aside class="side left" id="panel-left" aria-label="Camadas e mapa">
+    <div class="section">
+      <div class="section-head"><h2 class="section-title">Mostrar no mapa</h2></div>
+      <div class="cat-list">
+        <div class="cat"><span class="cat-swatch sw-construcao"></span><span class="cat-name">Construção</span><span class="muted small" id="count-construcao">0</span><button class="icon-btn" id="tab-construcao" aria-pressed="true" aria-label="Mostrar Construção" title="Mostrar/esconder Construção" onclick="toggleLayer('construcao')"><svg class="icon eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg><svg class="icon eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.5 10.5 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.5 6.6A17 17 0 0 0 2 12s4 7 10 7a9.8 9.8 0 0 0 4.3-1"></path></svg></button></div>
+        <div class="cat"><span class="cat-swatch sw-arvore"></span><span class="cat-name">Árvores</span><span class="muted small" id="count-arvores">0</span><button class="icon-btn" id="tab-arvores" aria-pressed="true" aria-label="Mostrar Árvores" title="Mostrar/esconder Árvores" onclick="toggleLayer('arvores')"><svg class="icon eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg><svg class="icon eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.5 10.5 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.5 6.6A17 17 0 0 0 2 12s4 7 10 7a9.8 9.8 0 0 0 4.3-1"></path></svg></button></div>
+        <div class="cat"><span class="cat-swatch sw-regua"></span><span class="cat-name">Réguas</span><span class="muted small" id="count-reguas">0</span><button class="icon-btn" id="tab-reguas" aria-pressed="true" aria-label="Mostrar Réguas" title="Mostrar/esconder Réguas" onclick="toggleLayer('reguas')"><svg class="icon eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg><svg class="icon eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.5 10.5 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.5 6.6A17 17 0 0 0 2 12s4 7 10 7a9.8 9.8 0 0 0 4.3-1"></path></svg></button></div>
+        <div class="cat"><span class="cat-swatch sw-instal"></span><span class="cat-name">Instalações</span><span class="muted small" id="count-instalacoes">0</span><button class="icon-btn" id="tab-instalacoes" aria-pressed="true" aria-label="Mostrar Instalações" title="Mostrar/esconder Instalações" onclick="toggleLayer('instalacoes')"><svg class="icon eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg><svg class="icon eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.5 10.5 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.5 6.6A17 17 0 0 0 2 12s4 7 10 7a9.8 9.8 0 0 0 4.3-1"></path></svg></button></div>
+      </div>
     </div>
-  </div>
 
-  <div id="sidebar">
-    <div class="sb-section" id="sb-polygon">
-      <div class="sb-title">Forma Selecionada</div>
-      <div class="sb-empty" id="sb-empty">Selecione ou desenhe uma forma</div>
-      <div id="sb-form" style="display:none">
-        <div class="sb-row">
-          <label class="sb-label">Nome / Label</label>
-          <input class="sb-input" id="sb-label" type="text" placeholder="ex: Casa principal" oninput="updateSelected('label',this.value)">
-        </div>
-        <div class="sb-row">
-          <label class="sb-label">Categoria</label>
-          <select class="sb-select" id="sb-category" onchange="updateSelected('category',this.value);applyDefaultColor()">
+    <div class="section" id="sb-section-satelite">
+      <h2 class="section-title">Satélite</h2>
+      <label class="row"><input type="checkbox" id="sat-visible" onchange="state.satellite.visible=this.checked;scheduleRender()"><span>Visível</span></label>
+      <label class="field">
+        <span class="field-label">Opacidade</span>
+        <input type="range" id="sat-opacity" min="0" max="1" step="0.05" value="0.5"
+          oninput="state.satellite.opacity=parseFloat(this.value);scheduleRender()">
+      </label>
+      <button class="btn" onclick="triggerSatellite()">Carregar imagem (PNG/JPG...)</button>
+      <button class="btn danger" id="sat-remove" style="display:none" onclick="removeSatellite()">Remover satélite</button>
+    </div>
+
+    <div class="section" id="sb-section-grade">
+      <h2 class="section-title">Grade (10cm/célula)</h2>
+      <div class="row">
+        <label class="field">
+          <span class="field-label">Colunas</span>
+          <input class="input" id="grid-cols" type="number" value="400" min="10" max="6000" oninput="updateGridHint()">
+        </label>
+        <label class="field">
+          <span class="field-label">Linhas</span>
+          <input class="input" id="grid-rows" type="number" value="500" min="10" max="6000" oninput="updateGridHint()">
+        </label>
+      </div>
+      <button class="btn" onclick="applyGridSize()">Aplicar</button>
+      <span class="muted small" id="grid-size-hint">40.0m × 50.0m ≈ 2000m²</span>
+    </div>
+
+    <div class="section">
+      <h2 class="section-title">Legenda</h2>
+      <div class="cat-list" id="legend-list"><span class="muted small">Nenhuma forma ainda</span></div>
+    </div>
+  </aside>
+
+  <main class="stage" id="canvas-wrap">
+    <canvas id="canvas"></canvas>
+    <div class="card tool-rail" role="toolbar" aria-label="Ferramentas">
+      <button class="tool is-on" id="btn-select" onclick="setTool('select')" aria-pressed="true" aria-label="Selecionar (S)" title="Selecionar (S)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 2-2 6z"></path></svg></button>
+      <button class="tool" id="btn-draw" onclick="setTool('draw')" aria-pressed="false" aria-label="Polígono (D)" title="Polígono (D)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 6-3 10H7L4 9z"></path></svg></button>
+      <button class="tool" id="btn-drawCircle" onclick="setTool('drawCircle')" aria-pressed="false" aria-label="Círculo (C)" title="Círculo (C)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z"></path></svg></button>
+      <button class="tool" id="btn-ruler" onclick="setTool('ruler')" aria-pressed="false" aria-label="Régua (R)" title="Régua (R)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17L17 4l3 3L7 20zM8 13l2 2M11 10l2 2M14 7l2 2"></path></svg></button>
+      <button class="tool" id="btn-door" onclick="setTool('door')" aria-pressed="false" aria-label="Porta (O)" title="Porta (O)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V4h8v16M4 20h16M11 12h.01"></path></svg></button>
+      <button class="tool" id="btn-utility" onclick="setTool('utility')" aria-pressed="false" aria-label="Instalação: água, energia ou ar (T)" title="Instalação: água, energia ou ar (T)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15c3 0 3-6 6.5-6s3 6 6.5 6 3-6 7-6"></path></svg></button>
+      <button class="tool" id="btn-pan" onclick="setTool('pan')" aria-pressed="false" aria-label="Mover mapa (Espaço)" title="Mover mapa (Espaço)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"></path></svg></button>
+    </div>
+    <div class="card" id="utility-kind-card" style="display:none">
+      <select class="input" id="utility-kind" title="Tipo da próxima instalação" onchange="setUtilityToolKind(this.value)">
+        <option value="agua">Água</option>
+        <option value="energia">Energia</option>
+        <option value="ar">Ar</option>
+      </select>
+    </div>
+    <div class="card zoom">
+      <button class="icon-btn" id="zoom-out" onclick="zoomStep(1 / 1.15)" aria-label="Diminuir zoom" title="Diminuir zoom">−</button>
+      <span class="zoom-val" id="zoom-val">100%</span>
+      <button class="icon-btn" id="zoom-in" onclick="zoomStep(1.15)" aria-label="Aumentar zoom" title="Aumentar zoom">+</button>
+      <button class="btn" id="btn-fit" onclick="fitView()" title="Ajustar vista à propriedade">Ajustar</button>
+    </div>
+  </main>
+
+  <aside class="side right" id="sidebar" aria-label="Propriedades">
+    <div class="section" id="sb-polygon">
+      <div class="section-head"><h2 class="section-title" id="sb-title">Elemento selecionado</h2></div>
+      <p class="muted small" id="sb-empty">Selecione ou desenhe uma forma</p>
+      <div class="stack" id="sb-form" style="display:none">
+        <label class="field">
+          <span class="field-label">Nome</span>
+          <input class="input" id="sb-label" type="text" placeholder="ex: Casa principal" oninput="updateSelected('label',this.value)">
+        </label>
+        <label class="field">
+          <span class="field-label">Categoria</span>
+          <select class="input" id="sb-category" onchange="updateSelected('category',this.value);applyDefaultColor()">
             <option value="construcao">Construção</option>
             <option value="arvore">Árvore</option>
-            <option value="arvore_frutifera">Árvore Frutífera</option>
+            <option value="arvore_frutifera">Árvore frutífera</option>
             <option value="plantio">Plantio</option>
           </select>
-        </div>
-        <div class="sb-row">
-          <label class="sb-label">Camada</label>
-          <select class="sb-select" id="sb-tab" onchange="updateSelected('tab',this.value)">
-            <option value="atual">Atual</option>
-            <option value="futuro">Futuro</option>
-          </select>
-        </div>
-        <div class="sb-row">
-          <label class="sb-label">Cor</label>
-          <div class="sb-row-inline">
-            <input class="sb-color" id="sb-color" type="color" oninput="updateSelected('color',this.value)">
-            <span class="sb-hint">Clique para personalizar</span>
+        </label>
+        <div class="field">
+          <span class="field-label">Camada</span>
+          <div class="pills" id="sb-tab" role="group" aria-label="Camada">
+            <button class="pill" data-value="atual" aria-pressed="false" onclick="updateSelected('tab','atual');renderSidebar()">Atual</button>
+            <button class="pill" data-value="futuro" aria-pressed="false" onclick="updateSelected('tab','futuro');renderSidebar()">Futuro</button>
           </div>
         </div>
-        <div class="sb-row" id="sb-circle-radius-row" style="display:none">
-          <label class="sb-label">Raio</label>
-          <div class="sb-row-inline">
-            <input class="sb-input" id="sb-radius" type="number" min="0.1" step="0.1" style="width:80px" oninput="updateCircleRadius(this.value)">
-            <span class="sb-hint">metros</span>
+        <div class="field">
+          <span class="field-label">Cor</span>
+          <div class="row">
+            <input id="sb-color" type="color" aria-label="Cor" oninput="updateSelected('color',this.value)">
+            <span class="muted small">Clique para personalizar</span>
           </div>
-          <div class="sb-hint" id="sb-diameter-hint"></div>
         </div>
-        <div class="sb-row" style="margin-top:8px;padding-top:8px;border-top:1px solid #eef4ee">
-          <div class="sb-row-inline">
-            <input type="checkbox" id="sb-wall-on" onchange="toggleWall(this.checked)">
-            <label for="sb-wall-on" style="cursor:pointer;font-weight:600;color:#2a5a2a">Parede interna</label>
+        <div class="field" id="sb-circle-radius-row" style="display:none">
+          <span class="field-label">Raio</span>
+          <div class="row">
+            <input class="input" id="sb-radius" type="number" min="0.1" step="0.1" aria-label="Raio em metros" oninput="updateCircleRadius(this.value)">
+            <span class="muted small">metros</span>
           </div>
-          <div id="sb-wall-box" style="display:none;margin-top:6px">
-            <div class="sb-row">
-              <label class="sb-label">Espessura</label>
-              <div class="sb-row-inline">
-                <input class="sb-input" id="sb-wall-thickness" type="number" min="0.02" step="0.01" style="width:80px" oninput="updateWallThickness(this.value)">
-                <span class="sb-hint">metros (para dentro)</span>
-              </div>
+          <span class="muted small" id="sb-diameter-hint"></span>
+        </div>
+        <div class="row between">
+          <span>Parede interna</span>
+          <button class="switch" id="sb-wall-on" role="switch" aria-checked="false" aria-label="Parede interna" onclick="toggleWall(this.getAttribute('aria-checked') !== 'true')"></button>
+        </div>
+        <div class="stack" id="sb-wall-box" style="display:none">
+          <div class="field">
+            <span class="field-label">Espessura</span>
+            <div class="row">
+              <input class="input" id="sb-wall-thickness" type="number" min="0.02" step="0.01" aria-label="Espessura em metros" oninput="updateWallThickness(this.value)">
+              <span class="muted small">metros (para dentro)</span>
             </div>
-            <div class="sb-row" id="sb-wall-sides-row">
-              <label class="sb-label">Lados</label>
-              <div id="sb-wall-sides"></div>
-              <div class="sb-hint" id="sb-wall-half-hint" style="display:none">Meia parede só em formas de 4 lados.</div>
-              <div class="sb-row-inline" style="margin-top:5px">
-                <button class="sb-btn" onclick="setAllWallSides('full')">Todos</button>
-                <button class="sb-btn" onclick="setAllWallSides('none')">Nenhum</button>
-              </div>
+          </div>
+          <div class="field" id="sb-wall-sides-row">
+            <span class="field-label">Lados</span>
+            <div id="sb-wall-sides"></div>
+            <span class="muted small" id="sb-wall-half-hint" style="display:none">Meia parede só em formas de 4 lados.</span>
+            <div class="row">
+              <button class="btn grow" onclick="setAllWallSides('full')">Todos</button>
+              <button class="btn grow" onclick="setAllWallSides('none')">Nenhum</button>
             </div>
           </div>
         </div>
-        <div class="sb-row">
-          <label class="sb-label">Descrição / Notas</label>
-          <textarea class="sb-textarea" id="sb-description" placeholder="Dimensões, materiais, observações..." oninput="updateSelected('description',this.value)"></textarea>
+        <label class="field">
+          <span class="field-label">Notas</span>
+          <textarea class="input" id="sb-description" placeholder="Dimensões, materiais, observações..." oninput="updateSelected('description',this.value)"></textarea>
+        </label>
+        <div class="row">
+          <button class="btn grow" id="btn-measures" aria-pressed="false" title="Mostrar medidas (M)" onclick="toggleMeasures()">Medidas</button>
+          <button class="btn grow" id="sb-merge-btn" onclick="enterMergeMode()">Fundir</button>
         </div>
-        <div class="sb-row" style="margin-top:10px">
-          <button class="sb-btn" id="btn-measures" onclick="toggleMeasures()">&#128207; Medidas: desligadas</button>
-          <div class="sb-hint" id="sb-measure-hint"></div>
-        </div>
-        <div class="sb-row" style="margin-top:6px">
-          <button class="sb-btn" id="sb-merge-btn" onclick="enterMergeMode()">&#8853; Fundir com outra forma</button>
-          <div class="sb-hint" id="sb-merge-hint" style="display:none;margin-top:3px;color:#2a7a3a">Clique na segunda forma para fundir</div>
-        </div>
-        <div class="sb-row" style="margin-top:6px">
-          <button class="sb-btn danger" onclick="deleteSelected()">&#128465; Apagar esta forma</button>
-        </div>
+        <span class="muted small" id="sb-measure-hint"></span>
+        <span class="muted small" id="sb-merge-hint" style="display:none">Clique na segunda forma para fundir</span>
+        <button class="btn danger block" onclick="deleteSelected()">Apagar elemento</button>
       </div>
-      <div id="sb-ruler-form" style="display:none">
-        <div class="sb-row">
-          <label class="sb-label">Nome da régua</label>
-          <input class="sb-input" id="sb-ruler-label" type="text" placeholder="ex: Cerca até o poço" oninput="updateSelected('label',this.value)">
-        </div>
-        <div class="sb-row">
-          <label class="sb-label">Cor</label>
-          <div class="sb-row-inline">
-            <input class="sb-color" id="sb-ruler-color" type="color" oninput="updateSelected('color',this.value)">
-            <span class="sb-hint" id="sb-ruler-length">Comprimento: —</span>
+      <div class="stack" id="sb-ruler-form" style="display:none">
+        <label class="field">
+          <span class="field-label">Nome da régua</span>
+          <input class="input" id="sb-ruler-label" type="text" placeholder="ex: Cerca até o poço" oninput="updateSelected('label',this.value)">
+        </label>
+        <div class="field">
+          <span class="field-label">Cor</span>
+          <div class="row">
+            <input id="sb-ruler-color" type="color" aria-label="Cor" oninput="updateSelected('color',this.value)">
+            <span class="muted small" id="sb-ruler-length">Comprimento: —</span>
           </div>
         </div>
-        <div class="sb-row">
-          <label class="sb-label">Descrição / Notas</label>
-          <textarea class="sb-textarea" id="sb-ruler-description" placeholder="Observações sobre esta medida..." oninput="updateSelected('description',this.value)"></textarea>
-        </div>
-        <div class="sb-hint">Camada <b>Réguas</b> — use o botão na barra superior para mostrar ou esconder todas.</div>
-        <div class="sb-row" style="margin-top:8px">
-          <button class="sb-btn danger" onclick="deleteSelected()">&#128465; Apagar esta régua</button>
-        </div>
+        <label class="field">
+          <span class="field-label">Notas</span>
+          <textarea class="input" id="sb-ruler-description" placeholder="Observações sobre esta medida..." oninput="updateSelected('description',this.value)"></textarea>
+        </label>
+        <p class="muted small">Camada <b>Réguas</b>: o olho em <b>Mostrar no mapa</b> mostra ou esconde todas.</p>
+        <button class="btn danger block" onclick="deleteSelected()">Apagar elemento</button>
       </div>
-      <div id="sb-multi-form" style="display:none">
-        <div class="sb-row"><b id="sb-multi-count">-</b> selecionadas</div>
-        <div class="sb-row">
-          <label class="sb-label">Categoria (formas e círculos)</label>
-          <select class="sb-select" id="sb-multi-category" onchange="applyCategoryToSelection(this.value);this.value=''">
+      <div class="stack" id="sb-multi-form" style="display:none">
+        <label class="field">
+          <span class="field-label">Categoria (formas e círculos)</span>
+          <select class="input" id="sb-multi-category" onchange="applyCategoryToSelection(this.value);this.value=''">
             <option value="">Trocar categoria…</option>
             <option value="construcao">Construção</option>
             <option value="arvore">Árvore</option>
-            <option value="arvore_frutifera">Árvore Frutífera</option>
+            <option value="arvore_frutifera">Árvore frutífera</option>
             <option value="plantio">Plantio</option>
           </select>
-        </div>
-        <div class="sb-row">
-          <label class="sb-label">Camada (formas, círculos e portas)</label>
-          <div class="sb-row-inline">
-            <button class="sb-btn" onclick="applyLayerToSelection('atual')">Atual</button>
-            <button class="sb-btn" onclick="applyLayerToSelection('futuro')">Futuro</button>
+        </label>
+        <div class="field">
+          <span class="field-label">Camada (formas, círculos e portas)</span>
+          <div class="pills" id="sb-multi-tab" role="group" aria-label="Camada">
+            <button class="pill" data-value="atual" aria-pressed="false" onclick="applyLayerToSelection('atual')">Atual</button>
+            <button class="pill" data-value="futuro" aria-pressed="false" onclick="applyLayerToSelection('futuro')">Futuro</button>
           </div>
         </div>
-        <div class="sb-hint">Arraste qualquer uma para mover todas &middot; <b>← →</b> giram o conjunto &middot; <b>Ctrl+C</b> duplica &middot; <b>Shift+clique</b> tira da seleção</div>
-        <div class="sb-row" style="margin-top:8px">
-          <button class="sb-btn danger" onclick="deleteSelection()">&#128465; Apagar todas</button>
-        </div>
+        <p class="muted small">Arraste qualquer uma para mover todas &middot; <b>← →</b> giram o conjunto &middot; <b>Ctrl+C</b> duplica &middot; <b>Shift+clique</b> tira da seleção</p>
+        <button class="btn danger block" onclick="deleteSelection()">Apagar todas</button>
       </div>
-      <div id="sb-utility-form" style="display:none">
-        <div class="sb-row">
-          <label class="sb-label">Tipo</label>
-          <select class="sb-select" id="sb-utility-kind" onchange="setUtilityKind(this.value)">
+      <div class="stack" id="sb-utility-form" style="display:none">
+        <label class="field">
+          <span class="field-label">Tipo</span>
+          <select class="input" id="sb-utility-kind" onchange="setUtilityKind(this.value)">
             <option value="agua">Água</option>
             <option value="energia">Energia</option>
             <option value="ar">Ar</option>
           </select>
-        </div>
-        <div class="sb-row">
-          <label class="sb-label">Nome</label>
-          <input class="sb-input" id="sb-utility-label" type="text" placeholder="ex: ramal da horta" oninput="updateSelected('label',this.value)">
-        </div>
-        <div class="sb-row">
-          <label class="sb-label">Bitola / diâmetro</label>
-          <input class="sb-input" id="sb-utility-gauge" type="text" placeholder="ex: 25mm, 2,5mm²" oninput="updateSelected('gauge',this.value)">
-        </div>
-        <div class="sb-row">
-          <label class="sb-label">Cor</label>
-          <div class="sb-row-inline">
-            <input class="sb-color" id="sb-utility-color" type="color" oninput="updateSelected('color',this.value)">
-            <span class="sb-hint" id="sb-utility-length">Comprimento: —</span>
+        </label>
+        <label class="field">
+          <span class="field-label">Nome</span>
+          <input class="input" id="sb-utility-label" type="text" placeholder="ex: ramal da horta" oninput="updateSelected('label',this.value)">
+        </label>
+        <label class="field">
+          <span class="field-label">Bitola / diâmetro</span>
+          <input class="input" id="sb-utility-gauge" type="text" placeholder="ex: 25mm, 2,5mm²" oninput="updateSelected('gauge',this.value)">
+        </label>
+        <div class="field">
+          <span class="field-label">Cor</span>
+          <div class="row">
+            <input id="sb-utility-color" type="color" aria-label="Cor" oninput="updateSelected('color',this.value)">
+            <span class="muted small" id="sb-utility-length">Comprimento: —</span>
           </div>
         </div>
-        <div class="sb-row">
-          <label class="sb-label">Descrição / Notas</label>
-          <textarea class="sb-textarea" id="sb-utility-description" placeholder="Profundidade, material, observações..." oninput="updateSelected('description',this.value)"></textarea>
-        </div>
-        <div class="sb-hint">Arraste a linha para mover; os pontos amarelos ajustam o traçado.</div>
-        <div class="sb-row" style="margin-top:8px">
-          <button class="sb-btn danger" onclick="deleteSelected()">&#128465; Apagar esta instalação</button>
-        </div>
+        <label class="field">
+          <span class="field-label">Notas</span>
+          <textarea class="input" id="sb-utility-description" placeholder="Profundidade, material, observações..." oninput="updateSelected('description',this.value)"></textarea>
+        </label>
+        <p class="muted small">Arraste a linha para mover; os pontos amarelos ajustam o traçado.</p>
+        <button class="btn danger block" onclick="deleteSelected()">Apagar elemento</button>
       </div>
-      <div id="sb-door-form" style="display:none">
-        <div class="sb-row">
-          <label class="sb-label">Camada</label>
-          <select class="sb-select" id="sb-door-tab" onchange="updateSelected('tab',this.value)">
-            <option value="atual">Atual</option>
-            <option value="futuro">Futuro</option>
-          </select>
-        </div>
-        <div class="sb-row">
-          <label class="sb-label">Largura do vão</label>
-          <div class="sb-row-inline">
-            <input class="sb-input" id="sb-door-width" type="number" min="0.1" step="0.05" style="width:80px" oninput="updateDoorWidth(this.value)">
-            <span class="sb-hint">metros</span>
+      <div class="stack" id="sb-door-form" style="display:none">
+        <div class="field">
+          <span class="field-label">Camada</span>
+          <div class="pills" id="sb-door-tab" role="group" aria-label="Camada">
+            <button class="pill" data-value="atual" aria-pressed="false" onclick="updateSelected('tab','atual');renderSidebar()">Atual</button>
+            <button class="pill" data-value="futuro" aria-pressed="false" onclick="updateSelected('tab','futuro');renderSidebar()">Futuro</button>
           </div>
         </div>
-        <div class="sb-row">
-          <label class="sb-label">Ângulo</label>
-          <div class="sb-row-inline">
-            <input class="sb-input" id="sb-door-angle" type="number" step="5" style="width:80px" oninput="updateDoorAngle(this.value)">
-            <span class="sb-hint">graus (0 = deitada)</span>
+        <div class="field">
+          <span class="field-label">Largura do vão</span>
+          <div class="row">
+            <input class="input" id="sb-door-width" type="number" min="0.1" step="0.05" aria-label="Largura do vão em metros" oninput="updateDoorWidth(this.value)">
+            <span class="muted small">metros</span>
           </div>
         </div>
-        <div class="sb-row">
-          <label class="sb-label">Abertura</label>
-          <div class="sb-row-inline">
-            <button class="sb-btn" onclick="toggleDoorHinge()">&#8646; Dobradiça</button>
-            <button class="sb-btn" onclick="toggleDoorSwing()">&#8645; Lado</button>
-          </div>
-          <div class="sb-hint">O arco mostra o espaço que a folha ocupa ao abrir.</div>
-        </div>
-        <div class="sb-row">
-          <label class="sb-label">Cor</label>
-          <div class="sb-row-inline">
-            <input class="sb-color" id="sb-door-color" type="color" oninput="updateSelected('color',this.value)">
-            <span class="sb-hint">Clique para personalizar</span>
+        <div class="field">
+          <span class="field-label">Ângulo</span>
+          <div class="row">
+            <input class="input" id="sb-door-angle" type="number" step="5" aria-label="Ângulo em graus" oninput="updateDoorAngle(this.value)">
+            <span class="muted small">graus (0 = deitada)</span>
           </div>
         </div>
-        <div class="sb-row">
-          <label class="sb-label">Descrição / Notas</label>
-          <textarea class="sb-textarea" id="sb-door-description" placeholder="ex: porta da cozinha" oninput="updateSelected('description',this.value)"></textarea>
+        <div class="field">
+          <span class="field-label">Abertura</span>
+          <div class="row">
+            <button class="btn grow" onclick="toggleDoorHinge()">&#8646; Dobradiça</button>
+            <button class="btn grow" onclick="toggleDoorSwing()">&#8645; Lado</button>
+          </div>
+          <span class="muted small">O arco mostra o espaço que a folha ocupa ao abrir.</span>
         </div>
-        <div class="sb-hint">Arraste o meio para mover; as pontas giram e mudam a largura.</div>
-        <div class="sb-row" style="margin-top:8px">
-          <button class="sb-btn danger" onclick="deleteSelected()">&#128465; Apagar esta porta</button>
+        <div class="field">
+          <span class="field-label">Cor</span>
+          <div class="row">
+            <input id="sb-door-color" type="color" aria-label="Cor" oninput="updateSelected('color',this.value)">
+            <span class="muted small">Clique para personalizar</span>
+          </div>
         </div>
+        <label class="field">
+          <span class="field-label">Notas</span>
+          <textarea class="input" id="sb-door-description" placeholder="ex: porta da cozinha" oninput="updateSelected('description',this.value)"></textarea>
+        </label>
+        <p class="muted small">Arraste o meio para mover; as pontas giram e mudam a largura.</p>
+        <button class="btn danger block" onclick="deleteSelected()">Apagar elemento</button>
       </div>
     </div>
+  </aside>
+</div>
 
-    <div class="sb-section" id="sb-section-satelite">
-      <div class="sb-title">Satélite</div>
-      <div class="sb-row">
-        <div class="sb-row-inline">
-          <input type="checkbox" id="sat-visible" onchange="state.satellite.visible=this.checked;scheduleRender()">
-          <label for="sat-visible" style="cursor:pointer">Visível</label>
-        </div>
-      </div>
-      <div class="sb-row">
-        <label class="sb-label">Opacidade</label>
-        <input class="sb-range" type="range" id="sat-opacity" min="0" max="1" step="0.05" value="0.5"
-          oninput="state.satellite.opacity=parseFloat(this.value);scheduleRender()">
-      </div>
-      <button class="sb-btn" onclick="triggerSatellite()" style="margin-top:4px">&#128248; Carregar imagem (PNG/JPG...)</button>
-      <button class="sb-btn danger" id="sat-remove" style="margin-top:4px;display:none" onclick="removeSatellite()">&#10005; Remover satélite</button>
-    </div>
+<footer class="statusbar">
+  <span><b>S</b> Selecionar · <b>D</b> Polígono · <b>C</b> Círculo · <b>R</b> Régua · <b>O</b> Porta · <b>T</b> Instalação · <b>Espaço</b> Mover · <button class="link" id="btn-shortcuts" onclick="openShortcuts()">Todos os atalhos</button></span>
+  <span><span id="coord-display">—</span> · <span id="terrain-hint"></span></span>
+</footer>
 
-    <div class="sb-section" id="sb-section-grade">
-      <div class="sb-title">Grade (10cm/célula)</div>
-      <div class="sb-row-inline">
-        <div>
-          <label class="sb-label">Colunas</label>
-          <input class="sb-input" id="grid-cols" type="number" value="400" min="10" max="6000" style="width:66px" oninput="updateGridHint()">
-        </div>
-        <div>
-          <label class="sb-label">Linhas</label>
-          <input class="sb-input" id="grid-rows" type="number" value="500" min="10" max="6000" style="width:66px" oninput="updateGridHint()">
-        </div>
-      </div>
-      <button class="sb-btn" onclick="applyGridSize()" style="margin-top:6px">Aplicar</button>
-      <div class="sb-hint" id="grid-size-hint">40.0m × 50.0m ≈ 2000m²</div>
-    </div>
+</div>
 
-    <div class="sb-section">
-      <div class="sb-title">Legenda</div>
-      <div id="legend-list"><div class="sb-empty">Nenhum polígono ainda</div></div>
-    </div>
+<div id="shortcuts" style="display:none" onclick="if (event.target === this) closeShortcuts()">
+  <div class="card dialog" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+    <h3 class="dialog-title" id="shortcuts-title">Atalhos</h3>
+    <ul class="shortcut-list">
+      <li><b>S</b> Selecionar · <b>D</b> Polígono · <b>C</b> Círculo · <b>R</b> Régua · <b>O</b> Porta · <b>T</b> Instalação · <b>Espaço</b> Mover</li>
+      <li><b>Scroll</b> Zoom · <b>Del</b> Apagar · <b>Shift+clique / Shift+arrastar</b> selecionar várias</li>
+      <li><b>2× clique</b> Fechar polígono/traçado · <b>← →</b> Girar 90° · <b>M</b> Medidas · <b>Esc</b> Cancelar</li>
+      <li><b>Ctrl+Z</b> Desfazer · <b>Ctrl+Y</b> Refazer · <b>Ctrl+C</b> Duplicar · <b>Ctrl+S</b> Salvar</li>
+    </ul>
+    <div class="row end"><button class="btn" id="btn-shortcuts-close" onclick="closeShortcuts()">Fechar</button></div>
   </div>
 </div>
 
@@ -406,7 +475,7 @@ const CATEGORY_DEFAULTS = {
 const CATEGORY_LABELS = {
   construcao: 'Construção',
   arvore: 'Árvore',
-  arvore_frutifera: 'Árvore Frutífera',
+  arvore_frutifera: 'Árvore frutífera',
   plantio: 'Plantio'
 };
 
@@ -486,6 +555,12 @@ function zoomAt(sx, sy, factor) {
   state.panY = sy * dpr - wy * newZoom;
   state.zoom = newZoom;
   scheduleRender();
+}
+
+// Zoom pelos botões: centro da área do mapa
+function zoomStep(f) {
+  const wrap = document.getElementById('canvas-wrap');
+  zoomAt(wrap.clientWidth / 2, wrap.clientHeight / 2, f);
 }
 
 function fitView() {
@@ -628,15 +703,18 @@ function drawBorderLabels() {
   ctx.restore();
 }
 
-function getVisiblePolygons() {
+// Uma forma aparece quando a sua camada (Atual/Futuro) está ligada E o seu grupo
+// (Construção, Árvores) também; categorias sem grupo dependem só da camada.
+function layerVisible(s) {
   const L = state.activeLayers;
-  return state.polygons.filter(p => {
-    if (L.atual && p.tab === 'atual') return true;
-    if (L.futuro && p.tab === 'futuro') return true;
-    if (L.construcao && p.category === 'construcao') return true;
-    if (L.arvores && (p.category === 'arvore' || p.category === 'arvore_frutifera')) return true;
-    return false;
-  });
+  if (!((s.tab || 'atual') === 'futuro' ? L.futuro : L.atual)) return false;
+  if (s.category === 'construcao') return L.construcao;
+  if (s.category === 'arvore' || s.category === 'arvore_frutifera') return L.arvores;
+  return true;
+}
+
+function getVisiblePolygons() {
+  return state.polygons.filter(layerVisible);
 }
 
 function drawPolygons() {
@@ -717,14 +795,7 @@ function drawPolygon(poly, isSelected) {
 }
 
 function getVisibleCircles() {
-  const L = state.activeLayers;
-  return state.circles.filter(c => {
-    if (L.atual && c.tab === 'atual') return true;
-    if (L.futuro && c.tab === 'futuro') return true;
-    if (L.construcao && c.category === 'construcao') return true;
-    if (L.arvores && (c.category === 'arvore' || c.category === 'arvore_frutifera')) return true;
-    return false;
-  });
+  return state.circles.filter(layerVisible);
 }
 
 function drawCircles() {
@@ -1386,6 +1457,11 @@ function updateCoordDisplay() {
   const c = snapToGrid(w.x, w.y);
   const mx = (c.x * CELL_M).toFixed(1), my = (c.y * CELL_M).toFixed(1);
   document.getElementById('coord-display').textContent = `x:${mx}m y:${my}m | ${state.zoom.toFixed(1)}×`;
+  document.getElementById('zoom-val').textContent = Math.round(state.zoom * 100) + '%';
+  // metros com vírgula decimal e sem ",0" (40, 40,5)
+  const m = v => String(Math.round(v * 10) / 10).replace('.', ',');
+  document.getElementById('terrain-hint').textContent =
+    `Terreno ${m(state.gridCols * CELL_M)} × ${m(state.gridRows * CELL_M)} m · grade de ${Math.round(CELL_M * 100)} cm`;
 }
 </script>
 <script>
@@ -1440,14 +1516,7 @@ function polygonHitTest(cx, cy) {
 }
 
 function circleHitTest(cx, cy) {
-  const L = state.activeLayers;
-  const vis = state.circles.filter(c => {
-    if (L.atual && c.tab === 'atual') return true;
-    if (L.futuro && c.tab === 'futuro') return true;
-    if (L.construcao && c.category === 'construcao') return true;
-    if (L.arvores && (c.category === 'arvore' || c.category === 'arvore_frutifera')) return true;
-    return false;
-  });
+  const vis = getVisibleCircles();
   for (let i = vis.length - 1; i >= 0; i--) {
     const c = vis[i];
     if (Math.hypot(cx - c.center.x, cy - c.center.y) <= c.radius + cellTolerance(6)) return c;
@@ -2093,7 +2162,8 @@ function renderWallControls(sel) {
   const chk = document.getElementById('sb-wall-on');
   const box = document.getElementById('sb-wall-box');
   const w = shapeWall(sel.shape);
-  chk.checked = !!w.enabled;
+  chk.setAttribute('aria-checked', w.enabled ? 'true' : 'false');
+  chk.classList.toggle('is-on', !!w.enabled);
   box.style.display = w.enabled ? '' : 'none';
   document.getElementById('sb-wall-thickness').value = (w.thickness * CELL_M).toFixed(2);
 
@@ -2105,9 +2175,9 @@ function renderWallControls(sel) {
   const meia = allowsHalfWall(sel.shape);
   const opt = (v, m, txt) => `<option value="${v}"${m === v ? ' selected' : ''}>${txt}</option>`;
   document.getElementById('sb-wall-sides').innerHTML = modes.map((m, i) => `
-    <div class="sb-row-inline" style="margin-bottom:3px">
-      <span style="font-size:11px;color:#6a8a6a;flex:1">${sideName(sel.shape, i)}</span>
-      <select class="sb-select" style="width:110px" onchange="setWallSide(${i}, this.value)">
+    <div class="row wall-side">
+      <span class="muted small">${sideName(sel.shape, i)}</span>
+      <select class="input" onchange="setWallSide(${i}, this.value)">
         ${opt('full', m, 'Parede')}
         ${meia ? opt('half', m, 'Meia parede') : ''}
         ${opt('none', m, 'Sem parede')}
@@ -2360,8 +2430,7 @@ function doorEndpointHit(d, cx, cy) {
 }
 
 function syncDoorFields(d) {
-  const t = document.getElementById('sb-door-tab');
-  if (t) t.value = d.tab || 'atual';
+  markPills('sb-door-tab', d.tab || 'atual');
   const w = document.getElementById('sb-door-width');
   const a = document.getElementById('sb-door-angle');
   if (w) w.value = doorWidthM(d).toFixed(2);
@@ -2614,7 +2683,7 @@ function enterMergeMode() {
   canvas.style.cursor = 'crosshair';
   const btn = document.getElementById('sb-merge-btn');
   const hint = document.getElementById('sb-merge-hint');
-  if (btn) { btn.textContent = '✕ Cancelar fusão'; btn.onclick = cancelMergeMode; }
+  if (btn) { btn.textContent = 'Cancelar fusão'; btn.onclick = cancelMergeMode; }
   if (hint) hint.style.display = '';
 }
 
@@ -2671,28 +2740,61 @@ function setTool(t) {
   }
   state.vertexDrag = { active: false, vertexIndex: null, startCell: null, startVertex: null, pushed: false };
   state.tool = t;
-  document.querySelectorAll('.tb-btn[id^="btn-"]').forEach(b => b.classList.remove('active'));
-  const btn = document.getElementById('btn-' + t);
-  if (btn) btn.classList.add('active');
+  document.querySelectorAll('.tool').forEach(b => {
+    const on = b.id === 'btn-' + t;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  document.getElementById('utility-kind-card').style.display = t === 'utility' ? '' : 'none';
   canvas.style.cursor = t === 'pan' ? 'grab' : (t === 'draw' || t === 'drawCircle' || t === 'ruler' || t === 'door' || t === 'utility') ? 'crosshair' : 'default';
   scheduleRender();
 }
 
 function toggleLayer(v) {
   state.activeLayers[v] = !state.activeLayers[v];
-  document.getElementById('tab-' + v).classList.toggle('active', state.activeLayers[v]);
+  const btn = document.getElementById('tab-' + v);
+  btn.classList.toggle('is-off', !state.activeLayers[v]);
+  btn.setAttribute('aria-pressed', state.activeLayers[v] ? 'true' : 'false');
   scheduleRender();
+}
+
+// Modo das camadas: 'ambos', 'atual' ou 'futuro'
+function setLayerMode(m) {
+  state.activeLayers.atual = m !== 'futuro';
+  state.activeLayers.futuro = m !== 'atual';
+  [['seg-ambos', 'ambos'], ['tab-atual', 'atual'], ['tab-futuro', 'futuro']].forEach(([id, modo]) => {
+    const b = document.getElementById(id);
+    b.classList.toggle('is-on', modo === m);
+    b.setAttribute('aria-pressed', modo === m ? 'true' : 'false');
+  });
+  scheduleRender();
+}
+
+// Diálogo "Todos os atalhos"
+function openShortcuts() {
+  document.getElementById('shortcuts').style.display = '';
+  document.getElementById('btn-shortcuts-close').focus();
+}
+
+function closeShortcuts() {
+  document.getElementById('shortcuts').style.display = 'none';
+}
+
+function shortcutsOpen() {
+  return document.getElementById('shortcuts').style.display !== 'none';
 }
 </script>
 <script>
-function renderSidebar() {
-  // Com algo selecionado a lateral fica só com a edição (e a legenda)
-  const temSelecao = !!state.selectedId;
-  ['sb-section-satelite', 'sb-section-grade'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.style.display = temSelecao ? 'none' : '';
+// Marca a pílula do grupo cujo data-value é value e desmarca as outras (null desmarca todas)
+function markPills(groupId, value) {
+  document.querySelectorAll('#' + groupId + ' .pill').forEach(b => {
+    const on = value != null && b.dataset.value === value;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
+}
 
+function renderSidebar() {
   const form = document.getElementById('sb-form');
   const rulerForm = document.getElementById('sb-ruler-form');
   const doorForm = document.getElementById('sb-door-form');
@@ -2704,13 +2806,19 @@ function renderSidebar() {
     doorForm.style.display = 'none'; utilForm.style.display = 'none';
     multiForm.style.display = 'none'; empty.style.display = '';
   };
+  const title = document.getElementById('sb-title');
+  title.textContent = 'Elemento selecionado';
   if (!state.selectedId) { hideAll(); return; }
 
   if (state.selectedIds.length > 1) { // várias formas: ações em lote
     hideAll();
     empty.style.display = 'none';
     multiForm.style.display = '';
-    document.getElementById('sb-multi-count').textContent = selectionSummary();
+    title.textContent = selectionSummary() + ' selecionadas';
+    // a camada só aparece marcada quando todos os elementos com camada estão nela
+    const comCamada = selectedShapes().filter(s => s.type === 'polygon' || s.type === 'circle' || s.type === 'door');
+    const camadas = [...new Set(comCamada.map(s => s.shape.tab || 'atual'))];
+    markPills('sb-multi-tab', camadas.length === 1 ? camadas[0] : null);
     return;
   }
 
@@ -2758,14 +2866,14 @@ function renderSidebar() {
   form.style.display = ''; empty.style.display = 'none';
   document.getElementById('sb-label').value = shape.label || '';
   document.getElementById('sb-category').value = shape.category || 'plantio';
-  document.getElementById('sb-tab').value = shape.tab || 'atual';
+  markPills('sb-tab', shape.tab || 'atual');
   document.getElementById('sb-color').value = shape.color || CATEGORY_DEFAULTS[shape.category] || '#4CAF50';
   document.getElementById('sb-description').value = shape.description || '';
   const measBtn = document.getElementById('btn-measures');
   if (measBtn) {
     const on = !!shape.showMeasures;
-    measBtn.classList.toggle('active', on);
-    measBtn.textContent = on ? '📏 Medidas: ligadas' : '📏 Medidas: desligadas';
+    measBtn.classList.toggle('is-on', on);
+    measBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
   }
   const measHint = document.getElementById('sb-measure-hint');
   if (measHint) measHint.textContent = measureSummary(sel);
@@ -2774,7 +2882,7 @@ function renderSidebar() {
 
   const mergeBtn = document.getElementById('sb-merge-btn');
   const mergeHint = document.getElementById('sb-merge-hint');
-  if (mergeBtn) { mergeBtn.textContent = '⊕ Fundir com outra forma'; mergeBtn.onclick = enterMergeMode; }
+  if (mergeBtn) { mergeBtn.textContent = 'Fundir'; mergeBtn.onclick = enterMergeMode; }
   if (mergeHint) mergeHint.style.display = state.mergeMode ? '' : 'none';
 
   const radiusRow = document.getElementById('sb-circle-radius-row');
@@ -2792,37 +2900,34 @@ function updateLegend() {
   const allShapes = [...state.polygons, ...state.circles];
   const cats = [...new Set(allShapes.map(p => p.category))];
   const el = document.getElementById('legend-list');
+  // Uma linha por item; a cor da amostra é dado, por isso fica inline
+  const linha = (amostra, nome, qtd) => `<div class="cat"><span class="cat-swatch" style="${amostra}"></span><span class="cat-name">${nome}</span><span class="muted small">${qtd}</span></div>`;
   let html = cats.map(c => {
     const cnt = allShapes.filter(p => p.category === c).length;
-    return `<div class="sb-row-inline" style="margin-bottom:5px">
-      <div style="width:13px;height:13px;background:${CATEGORY_DEFAULTS[c]};border-radius:2px;flex-shrink:0"></div>
-      <span style="font-size:12px">${CATEGORY_LABELS[c]} <span style="color:#8aaa8a">(${cnt})</span></span>
-    </div>`;
+    return linha(`background:${CATEGORY_DEFAULTS[c]}`, CATEGORY_LABELS[c], `(${cnt})`);
   }).join('');
   UTILITY_ORDER.forEach(k => {
     const lista = state.utilities.filter(u => u.kind === k);
     if (!lista.length) return;
     const total = lista.reduce((s, u) => s + utilityLengthM(u), 0);
     const info = UTILITY_KINDS[k];
-    html += `<div class="sb-row-inline" style="margin-bottom:5px">
-      <div style="width:13px;height:0;border-top:3px ${info.dash.length ? 'dashed' : 'solid'} ${info.color};flex-shrink:0"></div>
-      <span style="font-size:12px">${info.label} <span style="color:#8aaa8a">(${lista.length} · ${formatMeters(total)})</span></span>
-    </div>`;
+    html += linha(`height:0;border-radius:0;border-top:3px ${info.dash.length ? 'dashed' : 'solid'} ${info.color}`, info.label, `(${lista.length} · ${formatMeters(total)})`);
   });
   if (state.doors.length) {
-    html += `<div class="sb-row-inline" style="margin-bottom:5px">
-      <div style="width:13px;height:13px;border-left:3px solid ${DOOR_COLOR};border-right:3px solid ${DOOR_COLOR};flex-shrink:0"></div>
-      <span style="font-size:12px">Portas <span style="color:#8aaa8a">(${state.doors.length})</span></span>
-    </div>`;
+    html += linha(`border-radius:0;border-left:3px solid ${DOOR_COLOR};border-right:3px solid ${DOOR_COLOR}`, 'Portas', `(${state.doors.length})`);
   }
   if (state.rulers.length) {
     const total = state.rulers.reduce((s, r) => s + rulerLengthM(r), 0);
-    html += `<div class="sb-row-inline" style="margin-bottom:5px">
-      <div style="width:13px;height:3px;background:${RULER_COLOR};flex-shrink:0"></div>
-      <span style="font-size:12px">Réguas <span style="color:#8aaa8a">(${state.rulers.length} · ${formatMeters(total)})</span></span>
-    </div>`;
+    html += linha(`height:3px;background:${RULER_COLOR}`, 'Réguas', `(${state.rulers.length} · ${formatMeters(total)})`);
   }
-  el.innerHTML = html || '<div class="sb-empty">Nenhuma forma ainda</div>';
+  el.innerHTML = html || '<span class="muted small">Nenhuma forma ainda</span>';
+
+  // Contagens de Mostrar no mapa
+  const porCategoria = (...cs) => allShapes.filter(p => cs.includes(p.category)).length;
+  document.getElementById('count-construcao').textContent = porCategoria('construcao');
+  document.getElementById('count-arvores').textContent = porCategoria('arvore', 'arvore_frutifera');
+  document.getElementById('count-reguas').textContent = state.rulers.length;
+  document.getElementById('count-instalacoes').textContent = state.utilities.length;
 }
 
 function updateGridHint() {
@@ -3625,6 +3730,12 @@ document.addEventListener('keydown', e => {
   const tag = e.target.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return; // em campos de texto, o navegador cuida
 
+  // Com o diálogo de atalhos aberto, só Esc age (e fecha); o resto é ignorado
+  if (shortcutsOpen()) {
+    if (e.key === 'Escape') { e.preventDefault(); closeShortcuts(); }
+    return;
+  }
+
   if (e.ctrlKey || e.metaKey) {
     const k = e.key.toLowerCase();
     if (k === 'z') { e.preventDefault(); if (e.shiftKey) redoEdit(); else undoEdit(); }
@@ -3644,6 +3755,8 @@ document.addEventListener('keydown', e => {
   if ((e.key === 'm' || e.key === 'M') && state.selectedId) toggleMeasures();
   if (e.key === ' ') {
     e.preventDefault();
+    // botão em foco seria clicado pelo navegador no Espaço: tira o foco antes do pan
+    if (tag === 'BUTTON') e.target.blur();
     if (!state.pan.active) {
       state.pan.prevTool = state.tool;
       state.tool = 'pan';
@@ -3678,7 +3791,7 @@ document.addEventListener('keydown', e => {
 });
 
 document.addEventListener('keyup', e => {
-  if (e.key === ' ') {
+  if (e.key === ' ' && !shortcutsOpen()) {
     state.tool = state.pan.prevTool || 'select';
     canvas.style.cursor = state.tool === 'draw' ? 'crosshair' : 'default';
     state.pan.active = false;

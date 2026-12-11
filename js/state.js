@@ -19,7 +19,7 @@ const CATEGORY_DEFAULTS = {
 const CATEGORY_LABELS = {
   construcao: 'Construção',
   arvore: 'Árvore',
-  arvore_frutifera: 'Árvore Frutífera',
+  arvore_frutifera: 'Árvore frutífera',
   plantio: 'Plantio'
 };
 

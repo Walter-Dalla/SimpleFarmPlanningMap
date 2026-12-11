@@ -507,6 +507,12 @@ document.addEventListener('keydown', e => {
   const tag = e.target.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return; // em campos de texto, o navegador cuida
 
+  // Com o diálogo de atalhos aberto, só Esc age (e fecha); o resto é ignorado
+  if (shortcutsOpen()) {
+    if (e.key === 'Escape') { e.preventDefault(); closeShortcuts(); }
+    return;
+  }
+
   if (e.ctrlKey || e.metaKey) {
     const k = e.key.toLowerCase();
     if (k === 'z') { e.preventDefault(); if (e.shiftKey) redoEdit(); else undoEdit(); }
@@ -526,6 +532,8 @@ document.addEventListener('keydown', e => {
   if ((e.key === 'm' || e.key === 'M') && state.selectedId) toggleMeasures();
   if (e.key === ' ') {
     e.preventDefault();
+    // botão em foco seria clicado pelo navegador no Espaço: tira o foco antes do pan
+    if (tag === 'BUTTON') e.target.blur();
     if (!state.pan.active) {
       state.pan.prevTool = state.tool;
       state.tool = 'pan';
@@ -560,7 +568,7 @@ document.addEventListener('keydown', e => {
 });
 
 document.addEventListener('keyup', e => {
-  if (e.key === ' ') {
+  if (e.key === ' ' && !shortcutsOpen()) {
     state.tool = state.pan.prevTool || 'select';
     canvas.style.cursor = state.tool === 'draw' ? 'crosshair' : 'default';
     state.pan.active = false;
