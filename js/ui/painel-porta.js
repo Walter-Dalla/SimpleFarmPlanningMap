@@ -8,6 +8,11 @@ mountUI('sb-polygon', `
             <button class="pill" data-value="futuro" aria-pressed="false" onclick="updateSelected('tab','futuro');renderSidebar()">Futuro</button>
           </div>
         </div>
+        <label class="field">
+          <span class="field-label">Projeto <span class="req">*</span></span>
+          <select class="input" id="sb-door-project" onchange="pickSelectedProject(this)"></select>
+          <span class="field-error" style="display:none">Elementos da camada Futuro precisam de um projeto.</span>
+        </label>
         <div class="field">
           <span class="field-label">Largura do vão</span>
           <div class="row">

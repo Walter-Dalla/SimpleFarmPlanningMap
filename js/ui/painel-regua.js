@@ -5,6 +5,11 @@ mountUI('sb-polygon', `
           <span class="field-label">Nome da régua</span>
           <input class="input" id="sb-ruler-label" type="text" placeholder="ex: Cerca até o poço" oninput="updateSelected('label',this.value)">
         </label>
+        <label class="field">
+          <span class="field-label">Projeto <span class="req">*</span></span>
+          <select class="input" id="sb-ruler-project" onchange="pickSelectedProject(this)"></select>
+          <span class="field-error" style="display:none">Elementos da camada Futuro precisam de um projeto.</span>
+        </label>
         <div class="field">
           <span class="field-label">Cor</span>
           <div class="row">

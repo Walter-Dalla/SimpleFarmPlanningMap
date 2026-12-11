@@ -399,8 +399,100 @@ function pickTargetProject(id) {
   });
 })();
 
+// ── Campo Projeto do painel direito ──
+const PROJECT_FIELD_IDS = {
+  polygon: 'sb-project', circle: 'sb-project', door: 'sb-door-project',
+  ruler: 'sb-ruler-project', utility: 'sb-utility-project'
+};
+const PROJECT_MIXED = '__mixed';
+
+// Opções: mapa base e cada projeto carregado; mixed põe "Vários projetos" no topo, escolhido
+function fillProjectSelect(select, value, mixed) {
+  const add = (v, text) => {
+    const o = document.createElement('option');
+    o.value = v;
+    o.textContent = text;
+    select.append(o);
+  };
+  select.textContent = '';
+  if (mixed) add(PROJECT_MIXED, 'Vários projetos');
+  add('', 'Mapa base (sem projeto)');
+  state.projects.filter(isProjectLoaded).forEach(p => add(p.id, p.name));
+  select.value = mixed ? PROJECT_MIXED : value;
+  select.classList.remove('is-invalid');
+  select.closest('.field').querySelector('.field-error').style.display = 'none';
+}
+
+// O asterisco de obrigatório só aparece na camada Futuro
+function markProjectRequired(select, on) {
+  select.closest('.field').querySelector('.req').style.display = on ? '' : 'none';
+}
+
+// Parte do painel: preenche o campo Projeto do formulário à vista
+function renderProjectFields() {
+  if (state.selectedIds.length > 1) {
+    const lista = selectedShapes();
+    const ids = [...new Set(lista.map(s => s.shape.projectId ?? ''))];
+    const select = document.getElementById('sb-multi-project');
+    fillProjectSelect(select, ids.length === 1 ? ids[0] : '', ids.length > 1);
+    markProjectRequired(select, lista.some(s => s.shape.tab === 'futuro'));
+    return;
+  }
+  const sel = findSelected();
+  if (!sel || !PROJECT_FIELD_IDS[sel.type]) return;
+  const select = document.getElementById(PROJECT_FIELD_IDS[sel.type]);
+  fillProjectSelect(select, sel.shape.projectId ?? '', false);
+  markProjectRequired(select, sel.shape.tab === 'futuro');
+}
+
+// Recusa: o campo fica com a escolha recusada, marcado, e o erro aparece embaixo
+function showProjectRefused(select, value) {
+  select.value = value;
+  select.classList.add('is-invalid');
+  select.closest('.field').querySelector('.field-error').style.display = '';
+}
+
+function pickSelectedProject(select) {
+  const value = select.value;
+  if (!setSelectedProject(value || null)) showProjectRefused(select, value);
+}
+
+function pickSelectionProject(select) {
+  const value = select.value;
+  if (value === PROJECT_MIXED) return;
+  const total = selectedShapes().length;
+  const aceitos = moveSelectionToProject(value || null);
+  // os aceitos já mudaram e o painel foi refeito; o campo novo mostra a recusa dos outros
+  if (aceitos < total) showProjectRefused(document.getElementById('sb-multi-project'), value);
+}
+
+// ── Aviso de elemento oculto ──
+// Um elemento selecionado cujo projeto (ou o mapa base) está oculto: o aviso
+// fica acima do formulário, que continua à vista
+function renderHiddenNotice() {
+  const box = document.getElementById('sb-hidden-notice');
+  const sel = state.selectedIds.length === 1 ? findSelected() : null;
+  if (!sel || !objectHiddenByProject(sel.shape)) { box.style.display = 'none'; return; }
+  const p = projectById(sel.shape.projectId);
+  document.getElementById('sb-hidden-text').textContent = p
+    ? 'Este elemento é do projeto “' + p.name + '”, que está oculto. Ele segue selecionado, mas não aparece no mapa.'
+    : 'Este elemento é do mapa base, que está oculto. Ele segue selecionado, mas não aparece no mapa.';
+  document.getElementById('sb-hidden-show').textContent = p ? 'Mostrar projeto' : 'Mostrar mapa base';
+  box.style.display = '';
+}
+
+function showHiddenSelectionOwner() {
+  const sel = findSelected();
+  if (!sel) return;
+  const p = projectById(sel.shape.projectId);
+  if (p) setProjectVisible(p.id, true);
+  else setBaseVisible(true);
+}
+
 registerSidebarPart(renderProjectPanel);
 registerSidebarPart(renderTargetPicker);
+registerSidebarPart(renderProjectFields);
+registerSidebarPart(renderHiddenNotice);
 registerEscape(targetMenuOpen, () => closeTargetMenu(true));
 registerEscape(() => projectRenameOpen() && !dialogOpen(), cancelProjectRename);
 registerEscape(projectMenuOpen, () => closeProjectMenu(true));

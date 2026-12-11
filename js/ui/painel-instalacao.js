@@ -14,6 +14,11 @@ mountUI('sb-polygon', `
           <input class="input" id="sb-utility-label" type="text" placeholder="ex: ramal da horta" oninput="updateSelected('label',this.value)">
         </label>
         <label class="field">
+          <span class="field-label">Projeto <span class="req">*</span></span>
+          <select class="input" id="sb-utility-project" onchange="pickSelectedProject(this)"></select>
+          <span class="field-error" style="display:none">Elementos da camada Futuro precisam de um projeto.</span>
+        </label>
+        <label class="field">
           <span class="field-label">Bitola / diâmetro</span>
           <input class="input" id="sb-utility-gauge" type="text" placeholder="ex: 25mm, 2,5mm²" oninput="updateSelected('gauge',this.value)">
         </label>
