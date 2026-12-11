@@ -413,15 +413,19 @@ function buildProjectData(id) {
   gallery.forEach(e => {
     if (typeof state.images[e.imageId] === 'string') images[e.imageId] = state.images[e.imageId];
   });
+  const polygons = state.polygons.filter(doProjeto);
+  const circles = state.circles.filter(doProjeto);
   return {
     version: 2,
     kind: 'project',
     project: { id: p.id, name: p.name, gallery },
-    polygons: state.polygons.filter(doProjeto),
-    circles: state.circles.filter(doProjeto),
+    polygons,
+    circles,
     rulers: state.rulers.filter(doProjeto),
     doors: state.doors.filter(doProjeto),
     utilities: state.utilities.filter(doProjeto),
+    // as espécies das plantas dele, para o arquivo abrir em outro mapa
+    species: speciesOfShapes([...polygons, ...circles]),
     images,
     savedAt: new Date().toISOString()
   };
@@ -508,6 +512,7 @@ function applyProjectData(data, opts) {
   if (p && isProjectLoaded(p) && !o.replace) return 'duplicate';
 
   const lidos = readProjectObjects(data, id);
+  mergeProjectSpecies(data.species, [...lidos.polygons, ...lidos.circles]);
   if (p) {
     if (isProjectLoaded(p)) removeProjectObjects(id);
   } else {

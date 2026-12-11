@@ -119,6 +119,31 @@ function dropOrphanSpeciesIds() {
   });
 }
 
+// Fichas completas das espécies para as quais as formas apontam (vão no arquivo do projeto)
+function speciesOfShapes(shapes) {
+  const ids = new Set(shapes.map(s => s.speciesId).filter(id => id != null));
+  return state.species.filter(s => ids.has(s.id)).map(s => ({ ...s }));
+}
+
+// Espécies vindas do arquivo de um projeto, sem passo de desfazer. O catálogo
+// ganha: mesmo id fica como está; senão a de mesmo nome é usada e as formas do
+// projeto passam a apontar para ela; senão a espécie entra no catálogo. Forma
+// cuja espécie não existe no fim perde o speciesId.
+function mergeProjectSpecies(value, shapes) {
+  const troca = new Map();
+  sanitizeSpecies(value).forEach(s => {
+    if (speciesById(s.id)) return;
+    const mesma = speciesByName(s.popular);
+    if (mesma) troca.set(s.id, mesma.id);
+    else state.species.push(s);
+  });
+  shapes.forEach(shape => {
+    if (shape.speciesId === undefined) return;
+    if (troca.has(shape.speciesId)) shape.speciesId = troca.get(shape.speciesId);
+    if (!speciesById(shape.speciesId)) delete shape.speciesId;
+  });
+}
+
 function loadSpecies(value) {
   state.species = sanitizeSpecies(value);
   dropOrphanSpeciesIds();
