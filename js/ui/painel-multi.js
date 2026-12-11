@@ -19,6 +19,7 @@ mountUI('sb-polygon', `
           </div>
         </div>
         <p class="muted small">Arraste qualquer uma para mover todas &middot; <b>← →</b> giram o conjunto &middot; <b>Ctrl+C</b> duplica &middot; <b>Shift+clique</b> tira da seleção</p>
+        <button class="btn block" id="sb-multi-species" onclick="openSpeciesApply()">Definir espécie…</button>
         <button class="btn danger block" onclick="deleteSelection()">Apagar todas</button>
       </div>
 `);
