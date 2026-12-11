@@ -365,9 +365,21 @@ async function tryLoadDefaultFile() {
   return false;
 }
 
-// Sem diálogo nem alerta na partida: arquivo que não abre ou não é projeto = faltando
-async function loadListedProjectFiles() {
+// Arquivos de projeto guardados no autosave (projectFiles); [] se não há ou não é JSON
+function autosaveProjectFiles() {
+  try {
+    const raw = localStorage.getItem('chacara_autosave');
+    const data = raw ? JSON.parse(raw) : null;
+    return data && Array.isArray(data.projectFiles) ? data.projectFiles : [];
+  } catch (e) { return []; }
+}
+
+// Sem diálogo nem alerta na partida: arquivo que não abre ou não é projeto = faltando.
+// Projeto cujo arquivo não abre volta do autosave, se ele o tem, e fica alterado
+// (o Salvar grava o arquivo). opts.skipAutosave: o dono acabou de descartar as alterações.
+async function loadListedProjectFiles(opts) {
   const arquivos = projectFileMap();
+  const guardados = opts && opts.skipAutosave ? [] : autosaveProjectFiles();
   for (const p of state.projects.slice()) {
     if (isProjectLoaded(p)) continue;
     let r = 'invalid';
@@ -377,6 +389,13 @@ async function loadListedProjectFiles() {
       // arquivo de outro projeto (id diferente) também conta como faltando
       if (data && data.project && data.project.id === p.id) r = applyProjectData(data, { silent: true });
     } catch (e) { /* arquivo ausente ou ilegível */ }
+    if (r !== 'loaded') {
+      const doAutosave = guardados.find(f => f && f.project && f.project.id === p.id);
+      if (doAutosave && applyProjectData(doAutosave, { silent: true }) === 'loaded') {
+        forgetProjectSaved(p.id);
+        r = 'loaded';
+      }
+    }
     if (r !== 'loaded') { p.missing = true; p.loaded = false; }
   }
   resetHistory();
