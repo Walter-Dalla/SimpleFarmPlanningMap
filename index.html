@@ -104,208 +104,193 @@
   </main>
 
   <aside class="side right" id="sidebar" aria-label="Propriedades">
-    <div class="sb-section" id="sb-polygon">
-      <div class="sb-title">Forma Selecionada</div>
-      <div class="sb-empty" id="sb-empty">Selecione ou desenhe uma forma</div>
-      <div id="sb-form" style="display:none">
-        <div class="sb-row">
-          <label class="sb-label">Nome / Label</label>
-          <input class="sb-input" id="sb-label" type="text" placeholder="ex: Casa principal" oninput="updateSelected('label',this.value)">
-        </div>
-        <div class="sb-row">
-          <label class="sb-label">Categoria</label>
-          <select class="sb-select" id="sb-category" onchange="updateSelected('category',this.value);applyDefaultColor()">
+    <div class="section" id="sb-polygon">
+      <div class="section-head"><h2 class="section-title" id="sb-title">Elemento selecionado</h2></div>
+      <p class="muted small" id="sb-empty">Selecione ou desenhe uma forma</p>
+      <div class="stack" id="sb-form" style="display:none">
+        <label class="field">
+          <span class="field-label">Nome</span>
+          <input class="input" id="sb-label" type="text" placeholder="ex: Casa principal" oninput="updateSelected('label',this.value)">
+        </label>
+        <label class="field">
+          <span class="field-label">Categoria</span>
+          <select class="input" id="sb-category" onchange="updateSelected('category',this.value);applyDefaultColor()">
             <option value="construcao">Construção</option>
             <option value="arvore">Árvore</option>
-            <option value="arvore_frutifera">Árvore Frutífera</option>
+            <option value="arvore_frutifera">Árvore frutífera</option>
             <option value="plantio">Plantio</option>
           </select>
-        </div>
-        <div class="sb-row">
-          <label class="sb-label">Camada</label>
-          <select class="sb-select" id="sb-tab" onchange="updateSelected('tab',this.value)">
-            <option value="atual">Atual</option>
-            <option value="futuro">Futuro</option>
-          </select>
-        </div>
-        <div class="sb-row">
-          <label class="sb-label">Cor</label>
-          <div class="sb-row-inline">
-            <input class="sb-color" id="sb-color" type="color" oninput="updateSelected('color',this.value)">
-            <span class="sb-hint">Clique para personalizar</span>
+        </label>
+        <div class="field">
+          <span class="field-label">Camada</span>
+          <div class="pills" id="sb-tab" role="group" aria-label="Camada">
+            <button class="pill" data-value="atual" aria-pressed="false" onclick="updateSelected('tab','atual');renderSidebar()">Atual</button>
+            <button class="pill" data-value="futuro" aria-pressed="false" onclick="updateSelected('tab','futuro');renderSidebar()">Futuro</button>
           </div>
         </div>
-        <div class="sb-row" id="sb-circle-radius-row" style="display:none">
-          <label class="sb-label">Raio</label>
-          <div class="sb-row-inline">
-            <input class="sb-input" id="sb-radius" type="number" min="0.1" step="0.1" style="width:80px" oninput="updateCircleRadius(this.value)">
-            <span class="sb-hint">metros</span>
+        <div class="field">
+          <span class="field-label">Cor</span>
+          <div class="row">
+            <input id="sb-color" type="color" aria-label="Cor" oninput="updateSelected('color',this.value)">
+            <span class="muted small">Clique para personalizar</span>
           </div>
-          <div class="sb-hint" id="sb-diameter-hint"></div>
         </div>
-        <div class="sb-row" style="margin-top:8px;padding-top:8px;border-top:1px solid #eef4ee">
-          <div class="sb-row-inline">
-            <input type="checkbox" id="sb-wall-on" onchange="toggleWall(this.checked)">
-            <label for="sb-wall-on" style="cursor:pointer;font-weight:600;color:#2a5a2a">Parede interna</label>
+        <div class="field" id="sb-circle-radius-row" style="display:none">
+          <span class="field-label">Raio</span>
+          <div class="row">
+            <input class="input" id="sb-radius" type="number" min="0.1" step="0.1" aria-label="Raio em metros" oninput="updateCircleRadius(this.value)">
+            <span class="muted small">metros</span>
           </div>
-          <div id="sb-wall-box" style="display:none;margin-top:6px">
-            <div class="sb-row">
-              <label class="sb-label">Espessura</label>
-              <div class="sb-row-inline">
-                <input class="sb-input" id="sb-wall-thickness" type="number" min="0.02" step="0.01" style="width:80px" oninput="updateWallThickness(this.value)">
-                <span class="sb-hint">metros (para dentro)</span>
-              </div>
+          <span class="muted small" id="sb-diameter-hint"></span>
+        </div>
+        <div class="row between">
+          <span>Parede interna</span>
+          <button class="switch" id="sb-wall-on" role="switch" aria-checked="false" aria-label="Parede interna" onclick="toggleWall(this.getAttribute('aria-checked') !== 'true')"></button>
+        </div>
+        <div class="stack" id="sb-wall-box" style="display:none">
+          <div class="field">
+            <span class="field-label">Espessura</span>
+            <div class="row">
+              <input class="input" id="sb-wall-thickness" type="number" min="0.02" step="0.01" aria-label="Espessura em metros" oninput="updateWallThickness(this.value)">
+              <span class="muted small">metros (para dentro)</span>
             </div>
-            <div class="sb-row" id="sb-wall-sides-row">
-              <label class="sb-label">Lados</label>
-              <div id="sb-wall-sides"></div>
-              <div class="sb-hint" id="sb-wall-half-hint" style="display:none">Meia parede só em formas de 4 lados.</div>
-              <div class="sb-row-inline" style="margin-top:5px">
-                <button class="sb-btn" onclick="setAllWallSides('full')">Todos</button>
-                <button class="sb-btn" onclick="setAllWallSides('none')">Nenhum</button>
-              </div>
+          </div>
+          <div class="field" id="sb-wall-sides-row">
+            <span class="field-label">Lados</span>
+            <div id="sb-wall-sides"></div>
+            <span class="muted small" id="sb-wall-half-hint" style="display:none">Meia parede só em formas de 4 lados.</span>
+            <div class="row">
+              <button class="btn grow" onclick="setAllWallSides('full')">Todos</button>
+              <button class="btn grow" onclick="setAllWallSides('none')">Nenhum</button>
             </div>
           </div>
         </div>
-        <div class="sb-row">
-          <label class="sb-label">Descrição / Notas</label>
-          <textarea class="sb-textarea" id="sb-description" placeholder="Dimensões, materiais, observações..." oninput="updateSelected('description',this.value)"></textarea>
+        <label class="field">
+          <span class="field-label">Notas</span>
+          <textarea class="input" id="sb-description" placeholder="Dimensões, materiais, observações..." oninput="updateSelected('description',this.value)"></textarea>
+        </label>
+        <div class="row">
+          <button class="btn grow" id="btn-measures" aria-pressed="false" title="Mostrar medidas (M)" onclick="toggleMeasures()">Medidas</button>
+          <button class="btn grow" id="sb-merge-btn" onclick="enterMergeMode()">Fundir</button>
         </div>
-        <div class="sb-row" style="margin-top:10px">
-          <button class="sb-btn" id="btn-measures" onclick="toggleMeasures()">&#128207; Medidas: desligadas</button>
-          <div class="sb-hint" id="sb-measure-hint"></div>
-        </div>
-        <div class="sb-row" style="margin-top:6px">
-          <button class="sb-btn" id="sb-merge-btn" onclick="enterMergeMode()">&#8853; Fundir com outra forma</button>
-          <div class="sb-hint" id="sb-merge-hint" style="display:none;margin-top:3px;color:#2a7a3a">Clique na segunda forma para fundir</div>
-        </div>
-        <div class="sb-row" style="margin-top:6px">
-          <button class="sb-btn danger" onclick="deleteSelected()">&#128465; Apagar esta forma</button>
-        </div>
+        <span class="muted small" id="sb-measure-hint"></span>
+        <span class="muted small" id="sb-merge-hint" style="display:none">Clique na segunda forma para fundir</span>
+        <button class="btn danger block" onclick="deleteSelected()">Apagar elemento</button>
       </div>
-      <div id="sb-ruler-form" style="display:none">
-        <div class="sb-row">
-          <label class="sb-label">Nome da régua</label>
-          <input class="sb-input" id="sb-ruler-label" type="text" placeholder="ex: Cerca até o poço" oninput="updateSelected('label',this.value)">
-        </div>
-        <div class="sb-row">
-          <label class="sb-label">Cor</label>
-          <div class="sb-row-inline">
-            <input class="sb-color" id="sb-ruler-color" type="color" oninput="updateSelected('color',this.value)">
-            <span class="sb-hint" id="sb-ruler-length">Comprimento: —</span>
+      <div class="stack" id="sb-ruler-form" style="display:none">
+        <label class="field">
+          <span class="field-label">Nome da régua</span>
+          <input class="input" id="sb-ruler-label" type="text" placeholder="ex: Cerca até o poço" oninput="updateSelected('label',this.value)">
+        </label>
+        <div class="field">
+          <span class="field-label">Cor</span>
+          <div class="row">
+            <input id="sb-ruler-color" type="color" aria-label="Cor" oninput="updateSelected('color',this.value)">
+            <span class="muted small" id="sb-ruler-length">Comprimento: —</span>
           </div>
         </div>
-        <div class="sb-row">
-          <label class="sb-label">Descrição / Notas</label>
-          <textarea class="sb-textarea" id="sb-ruler-description" placeholder="Observações sobre esta medida..." oninput="updateSelected('description',this.value)"></textarea>
-        </div>
-        <div class="sb-hint">Camada <b>Réguas</b> — use o botão na barra superior para mostrar ou esconder todas.</div>
-        <div class="sb-row" style="margin-top:8px">
-          <button class="sb-btn danger" onclick="deleteSelected()">&#128465; Apagar esta régua</button>
-        </div>
+        <label class="field">
+          <span class="field-label">Notas</span>
+          <textarea class="input" id="sb-ruler-description" placeholder="Observações sobre esta medida..." oninput="updateSelected('description',this.value)"></textarea>
+        </label>
+        <p class="muted small">Camada <b>Réguas</b>: o olho em <b>Mostrar no mapa</b> mostra ou esconde todas.</p>
+        <button class="btn danger block" onclick="deleteSelected()">Apagar elemento</button>
       </div>
-      <div id="sb-multi-form" style="display:none">
-        <div class="sb-row"><b id="sb-multi-count">-</b> selecionadas</div>
-        <div class="sb-row">
-          <label class="sb-label">Categoria (formas e círculos)</label>
-          <select class="sb-select" id="sb-multi-category" onchange="applyCategoryToSelection(this.value);this.value=''">
+      <div class="stack" id="sb-multi-form" style="display:none">
+        <label class="field">
+          <span class="field-label">Categoria (formas e círculos)</span>
+          <select class="input" id="sb-multi-category" onchange="applyCategoryToSelection(this.value);this.value=''">
             <option value="">Trocar categoria…</option>
             <option value="construcao">Construção</option>
             <option value="arvore">Árvore</option>
-            <option value="arvore_frutifera">Árvore Frutífera</option>
+            <option value="arvore_frutifera">Árvore frutífera</option>
             <option value="plantio">Plantio</option>
           </select>
-        </div>
-        <div class="sb-row">
-          <label class="sb-label">Camada (formas, círculos e portas)</label>
-          <div class="sb-row-inline">
-            <button class="sb-btn" onclick="applyLayerToSelection('atual')">Atual</button>
-            <button class="sb-btn" onclick="applyLayerToSelection('futuro')">Futuro</button>
+        </label>
+        <div class="field">
+          <span class="field-label">Camada (formas, círculos e portas)</span>
+          <div class="pills" id="sb-multi-tab" role="group" aria-label="Camada">
+            <button class="pill" data-value="atual" aria-pressed="false" onclick="applyLayerToSelection('atual')">Atual</button>
+            <button class="pill" data-value="futuro" aria-pressed="false" onclick="applyLayerToSelection('futuro')">Futuro</button>
           </div>
         </div>
-        <div class="sb-hint">Arraste qualquer uma para mover todas &middot; <b>← →</b> giram o conjunto &middot; <b>Ctrl+C</b> duplica &middot; <b>Shift+clique</b> tira da seleção</div>
-        <div class="sb-row" style="margin-top:8px">
-          <button class="sb-btn danger" onclick="deleteSelection()">&#128465; Apagar todas</button>
-        </div>
+        <p class="muted small">Arraste qualquer uma para mover todas &middot; <b>← →</b> giram o conjunto &middot; <b>Ctrl+C</b> duplica &middot; <b>Shift+clique</b> tira da seleção</p>
+        <button class="btn danger block" onclick="deleteSelection()">Apagar todas</button>
       </div>
-      <div id="sb-utility-form" style="display:none">
-        <div class="sb-row">
-          <label class="sb-label">Tipo</label>
-          <select class="sb-select" id="sb-utility-kind" onchange="setUtilityKind(this.value)">
+      <div class="stack" id="sb-utility-form" style="display:none">
+        <label class="field">
+          <span class="field-label">Tipo</span>
+          <select class="input" id="sb-utility-kind" onchange="setUtilityKind(this.value)">
             <option value="agua">Água</option>
             <option value="energia">Energia</option>
             <option value="ar">Ar</option>
           </select>
-        </div>
-        <div class="sb-row">
-          <label class="sb-label">Nome</label>
-          <input class="sb-input" id="sb-utility-label" type="text" placeholder="ex: ramal da horta" oninput="updateSelected('label',this.value)">
-        </div>
-        <div class="sb-row">
-          <label class="sb-label">Bitola / diâmetro</label>
-          <input class="sb-input" id="sb-utility-gauge" type="text" placeholder="ex: 25mm, 2,5mm²" oninput="updateSelected('gauge',this.value)">
-        </div>
-        <div class="sb-row">
-          <label class="sb-label">Cor</label>
-          <div class="sb-row-inline">
-            <input class="sb-color" id="sb-utility-color" type="color" oninput="updateSelected('color',this.value)">
-            <span class="sb-hint" id="sb-utility-length">Comprimento: —</span>
+        </label>
+        <label class="field">
+          <span class="field-label">Nome</span>
+          <input class="input" id="sb-utility-label" type="text" placeholder="ex: ramal da horta" oninput="updateSelected('label',this.value)">
+        </label>
+        <label class="field">
+          <span class="field-label">Bitola / diâmetro</span>
+          <input class="input" id="sb-utility-gauge" type="text" placeholder="ex: 25mm, 2,5mm²" oninput="updateSelected('gauge',this.value)">
+        </label>
+        <div class="field">
+          <span class="field-label">Cor</span>
+          <div class="row">
+            <input id="sb-utility-color" type="color" aria-label="Cor" oninput="updateSelected('color',this.value)">
+            <span class="muted small" id="sb-utility-length">Comprimento: —</span>
           </div>
         </div>
-        <div class="sb-row">
-          <label class="sb-label">Descrição / Notas</label>
-          <textarea class="sb-textarea" id="sb-utility-description" placeholder="Profundidade, material, observações..." oninput="updateSelected('description',this.value)"></textarea>
-        </div>
-        <div class="sb-hint">Arraste a linha para mover; os pontos amarelos ajustam o traçado.</div>
-        <div class="sb-row" style="margin-top:8px">
-          <button class="sb-btn danger" onclick="deleteSelected()">&#128465; Apagar esta instalação</button>
-        </div>
+        <label class="field">
+          <span class="field-label">Notas</span>
+          <textarea class="input" id="sb-utility-description" placeholder="Profundidade, material, observações..." oninput="updateSelected('description',this.value)"></textarea>
+        </label>
+        <p class="muted small">Arraste a linha para mover; os pontos amarelos ajustam o traçado.</p>
+        <button class="btn danger block" onclick="deleteSelected()">Apagar elemento</button>
       </div>
-      <div id="sb-door-form" style="display:none">
-        <div class="sb-row">
-          <label class="sb-label">Camada</label>
-          <select class="sb-select" id="sb-door-tab" onchange="updateSelected('tab',this.value)">
-            <option value="atual">Atual</option>
-            <option value="futuro">Futuro</option>
-          </select>
-        </div>
-        <div class="sb-row">
-          <label class="sb-label">Largura do vão</label>
-          <div class="sb-row-inline">
-            <input class="sb-input" id="sb-door-width" type="number" min="0.1" step="0.05" style="width:80px" oninput="updateDoorWidth(this.value)">
-            <span class="sb-hint">metros</span>
+      <div class="stack" id="sb-door-form" style="display:none">
+        <div class="field">
+          <span class="field-label">Camada</span>
+          <div class="pills" id="sb-door-tab" role="group" aria-label="Camada">
+            <button class="pill" data-value="atual" aria-pressed="false" onclick="updateSelected('tab','atual');renderSidebar()">Atual</button>
+            <button class="pill" data-value="futuro" aria-pressed="false" onclick="updateSelected('tab','futuro');renderSidebar()">Futuro</button>
           </div>
         </div>
-        <div class="sb-row">
-          <label class="sb-label">Ângulo</label>
-          <div class="sb-row-inline">
-            <input class="sb-input" id="sb-door-angle" type="number" step="5" style="width:80px" oninput="updateDoorAngle(this.value)">
-            <span class="sb-hint">graus (0 = deitada)</span>
+        <div class="field">
+          <span class="field-label">Largura do vão</span>
+          <div class="row">
+            <input class="input" id="sb-door-width" type="number" min="0.1" step="0.05" aria-label="Largura do vão em metros" oninput="updateDoorWidth(this.value)">
+            <span class="muted small">metros</span>
           </div>
         </div>
-        <div class="sb-row">
-          <label class="sb-label">Abertura</label>
-          <div class="sb-row-inline">
-            <button class="sb-btn" onclick="toggleDoorHinge()">&#8646; Dobradiça</button>
-            <button class="sb-btn" onclick="toggleDoorSwing()">&#8645; Lado</button>
-          </div>
-          <div class="sb-hint">O arco mostra o espaço que a folha ocupa ao abrir.</div>
-        </div>
-        <div class="sb-row">
-          <label class="sb-label">Cor</label>
-          <div class="sb-row-inline">
-            <input class="sb-color" id="sb-door-color" type="color" oninput="updateSelected('color',this.value)">
-            <span class="sb-hint">Clique para personalizar</span>
+        <div class="field">
+          <span class="field-label">Ângulo</span>
+          <div class="row">
+            <input class="input" id="sb-door-angle" type="number" step="5" aria-label="Ângulo em graus" oninput="updateDoorAngle(this.value)">
+            <span class="muted small">graus (0 = deitada)</span>
           </div>
         </div>
-        <div class="sb-row">
-          <label class="sb-label">Descrição / Notas</label>
-          <textarea class="sb-textarea" id="sb-door-description" placeholder="ex: porta da cozinha" oninput="updateSelected('description',this.value)"></textarea>
+        <div class="field">
+          <span class="field-label">Abertura</span>
+          <div class="row">
+            <button class="btn grow" onclick="toggleDoorHinge()">&#8646; Dobradiça</button>
+            <button class="btn grow" onclick="toggleDoorSwing()">&#8645; Lado</button>
+          </div>
+          <span class="muted small">O arco mostra o espaço que a folha ocupa ao abrir.</span>
         </div>
-        <div class="sb-hint">Arraste o meio para mover; as pontas giram e mudam a largura.</div>
-        <div class="sb-row" style="margin-top:8px">
-          <button class="sb-btn danger" onclick="deleteSelected()">&#128465; Apagar esta porta</button>
+        <div class="field">
+          <span class="field-label">Cor</span>
+          <div class="row">
+            <input id="sb-door-color" type="color" aria-label="Cor" oninput="updateSelected('color',this.value)">
+            <span class="muted small">Clique para personalizar</span>
+          </div>
         </div>
+        <label class="field">
+          <span class="field-label">Notas</span>
+          <textarea class="input" id="sb-door-description" placeholder="ex: porta da cozinha" oninput="updateSelected('description',this.value)"></textarea>
+        </label>
+        <p class="muted small">Arraste o meio para mover; as pontas giram e mudam a largura.</p>
+        <button class="btn danger block" onclick="deleteSelected()">Apagar elemento</button>
       </div>
     </div>
   </aside>

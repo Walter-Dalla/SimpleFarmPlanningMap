@@ -1,3 +1,12 @@
+// Marca a pílula do grupo cujo data-value é value e desmarca as outras (null desmarca todas)
+function markPills(groupId, value) {
+  document.querySelectorAll('#' + groupId + ' .pill').forEach(b => {
+    const on = value != null && b.dataset.value === value;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+
 function renderSidebar() {
   const form = document.getElementById('sb-form');
   const rulerForm = document.getElementById('sb-ruler-form');
@@ -10,13 +19,19 @@ function renderSidebar() {
     doorForm.style.display = 'none'; utilForm.style.display = 'none';
     multiForm.style.display = 'none'; empty.style.display = '';
   };
+  const title = document.getElementById('sb-title');
+  title.textContent = 'Elemento selecionado';
   if (!state.selectedId) { hideAll(); return; }
 
   if (state.selectedIds.length > 1) { // várias formas: ações em lote
     hideAll();
     empty.style.display = 'none';
     multiForm.style.display = '';
-    document.getElementById('sb-multi-count').textContent = selectionSummary();
+    title.textContent = selectionSummary() + ' selecionadas';
+    // a camada só aparece marcada quando todos os elementos com camada estão nela
+    const comCamada = selectedShapes().filter(s => s.type === 'polygon' || s.type === 'circle' || s.type === 'door');
+    const camadas = [...new Set(comCamada.map(s => s.shape.tab || 'atual'))];
+    markPills('sb-multi-tab', camadas.length === 1 ? camadas[0] : null);
     return;
   }
 
@@ -64,14 +79,14 @@ function renderSidebar() {
   form.style.display = ''; empty.style.display = 'none';
   document.getElementById('sb-label').value = shape.label || '';
   document.getElementById('sb-category').value = shape.category || 'plantio';
-  document.getElementById('sb-tab').value = shape.tab || 'atual';
+  markPills('sb-tab', shape.tab || 'atual');
   document.getElementById('sb-color').value = shape.color || CATEGORY_DEFAULTS[shape.category] || '#4CAF50';
   document.getElementById('sb-description').value = shape.description || '';
   const measBtn = document.getElementById('btn-measures');
   if (measBtn) {
     const on = !!shape.showMeasures;
-    measBtn.classList.toggle('active', on);
-    measBtn.textContent = on ? '📏 Medidas: ligadas' : '📏 Medidas: desligadas';
+    measBtn.classList.toggle('is-on', on);
+    measBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
   }
   const measHint = document.getElementById('sb-measure-hint');
   if (measHint) measHint.textContent = measureSummary(sel);
@@ -80,7 +95,7 @@ function renderSidebar() {
 
   const mergeBtn = document.getElementById('sb-merge-btn');
   const mergeHint = document.getElementById('sb-merge-hint');
-  if (mergeBtn) { mergeBtn.textContent = '⊕ Fundir com outra forma'; mergeBtn.onclick = enterMergeMode; }
+  if (mergeBtn) { mergeBtn.textContent = 'Fundir'; mergeBtn.onclick = enterMergeMode; }
   if (mergeHint) mergeHint.style.display = state.mergeMode ? '' : 'none';
 
   const radiusRow = document.getElementById('sb-circle-radius-row');
