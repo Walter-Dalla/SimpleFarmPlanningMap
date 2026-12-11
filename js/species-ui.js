@@ -298,7 +298,76 @@ function openPlantSpeciesCombo() {
   openSpeciesCombo('sb-species-combo', setSelectionSpecies, true, shape ? shape.speciesId : null);
 }
 
+// ── Várias plantas de uma vez ──
+let speciesApplyId = null; // espécie escolhida no diálogo
+
+// Seleciona todas as plantas da espécie
+function selectSpeciesShapes(id) {
+  state.selectedIds = speciesShapes(id).map(s => s.id);
+  state.selectedId = state.selectedIds[state.selectedIds.length - 1] || null;
+  renderSidebar();
+  scheduleRender();
+}
+
+function renderMultiSpecies() {
+  const btn = document.getElementById('sb-multi-species');
+  btn.style.display = state.selectedIds.length > 1 && selectedPlantShapes().length ? '' : 'none';
+}
+
+function speciesApplyOpen() {
+  return document.getElementById('species-apply').style.display !== 'none';
+}
+
+function setApplyCombo(id) {
+  const sp = speciesById(id);
+  speciesApplyId = sp ? sp.id : null;
+  const combo = document.getElementById('species-apply-combo');
+  document.getElementById('species-apply-combo-text').textContent = sp ? sp.popular : 'Escolher espécie';
+  combo.classList.toggle('is-placeholder', !sp);
+  document.getElementById('species-apply-ok').disabled = !sp;
+}
+
+function openSpeciesApply() {
+  const n = selectedPlantShapes().length;
+  if (!n) return;
+  document.getElementById('species-apply-title').textContent =
+    n === 1 ? 'Definir espécie para 1 planta' : 'Definir espécie para ' + n + ' plantas';
+  setApplyCombo(null);
+  document.getElementById('species-apply').style.display = '';
+  document.getElementById('species-apply-combo').focus();
+}
+
+function closeSpeciesApply() {
+  if (!speciesApplyOpen()) return;
+  closeSpeciesCombo(false);
+  document.getElementById('species-apply').style.display = 'none';
+  speciesApplyId = null;
+  const volta = document.getElementById('sb-multi-species');
+  if (volta && volta.getClientRects().length) volta.focus();
+}
+
+function confirmSpeciesApply() {
+  const id = speciesApplyId;
+  if (!speciesById(id)) return;
+  setSelectionSpecies(id);
+  closeSpeciesApply();
+}
+
+function openApplySpeciesCombo() {
+  if (speciesComboOpen() && speciesCombo && speciesCombo.buttonId === 'species-apply-combo') {
+    closeSpeciesCombo(true);
+    return;
+  }
+  openSpeciesCombo('species-apply-combo', setApplyCombo, false, speciesApplyId);
+}
+
+document.getElementById('species-apply').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeSpeciesApply();
+});
+
 registerSidebarPart(renderPlantPanel);
+registerSidebarPart(renderMultiSpecies);
+registerEscape(speciesApplyOpen, closeSpeciesApply);
 
 // Clique fora do seletor (e fora do botão que o abriu) fecha
 document.addEventListener('mousedown', e => {
