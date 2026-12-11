@@ -41,7 +41,7 @@ When the task touches saving or loading: `README.md` (sections "Salvar e carrega
 Code index before any grep: the feature file's "Símbolos de entrada" (no CodeGraph index: `_common § Navigation`). [docs/features]
 
 ## Visual or e2e QA
-—
+`node <PLUGIN_ROOT>/skills/qa-visual/scripts/cdp.mjs <steps.json> --console show` against `file://<worktree>/index.html` (headless Chromium from `~/.cache/ms-playwright`); run the layout scenarios of the touched areas. [sync-mockup-v2 retro]
 
 ## Closing docs
 Changelog: —. Feature status: —. Conventions: —.
