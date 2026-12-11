@@ -92,7 +92,7 @@ function setProjectVisible(id, on) {
 // null = mapa base
 function setActiveProject(id) {
   const alvo = id ?? null;
-  if (alvo !== null && !projectById(alvo)) return false;
+  if (alvo !== null && !isProjectLoaded(projectById(alvo))) return false;
   if (state.activeProjectId === alvo) return true;
   // o projeto ativo entra no desfazer, então a troca é um passo próprio
   pushHistory(null);
@@ -138,10 +138,11 @@ function projectTagTargets() {
 // primeiro da lista ou um "Projeto N" novo (o nome é pedido num aviso).
 function ensureProjectFor(tab) {
   if (tab !== 'futuro') return null;
-  if (projectById(state.activeProjectId)) return state.activeProjectId;
-  if (state.projects.length) {
-    setActiveProject(state.projects[0].id);
-    return state.projects[0].id;
+  if (isProjectLoaded(projectById(state.activeProjectId))) return state.activeProjectId;
+  const carregado = state.projects.find(isProjectLoaded);
+  if (carregado) {
+    setActiveProject(carregado.id);
+    return carregado.id;
   }
   let n = 1;
   while (projectByName('Projeto ' + n)) n++;
@@ -170,7 +171,7 @@ function askProjectName(project) {
 // em Ambos, Futuro quando há projeto ativo.
 function newObjectFields(kind) {
   const L = state.activeLayers;
-  const ativo = projectById(state.activeProjectId);
+  const ativo = isProjectLoaded(projectById(state.activeProjectId)) ? projectById(state.activeProjectId) : null;
   let tab;
   if (L.futuro && !L.atual) tab = 'futuro';
   else if (L.atual && !L.futuro) tab = 'atual';
@@ -180,10 +181,11 @@ function newObjectFields(kind) {
   return { tab, projectId };
 }
 
-// Um objeto Futuro não pode ficar sem projeto; id desconhecido também é recusado
+// Um objeto Futuro não pode ficar sem projeto; id desconhecido ou projeto fora
+// da memória (o objeto não seria salvo) também é recusado
 function projectAccepts(shape, id) {
   if (id === null) return shape.tab !== 'futuro';
-  return !!projectById(id);
+  return isProjectLoaded(projectById(id));
 }
 
 function setSelectedProject(id) {
@@ -389,6 +391,132 @@ async function saveProject(id) {
 
 function sanitizeActiveProjectId(value) {
   return typeof value === 'string' && projectById(value) ? value : null;
+}
+
+// ── CARREGAR PROJETO ──
+// Lê o arquivo de um projeto por cima do mapa. Devolve 'invalid', 'duplicate'
+// ou 'loaded'. opts.replace troca os objetos de um projeto já carregado;
+// opts.silent não avisa (carga automática da partida).
+function applyProjectData(data, opts) {
+  const o = opts || {};
+  const valido = data && typeof data === 'object' && data.version === 2 && data.kind === 'project'
+    && data.project && typeof data.project.id === 'string' && data.project.id;
+  if (!valido) {
+    if (!o.silent) alert('Este arquivo não é um projeto.');
+    return 'invalid';
+  }
+  const id = data.project.id;
+  let p = projectById(id);
+  if (p && isProjectLoaded(p) && !o.replace) return 'duplicate';
+
+  const lidos = readProjectObjects(data, id);
+  if (p) {
+    if (isProjectLoaded(p)) removeProjectObjects(id);
+  } else {
+    const nome = typeof data.project.name === 'string' && data.project.name.trim() ? data.project.name.trim() : id;
+    p = { id, name: nome, visible: true };
+    state.projects.push(p);
+  }
+  state.polygons.push(...lidos.polygons);
+  state.circles.push(...lidos.circles);
+  state.rulers.push(...lidos.rulers);
+  state.doors.push(...lidos.doors);
+  state.utilities.push(...lidos.utilities);
+  p.loaded = true;
+  p.missing = false;
+  markProjectSaved(id);
+  resetHistory();
+  state.dirty = true;
+  scheduleAutosave();
+  scheduleRender();
+  updateLegend();
+  renderSidebar();
+  return 'loaded';
+}
+
+// Objetos do arquivo de projeto, refeitos com os construtores da carga normal;
+// lista que não é lista é ignorada, objeto sem geometria válida é descartado
+function readProjectObjects(data, projectId) {
+  const finito = v => typeof v === 'number' && isFinite(v);
+  const pontoValido = p => !!p && finito(p.x) && finito(p.y);
+  const copia = JSON.parse(JSON.stringify(data));
+  const ocupados = new Set(todasAsFormas().filter(o => o.shape.projectId !== projectId).map(o => o.shape.id));
+  const lista = (key, ok, build) => (Array.isArray(copia[key]) ? copia[key] : [])
+    .filter(x => x && typeof x === 'object' && ok(x))
+    .map(x => {
+      const obj = build(x);
+      if (typeof obj.id !== 'string' || ocupados.has(obj.id)) obj.id = newId();
+      ocupados.add(obj.id);
+      obj.projectId = projectId;
+      return obj;
+    });
+  return {
+    polygons: lista('polygons', x => Array.isArray(x.vertices) && x.vertices.every(pontoValido),
+      x => Object.assign(createPolygon(x.vertices, x), x)),
+    circles: lista('circles', x => pontoValido(x.center) && finito(x.radius),
+      x => Object.assign({ showMeasures: false, wall: defaultWall() }, x)),
+    rulers: lista('rulers', x => pontoValido(x.a) && pontoValido(x.b), x => createRuler(x.a, x.b, x)),
+    doors: lista('doors', x => pontoValido(x.a) && pontoValido(x.b), x => createDoor(x.a, x.b, x)),
+    utilities: lista('utilities', x => Array.isArray(x.points) && x.points.every(pontoValido),
+      x => createUtility(x.points, x))
+  };
+}
+
+// Tira da memória os objetos do projeto (e da seleção)
+function removeProjectObjects(id) {
+  const doProjeto = o => o.projectId === id;
+  projectObjects(id).forEach(o => forgetSelection(o.shape.id));
+  state.polygons = state.polygons.filter(o => !doProjeto(o));
+  state.circles = state.circles.filter(o => !doProjeto(o));
+  state.rulers = state.rulers.filter(o => !doProjeto(o));
+  state.doors = state.doors.filter(o => !doProjeto(o));
+  state.utilities = state.utilities.filter(o => !doProjeto(o));
+}
+
+function replaceProjectText(n) {
+  return n === 1
+    ? 'Carregar de novo troca o elemento do mapa pelo do arquivo. Alterações não salvas se perdem.'
+    : 'Carregar de novo troca os ' + n + ' elementos do mapa pelos do arquivo. Alterações não salvas se perdem.';
+}
+
+// O que as telas chamam: carrega e, se o projeto já está no mapa, pergunta antes de trocar
+async function loadProjectData(data) {
+  const r = applyProjectData(data);
+  if (r !== 'duplicate') return r;
+  const p = projectById(data.project.id);
+  const ok = await askConfirm({
+    title: '“' + p.name + '” já está carregado',
+    text: replaceProjectText(projectObjects(p.id).length),
+    ok: 'Substituir'
+  });
+  return ok ? applyProjectData(data, { replace: true }) : 'duplicate';
+}
+
+// "Remover do mapa": os objetos saem da memória, o projeto fica na lista e o
+// arquivo no disco não é tocado. Um passo de desfazer.
+function unloadProject(id) {
+  const p = projectById(id);
+  if (!isProjectLoaded(p)) return false;
+  pushHistory(null);
+  removeProjectObjects(id);
+  p.loaded = false;
+  if (state.activeProjectId === id) state.activeProjectId = null;
+  projectsChanged();
+  return true;
+}
+
+function triggerLoadProject() { document.getElementById('file-project').click(); }
+
+// Arquivos escolhidos em "Carregar projeto", um depois do outro
+async function loadProjectFiles(input) {
+  const files = [...(input.files || [])];
+  input.value = '';
+  for (const file of files) {
+    let data;
+    try { data = JSON.parse(await file.text()); }
+    catch (err) { alert('Erro ao carregar ' + file.name + ': ' + err.message); continue; }
+    await loadProjectData(data);
+  }
 }
 
 registerDocSection({

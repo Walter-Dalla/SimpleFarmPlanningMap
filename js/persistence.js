@@ -170,6 +170,7 @@ function migrateLegacyGrid(data) {
 }
 
 function deserializeState(data) {
+  if (data && data.kind === 'project') { alert('Este arquivo é um projeto. Use Carregar projeto.'); return; }
   if (!data || (data.version !== 1 && data.version !== 2)) { alert('Formato de arquivo inválido.'); return; }
   migrateLegacyGrid(data);
   state.baseVisible = true;
