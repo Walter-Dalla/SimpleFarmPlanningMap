@@ -15,8 +15,14 @@ canvas.addEventListener('mousemove', e => {
   const w = screenToWorld(cp.x, cp.y);
   const cell = snapToGrid(w.x, w.y);
 
+  // Fotos: arraste do marcador pressionado e o ponteiro sobre um marcador
+  if (state.photoDrag.active && movePhotoPress(cp)) { updateCoordDisplay(); return; }
+  const sobreFoto = e.buttons === 0 && (state.tool === 'select' || state.tool === 'pan')
+    ? photoHitTest(w.x / CELL_PX, w.y / CELL_PX) : null;
+  setPhotoHover(sobreFoto ? sobreFoto.id : null);
+
   if (state.tool === 'draw' || state.tool === 'drawCircle' || state.tool === 'ruler'
-      || state.tool === 'door' || state.tool === 'utility' || state.drawing.active) {
+      || state.tool === 'door' || state.tool === 'utility' || state.tool === 'photo' || state.drawing.active) {
     state.drawing.mouseCell = cell;
     scheduleRender();
   }
@@ -157,6 +163,20 @@ canvas.addEventListener('mousedown', e => {
   const cp = canvasPos(e);
   _lastMouse = cp;
 
+  // Fotos: com Selecionar ou Mover, o marcador vem antes das formas (a seleção
+  // não muda); pressionar fora de um marcador fecha o visualizador e segue como sempre
+  if (e.button === 0) {
+    const wf = screenToWorld(cp.x, cp.y);
+    const foto = (state.tool === 'select' || state.tool === 'pan') && !state.mergeMode && !e.shiftKey
+      ? photoHitTest(wf.x / CELL_PX, wf.y / CELL_PX) : null;
+    if (foto) {
+      startPhotoPress(foto, cp);
+      if (state.tool !== 'pan') return; // com Mover, o pan começa logo abaixo
+    } else if (photoViewerOpen()) {
+      closePhotoViewer();
+    }
+  }
+
   if (e.button === 1 || state.tool === 'pan') {
     e.preventDefault();
     state.pan.active = true;
@@ -170,6 +190,8 @@ canvas.addEventListener('mousedown', e => {
 
   const w = screenToWorld(cp.x, cp.y);
   const cell = snapToGrid(w.x, w.y);
+
+  if (state.tool === 'photo') { startPhotoPlacement(cell); return; }
 
   if (state.tool === 'draw') {
     if (!state.drawing.active) state.drawing.active = true;
@@ -422,7 +444,12 @@ canvas.addEventListener('mousedown', e => {
 
 // Encerra qualquer arraste em andamento. Fica no window (e não no canvas) para
 // que soltar o botão fora da área do mapa também termine o arraste.
-function finishPointerAction() {
+function finishPointerAction(e) {
+  if (state.photoDrag.active) {
+    state.pan.active = false;
+    finishPhotoPress(e);
+    return;
+  }
   if (state.marquee.active) {
     const m = state.marquee;
     selectInRect(m.x0, m.y0, m.x1, m.y1, m.adicionando);
@@ -490,7 +517,8 @@ function finishPointerAction() {
 function algumArrasteAtivo() {
   return state.pan.active || state.drag.active || state.vertexDrag.active
     || state.groupDrag.active || state.marquee.active
-    || state.radiusDrag.active || state.segDrag.active || state.utilDrag.active;
+    || state.radiusDrag.active || state.segDrag.active || state.utilDrag.active
+    || state.photoDrag.active;
 }
 
 window.addEventListener('mouseup', finishPointerAction);
@@ -511,6 +539,7 @@ canvas.addEventListener('dblclick', e => {
 });
 
 canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('mouseleave', () => setPhotoHover(null));
 
 document.addEventListener('keydown', e => {
   const tag = e.target.tagName;
@@ -540,6 +569,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'r' || e.key === 'R') setTool('ruler');
   if (e.key === 'o' || e.key === 'O') setTool('door');
   if (e.key === 't' || e.key === 'T') setTool('utility');
+  if (e.key === 'f' || e.key === 'F') setTool('photo');
   if ((e.key === 'm' || e.key === 'M') && state.selectedId) toggleMeasures();
   if (e.key === ' ') {
     e.preventDefault();

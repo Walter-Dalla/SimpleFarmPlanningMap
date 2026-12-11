@@ -55,6 +55,8 @@ const state = {
   utilDrag: { active: false, id: null, vertexIndex: null, startCell: null, startPoints: null, pushed: false },
   // arraste de segmento: vale para régua e porta
   segDrag: { active: false, kind: null, id: null, endpoint: null, startCell: null, startA: null, startB: null, pushed: false },
+  // marcador de foto pressionado: soltar sem mover abre; mover (Selecionar) arrasta
+  photoDrag: { active: false, id: null, startMouse: null, moved: false, pushed: false, pan: false },
   mergeMode: false,
   pan: { active: false, startMouse: null, startPan: null, prevTool: 'select' },
   activeLayers: { atual: true, futuro: true, construcao: true, arvores: true, reguas: true, instalacoes: true, fotos: true },

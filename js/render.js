@@ -732,9 +732,13 @@ function drawProjectTags() {
 // Círculo de tamanho constante na tela, acima de tudo do mapa; o nome, quando
 // há, numa pílula ao lado (como as etiquetas de projeto).
 function drawPhotoMarkers() {
-  if (!state.activeLayers.fotos) return;
   ctx.save();
-  state.photos.forEach(m => drawPhotoMarker(m, photoMarkerLook(m)));
+  if (state.activeLayers.fotos) state.photos.forEach(m => drawPhotoMarker(m, photoMarkerLook(m)));
+  // ferramenta Foto: a prévia do marcador segue o ponteiro
+  if (state.tool === 'photo') {
+    ctx.globalAlpha = 0.55;
+    drawPhotoMarker({ x: state.drawing.mouseCell.x, y: state.drawing.mouseCell.y, label: '' }, 'normal');
+  }
   ctx.restore();
 }
 

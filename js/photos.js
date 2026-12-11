@@ -170,6 +170,8 @@ function photoHasImage(marker) {
 
 // normal, hover, open, dragging ou noimg (nessa precedência, de trás para a frente)
 function photoMarkerLook(marker) {
+  const pd = state.photoDrag;
+  if (pd.active && pd.moved && !pd.pan && pd.id === marker.id) return 'dragging';
   if (openPhotoMarkerId === marker.id) return 'open';
   if (!photoHasImage(marker)) return 'noimg';
   if (photoHoverId === marker.id) return 'hover';
@@ -199,6 +201,88 @@ function photoLayerToggled() {
 registerSidebarPart(() => {
   document.getElementById('count-fotos').textContent = state.photos.length;
 });
+
+// Ponteiro sobre um marcador (Selecionar e Mover): aparência hover e cursor de mão
+function setPhotoHover(id) {
+  if (photoHoverId === id) return;
+  photoHoverId = id;
+  canvas.style.cursor = id ? 'pointer' : toolCursor(state.tool);
+  scheduleRender();
+}
+
+// ── FERRAMENTA FOTO E ARRASTE ──
+// Clique no mapa com a ferramenta Foto: guarda a célula e pede o arquivo
+function startPhotoPlacement(cell) {
+  const alvo = { x: cell.x, y: cell.y };
+  const erro = err => showToast({ id: 'photo-error', warn: true, dismiss: true, title: photoErrorText(err) });
+  pickPhotoFile({
+    onData: (dataUrl, file) => { placePhotoAt(alvo, dataUrl).catch(() => erro({ code: 'read', name: file.name })); },
+    onError: erro
+  });
+}
+
+// Marcador novo na célula com essa foto (datada de hoje), num passo de desfazer;
+// volta para Selecionar e abre o visualizador nele
+async function placePhotoAt(cell, dataUrl) {
+  const reduzida = await reduceImage(dataUrl);
+  let marcador = null;
+  historyGroup(null, () => {
+    const imageId = addImageData(reduzida);
+    marcador = createPhotoMarker(
+      { x: Math.round(cell.x), y: Math.round(cell.y) },
+      { photos: [{ imageId, caption: '', date: todayISO() }] }
+    );
+    addPhotoMarker(marcador);
+  });
+  setTool('select');
+  openPhotoViewer(marcador.id, 0);
+  return marcador;
+}
+
+// Pressionou um marcador. Com Mover, o mapa anda junto (o pan segue normal).
+function startPhotoPress(marker, mouse) {
+  state.photoDrag = { active: true, id: marker.id, startMouse: mouse, moved: false, pushed: false, pan: state.tool === 'pan' };
+  setPhotoHover(null);
+}
+
+// Célula inteira sob o ponteiro. A posição do mouse vem em pixels inteiros: o
+// ponteiro está no meio do pixel, meio pixel adiante.
+function pointerCell(mouse) {
+  const w = screenToWorld(mouse.x + 0.5, mouse.y + 0.5);
+  return { x: Math.round(w.x / CELL_PX), y: Math.round(w.y / CELL_PX) };
+}
+
+// Ponteiro andou com o botão pressionado; true quando o arraste é do marcador,
+// que vai para a célula sob o ponteiro
+function movePhotoPress(mouse) {
+  const pd = state.photoDrag;
+  if (!pd.moved && Math.hypot(mouse.x - pd.startMouse.x, mouse.y - pd.startMouse.y) >= 3) pd.moved = true;
+  if (pd.pan) return false;
+  const m = photoMarkerById(pd.id);
+  const c = pointerCell(mouse);
+  if (pd.moved && m && (m.x !== c.x || m.y !== c.y)) {
+    if (!pd.pushed) { pushHistory(null); pd.pushed = true; }
+    m.x = c.x;
+    m.y = c.y;
+    canvas.style.cursor = 'grabbing';
+  }
+  scheduleRender();
+  return true;
+}
+
+// Soltou: sem mover abre o visualizador (só no mouseup, não no blur); depois
+// do arraste grava a posição
+function finishPhotoPress(e) {
+  const pd = state.photoDrag;
+  state.photoDrag = { active: false, id: null, startMouse: null, moved: false, pushed: false, pan: false };
+  canvas.style.cursor = toolCursor(state.tool);
+  if (!pd.moved) {
+    if (e && e.type === 'mouseup') openPhotoViewer(pd.id, 0);
+  } else if (pd.pushed) {
+    photosChanged();
+  }
+  scheduleRender();
+}
 
 // ── IMAGENS ──
 // Texto do documento fora das imagens: as fotos e qualquer outra seção que
@@ -273,7 +357,7 @@ function readPhotoFile(file) {
 }
 
 // Um seletor de arquivo (input#file-photo) para todos: quem abre diz o que fazer
-// com o resultado. { onStart(), onData(dataUrl), onError(err) }
+// com o resultado. { onStart(), onData(dataUrl, file), onError(err) }
 let _photoPick = null;
 
 function pickPhotoFile(handlers) {
@@ -289,7 +373,7 @@ function photoFileChosen(input) {
   if (!file || !h) return;
   if (h.onStart) h.onStart();
   readPhotoFile(file).then(
-    dataUrl => { if (h.onData) h.onData(dataUrl); },
+    dataUrl => { if (h.onData) h.onData(dataUrl, file); },
     err => { if (h.onError) h.onError(err); }
   );
 }

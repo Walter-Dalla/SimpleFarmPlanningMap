@@ -22,8 +22,15 @@ function setTool(t) {
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
   document.getElementById('utility-kind-card').style.display = t === 'utility' ? '' : 'none';
-  canvas.style.cursor = t === 'pan' ? 'grab' : (t === 'draw' || t === 'drawCircle' || t === 'ruler' || t === 'door' || t === 'utility') ? 'crosshair' : 'default';
+  canvas.style.cursor = toolCursor(t);
   scheduleRender();
+}
+
+// Cursor do mapa com a ferramenta t, sem nada sob o ponteiro
+function toolCursor(t) {
+  return t === 'pan' ? 'grab'
+    : (t === 'draw' || t === 'drawCircle' || t === 'ruler' || t === 'door' || t === 'utility' || t === 'photo') ? 'crosshair'
+      : 'default';
 }
 
 function toggleLayer(v) {
