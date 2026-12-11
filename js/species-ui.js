@@ -560,6 +560,99 @@ document.getElementById('species-edit-popular').addEventListener('input', e => {
   setSpeciesEditError('');
 });
 
+// ── Cartão da planta no mapa ──
+const HOVER_CARD_DELAY = 400; // ms com o mouse parado
+let hoverCardTimer = null;
+
+// { name, rows, none } da planta; null para o que não é planta
+function hoverCardData(shape) {
+  if (!isPlantShape(shape)) return null;
+  const sp = speciesById(shape.speciesId);
+  const name = shape.label || (sp && sp.popular) || CATEGORY_LABELS[shape.category] || '';
+  const rows = !sp ? [] : [
+    ['Popular', sp.popular], ['Científico', sp.scientific], ['Família', sp.family], ['Tipo', sp.kind]
+  ].filter(r => r[1]);
+  return { name, rows, none: !sp };
+}
+
+function hideHoverCard() {
+  document.getElementById('hover-card').style.display = 'none';
+}
+
+// Planta visível na célula fracionária (fx, fy), ou null
+function plantShapeAt(fx, fy) {
+  const poly = polygonHitTest(fx, fy);
+  if (isPlantShape(poly)) return poly;
+  const circ = circleHitTest(fx, fy);
+  return isPlantShape(circ) ? circ : null;
+}
+
+function fillHoverCard(card, data) {
+  card.textContent = '';
+  const name = document.createElement('span');
+  name.className = 'sp-card-name';
+  name.textContent = data.name;
+  card.append(name, ' ');
+  if (data.none) {
+    const vazio = document.createElement('span');
+    vazio.className = 'muted small';
+    vazio.textContent = 'Sem espécie definida';
+    card.append(vazio);
+    return;
+  }
+  const dl = document.createElement('dl');
+  data.rows.forEach(([rotulo, valor]) => {
+    const dt = document.createElement('dt');
+    dt.textContent = rotulo;
+    const dd = document.createElement('dd');
+    if (rotulo === 'Científico') dd.className = 'sci';
+    dd.textContent = valor;
+    dl.append(dt, ' ', dd, ' ');
+  });
+  card.append(dl);
+}
+
+// Mostra o cartão da planta em (fx, fy) ao lado do ponteiro, dentro do palco; sem planta, esconde
+function showHoverCardAt(fx, fy) {
+  const card = document.getElementById('hover-card');
+  const data = hoverCardData(plantShapeAt(fx, fy));
+  if (!data) { hideHoverCard(); return; }
+  fillHoverCard(card, data);
+  card.style.display = '';
+  const wrap = document.getElementById('canvas-wrap');
+  const w = cellToWorld(fx, fy);
+  const p = worldToScreen(w.x, w.y);
+  const gap = 16;
+  const W = wrap.clientWidth, H = wrap.clientHeight;
+  const cw = card.offsetWidth, ch = card.offsetHeight;
+  let x = p.x + gap, y = p.y + gap;
+  if (x + cw > W - 8) x = p.x - gap - cw;
+  if (y + ch > H - 8) y = p.y - gap - ch;
+  card.style.left = clamp(x, 8, Math.max(8, W - cw - 8)) + 'px';
+  card.style.top = clamp(y, 8, Math.max(8, H - ch - 8)) + 'px';
+}
+
+function stopHoverCard() {
+  clearTimeout(hoverCardTimer);
+  hoverCardTimer = null;
+  hideHoverCard();
+}
+
+// Ouvintes próprios no canvas: o cartão não depende do tratamento de mouse do mapa
+canvas.addEventListener('mousemove', e => {
+  stopHoverCard();
+  if (e.buttons !== 0 || (state.tool !== 'select' && state.tool !== 'pan')) return;
+  const cp = canvasPos(e);
+  hoverCardTimer = setTimeout(() => {
+    hoverCardTimer = null;
+    const w = screenToWorld(cp.x, cp.y);
+    showHoverCardAt(w.x / CELL_PX, w.y / CELL_PX);
+  }, HOVER_CARD_DELAY);
+});
+canvas.addEventListener('mouseleave', stopHoverCard);
+canvas.addEventListener('mousedown', stopHoverCard);
+canvas.addEventListener('wheel', stopHoverCard, { passive: true });
+
 registerSidebarPart(renderPlantPanel);
 registerSidebarPart(renderMultiSpecies);
 registerSidebarPart(renderSpeciesSummary);
