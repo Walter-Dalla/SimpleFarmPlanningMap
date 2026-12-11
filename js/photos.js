@@ -337,7 +337,10 @@ function reduceImage(dataUrl) {
     const c = document.createElement('canvas');
     c.width = w >= h ? PHOTO_MAX_PX : Math.round(w * k);
     c.height = h > w ? PHOTO_MAX_PX : Math.round(h * k);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff'; // JPEG não tem transparência: o fundo transparente fica branco, não preto
+    g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(img, 0, 0, c.width, c.height);
     return c.toDataURL('image/jpeg', 0.8);
   });
 }
