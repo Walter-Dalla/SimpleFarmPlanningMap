@@ -875,4 +875,9 @@ function updateCoordDisplay() {
   const c = snapToGrid(w.x, w.y);
   const mx = (c.x * CELL_M).toFixed(1), my = (c.y * CELL_M).toFixed(1);
   document.getElementById('coord-display').textContent = `x:${mx}m y:${my}m | ${state.zoom.toFixed(1)}×`;
+  document.getElementById('zoom-val').textContent = Math.round(state.zoom * 100) + '%';
+  // metros com vírgula decimal e sem ",0" (40, 40,5)
+  const m = v => String(Math.round(v * 10) / 10).replace('.', ',');
+  document.getElementById('terrain-hint').textContent =
+    `Terreno ${m(state.gridCols * CELL_M)} × ${m(state.gridRows * CELL_M)} m · grade de ${Math.round(CELL_M * 100)} cm`;
 }

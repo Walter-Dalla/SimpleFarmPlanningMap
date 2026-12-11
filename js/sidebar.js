@@ -1,11 +1,4 @@
 function renderSidebar() {
-  // Com algo selecionado a lateral fica só com a edição (e a legenda)
-  const temSelecao = !!state.selectedId;
-  ['sb-section-satelite', 'sb-section-grade'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.style.display = temSelecao ? 'none' : '';
-  });
-
   const form = document.getElementById('sb-form');
   const rulerForm = document.getElementById('sb-ruler-form');
   const doorForm = document.getElementById('sb-door-form');
@@ -105,37 +98,34 @@ function updateLegend() {
   const allShapes = [...state.polygons, ...state.circles];
   const cats = [...new Set(allShapes.map(p => p.category))];
   const el = document.getElementById('legend-list');
+  // Uma linha por item; a cor da amostra é dado, por isso fica inline
+  const linha = (amostra, nome, qtd) => `<div class="cat"><span class="cat-swatch" style="${amostra}"></span><span class="cat-name">${nome}</span><span class="muted small">${qtd}</span></div>`;
   let html = cats.map(c => {
     const cnt = allShapes.filter(p => p.category === c).length;
-    return `<div class="sb-row-inline" style="margin-bottom:5px">
-      <div style="width:13px;height:13px;background:${CATEGORY_DEFAULTS[c]};border-radius:2px;flex-shrink:0"></div>
-      <span style="font-size:12px">${CATEGORY_LABELS[c]} <span style="color:#8aaa8a">(${cnt})</span></span>
-    </div>`;
+    return linha(`background:${CATEGORY_DEFAULTS[c]}`, CATEGORY_LABELS[c], `(${cnt})`);
   }).join('');
   UTILITY_ORDER.forEach(k => {
     const lista = state.utilities.filter(u => u.kind === k);
     if (!lista.length) return;
     const total = lista.reduce((s, u) => s + utilityLengthM(u), 0);
     const info = UTILITY_KINDS[k];
-    html += `<div class="sb-row-inline" style="margin-bottom:5px">
-      <div style="width:13px;height:0;border-top:3px ${info.dash.length ? 'dashed' : 'solid'} ${info.color};flex-shrink:0"></div>
-      <span style="font-size:12px">${info.label} <span style="color:#8aaa8a">(${lista.length} · ${formatMeters(total)})</span></span>
-    </div>`;
+    html += linha(`height:0;border-radius:0;border-top:3px ${info.dash.length ? 'dashed' : 'solid'} ${info.color}`, info.label, `(${lista.length} · ${formatMeters(total)})`);
   });
   if (state.doors.length) {
-    html += `<div class="sb-row-inline" style="margin-bottom:5px">
-      <div style="width:13px;height:13px;border-left:3px solid ${DOOR_COLOR};border-right:3px solid ${DOOR_COLOR};flex-shrink:0"></div>
-      <span style="font-size:12px">Portas <span style="color:#8aaa8a">(${state.doors.length})</span></span>
-    </div>`;
+    html += linha(`border-radius:0;border-left:3px solid ${DOOR_COLOR};border-right:3px solid ${DOOR_COLOR}`, 'Portas', `(${state.doors.length})`);
   }
   if (state.rulers.length) {
     const total = state.rulers.reduce((s, r) => s + rulerLengthM(r), 0);
-    html += `<div class="sb-row-inline" style="margin-bottom:5px">
-      <div style="width:13px;height:3px;background:${RULER_COLOR};flex-shrink:0"></div>
-      <span style="font-size:12px">Réguas <span style="color:#8aaa8a">(${state.rulers.length} · ${formatMeters(total)})</span></span>
-    </div>`;
+    html += linha(`height:3px;background:${RULER_COLOR}`, 'Réguas', `(${state.rulers.length} · ${formatMeters(total)})`);
   }
-  el.innerHTML = html || '<div class="sb-empty">Nenhuma forma ainda</div>';
+  el.innerHTML = html || '<span class="muted small">Nenhuma forma ainda</span>';
+
+  // Contagens de Mostrar no mapa
+  const porCategoria = (...cs) => allShapes.filter(p => cs.includes(p.category)).length;
+  document.getElementById('count-construcao').textContent = porCategoria('construcao');
+  document.getElementById('count-arvores').textContent = porCategoria('arvore', 'arvore_frutifera');
+  document.getElementById('count-reguas').textContent = state.rulers.length;
+  document.getElementById('count-instalacoes').textContent = state.utilities.length;
 }
 
 function updateGridHint() {

@@ -1,45 +1,124 @@
+/* =====================================================================
+   Mapa da Chácara — interface v2
+   1. TOKENS   mude aqui para trocar cor, raio, fonte de tudo
+   2. BASE     botões, campos, pílulas, diálogos
+   3. ESTRUTURA  barra superior, painéis, mapa, rodapé
+   4. APP      ajustes próprios do app
+   ===================================================================== */
+
+/* ── 1. TOKENS ─────────────────────────────────────────────────────── */
+:root{
+  --bg:#F4F6F2; --panel:#FFFFFF; --map:#E3E9DD;
+  --ink:#1C2420; --ink-2:#3D4A42; --muted:#5B665F;
+  --line:#DDE3DA; --line-strong:#C9D1C5;
+  --accent:#1F6B3A; --accent-ink:#FFFFFF; --accent-soft:#E8F1E9;
+  --danger:#A3301F; --danger-soft:#FBEDEA; --danger-line:#E3B4AC;
+  --warn-ink:#5C4300; --warn-soft:#FFF6DD; --warn-line:#E2C46A;
+  --radius:8px; --radius-lg:12px; --control:40px;
+  --shadow:0 2px 8px rgba(28,36,32,.08); --shadow-pop:0 10px 30px rgba(28,36,32,.18);
+  --font:Inter,system-ui,sans-serif; --display:'Space Grotesk',Inter,system-ui,sans-serif;
+}
+
+/* ── 2. BASE ───────────────────────────────────────────────────────── */
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;font-family:system-ui,sans-serif;font-size:13px;background:#f0f4f0;color:#2a3a2a}
-body{display:flex;flex-direction:column}
+.v2{font-family:var(--font);font-size:14px;line-height:1.4;color:var(--ink)}
+:where(.v2) button,:where(.v2) input,:where(.v2) select,:where(.v2) textarea{font:inherit;color:inherit}
+:where(.v2) button{cursor:pointer}
+.v2 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
 
-/* ── TOOLBAR ── */
-#toolbar{
-  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
-  padding:6px 10px;background:#fff;border-bottom:1px solid #c8d8c8;
-  min-height:44px;flex-shrink:0;
-}
-.tb-sep{width:1px;height:24px;background:#c8d8c8;margin:0 2px}
-.tb-btn{
-  display:flex;align-items:center;gap:4px;padding:4px 10px;border-radius:5px;
-  border:1px solid #c8d8c8;background:#f5f9f5;cursor:pointer;
-  font-size:12px;color:#2a3a2a;white-space:nowrap;
-  transition:background .12s,border-color .12s;
-}
-.tb-btn:hover{background:#e4f0e4;border-color:#a8c8a8}
-.tb-btn.active{background:#2a7a3a;color:#fff;border-color:#1a5a2a}
-.tb-select{
-  padding:4px 6px;border-radius:5px;border:1px solid #c8d8c8;background:#f5f9f5;
-  font-size:12px;color:#2a3a2a;cursor:pointer;outline:none;
-}
-.tb-select:hover{background:#e4f0e4;border-color:#a8c8a8}
-.tab-group{display:flex;border:1px solid #c8d8c8;border-radius:5px;overflow:hidden}
-.tab-group .tb-btn{border:none;border-radius:0;border-right:1px solid #c8d8c8;margin:0}
-.tab-group .tb-btn:last-child{border-right:none}
-.tab-group .tb-btn.active{background:#2a7a3a;color:#fff}
-#coord-display{margin-left:auto;font-size:11px;color:#6a8a6a;min-width:130px;text-align:right}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:var(--control);padding:0 14px;border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--panel);font-weight:500;white-space:nowrap}
+.btn:hover{background:var(--bg)}
+.btn.primary{border-color:var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.danger{border-color:var(--danger-line);color:var(--danger)}
+.btn.grow{flex:1}
+.btn.block{width:100%}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;flex-shrink:0;border:0;border-radius:var(--radius);background:transparent;color:var(--ink-2)}
+.icon-btn:hover,.icon-btn.is-open{background:var(--bg)}
+.icon-btn.is-off{color:#8A948D}
+.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.link{border:0;background:none;padding:0;color:var(--accent);font-weight:500;text-decoration:underline}
 
-/* ── MAIN AREA ── */
-#main{display:flex;flex:1;min-height:0;overflow:hidden}
+.field{display:flex;flex-direction:column;gap:6px}
+.field-label{font-size:12px;color:var(--muted)}
+.input{width:100%;min-height:var(--control);padding:0 12px;border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--panel)}
+textarea.input{min-height:64px;padding:10px 12px;resize:vertical}
 
-/* ── CANVAS ── */
-#canvas-wrap{flex:1;position:relative;overflow:hidden;background:#d4edda;cursor:crosshair}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{min-height:36px;padding:0 12px;border:1px solid var(--line-strong);border-radius:999px;background:var(--panel);font-size:13px;font-weight:500}
+.pill.is-on{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.seg{display:flex;gap:2px;padding:3px;border-radius:10px;background:#EDF0EA}
+.seg-btn{min-height:34px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:#4A564E;font-weight:500}
+.seg-btn.is-on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(28,36,32,.15)}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-pop)}
+.row{display:flex;align-items:center;gap:8px}
+.row.end{justify-content:flex-end}
+.row.between{justify-content:space-between}
+.dialog{display:flex;flex-direction:column;gap:10px;width:100%;max-width:380px;padding:20px}
+.dialog-title{font-family:var(--display);font-size:17px;font-weight:600}
+
+/* ── 3. ESTRUTURA ──────────────────────────────────────────────────── */
+.shell{display:flex;flex-direction:column;background:var(--bg)}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{display:flex;align-items:center;gap:12px;flex:1 1 240px;min-width:0}
+.brand-mark{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:var(--accent);color:#fff}
+.brand-name{font-family:var(--display);font-size:18px;font-weight:600;line-height:1.2}
+.workspace{flex:1;display:flex;flex-wrap:wrap;align-items:stretch;min-height:0}
+.side{flex:1 1 280px;min-width:0;max-width:100%;display:flex;flex-direction:column;background:var(--panel)}
+.side.left{border-right:1px solid var(--line)}
+.side.right{border-left:1px solid var(--line)}
+.section{display:flex;flex-direction:column;gap:12px;padding:16px;border-bottom:1px solid var(--line)}
+.section-head{display:flex;align-items:center;justify-content:space-between;min-height:28px}
+.section-title{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.stage{flex:999 1 560px;min-width:0;position:relative;background:var(--map)}
+.tool-rail{position:absolute;left:16px;top:16px;display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:var(--radius-lg)}
+.tool{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:var(--radius);background:transparent;color:var(--ink)}
+.tool.is-on{background:var(--accent);color:var(--accent-ink)}
+.tool .icon{width:22px;height:22px}
+.zoom{position:absolute;right:16px;bottom:16px;display:flex;align-items:center;gap:2px;padding:4px;border-radius:var(--radius-lg)}
+.zoom-val{min-width:48px;text-align:center;font-size:13px;font-weight:500}
+.statusbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;padding:8px 20px;border-top:1px solid var(--line);background:var(--panel);font-size:12px;color:var(--muted)}
+.cat{display:flex;align-items:center;gap:10px;min-height:36px}
+.cat-swatch{width:14px;height:14px;border-radius:4px}
+.cat-name{flex:1}
+
+.switch{position:relative;width:40px;height:24px;flex-shrink:0;border:1px solid var(--line-strong);border-radius:999px;background:#E6EAE3}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.switch.is-on{border-color:var(--accent);background:var(--accent)}
+.switch.is-on::after{left:18px}
+.sw-regua,.sw-instal{height:3px;border-radius:2px}
+.sw-regua{background:#C2410C}
+.sw-instal{background:#0284C7}
+
+/* ── 4. APP ────────────────────────────────────────────────────────── */
+html,body{height:100%;overflow:hidden}
+.shell{height:100%}
+.workspace{flex-wrap:nowrap}
+.side{flex:0 0 280px;overflow-y:auto}
+.stage{flex:1;min-width:0;overflow:hidden}
 #canvas{display:block;width:100%;height:100%}
+.cat-list{display:flex;flex-direction:column;gap:2px}
+.row > .field{flex:1;min-width:0}
+/* amostras de Mostrar no mapa: as cores de CATEGORY_DEFAULTS */
+.sw-construcao{background:#8B7355}
+.sw-arvore{background:#2D5A27}
 
-/* ── SIDEBAR ── */
-#sidebar{
-  width:270px;flex-shrink:0;overflow-y:auto;
-  background:#fff;border-left:1px solid #c8d8c8;
-}
+/* olho de Mostrar no mapa: um dos dois desenhos, pela classe is-off */
+.icon-btn .eye-off{display:none}
+.icon-btn.is-off .eye-on{display:none}
+.icon-btn.is-off .eye-off{display:block}
+
+/* tipo da próxima instalação, ao lado do trilho */
+#utility-kind-card{position:absolute;left:84px;top:16px;padding:6px}
+#utility-kind-card .input{width:auto}
+
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=color]{width:44px;height:var(--control);padding:3px;border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--panel);cursor:pointer}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
+
+/* ── PAINEL DIREITO (formas antigas) ── */
 .sb-section{padding:10px 12px;border-bottom:1px solid #eef4ee}
 .sb-title{font-weight:600;color:#2a5a2a;font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
 .sb-row{margin-bottom:6px}
@@ -64,11 +143,3 @@ body{display:flex;flex-direction:column}
 .sb-btn.active{background:#d4edda;border-color:#4a8a5a;color:#1a4a2a;font-weight:600}
 .sb-empty{color:#8aaa8a;font-size:12px;padding:4px 0}
 .sb-hint{font-size:11px;color:#8aaa8a;margin-top:2px}
-
-/* ── KEYBOARD HINT ── */
-#kb-hint{
-  position:absolute;bottom:8px;right:8px;
-  font-size:10px;color:#4a6a4a;background:rgba(255,255,255,.82);
-  padding:5px 8px;border-radius:4px;pointer-events:none;line-height:1.9;
-  border:1px solid #c8d8c8;
-}
