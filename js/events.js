@@ -15,8 +15,14 @@ canvas.addEventListener('mousemove', e => {
   const w = screenToWorld(cp.x, cp.y);
   const cell = snapToGrid(w.x, w.y);
 
+  // Fotos: arraste do marcador pressionado e o ponteiro sobre um marcador
+  if (state.photoDrag.active && movePhotoPress(cp)) { updateCoordDisplay(); return; }
+  const sobreFoto = e.buttons === 0 && (state.tool === 'select' || state.tool === 'pan')
+    ? photoHitTest(w.x / CELL_PX, w.y / CELL_PX) : null;
+  setPhotoHover(sobreFoto ? sobreFoto.id : null);
+
   if (state.tool === 'draw' || state.tool === 'drawCircle' || state.tool === 'ruler'
-      || state.tool === 'door' || state.tool === 'utility' || state.drawing.active) {
+      || state.tool === 'door' || state.tool === 'utility' || state.tool === 'photo' || state.drawing.active) {
     state.drawing.mouseCell = cell;
     scheduleRender();
   }
@@ -157,6 +163,20 @@ canvas.addEventListener('mousedown', e => {
   const cp = canvasPos(e);
   _lastMouse = cp;
 
+  // Fotos: com Selecionar ou Mover, o marcador vem antes das formas (a seleção
+  // não muda); pressionar fora de um marcador fecha o visualizador e segue como sempre
+  if (e.button === 0) {
+    const wf = screenToWorld(cp.x, cp.y);
+    const foto = (state.tool === 'select' || state.tool === 'pan') && !state.mergeMode && !e.shiftKey
+      ? photoHitTest(wf.x / CELL_PX, wf.y / CELL_PX) : null;
+    if (foto) {
+      startPhotoPress(foto, cp);
+      if (state.tool !== 'pan') return; // com Mover, o pan começa logo abaixo
+    } else if (photoViewerOpen()) {
+      closePhotoViewer();
+    }
+  }
+
   if (e.button === 1 || state.tool === 'pan') {
     e.preventDefault();
     state.pan.active = true;
@@ -170,6 +190,8 @@ canvas.addEventListener('mousedown', e => {
 
   const w = screenToWorld(cp.x, cp.y);
   const cell = snapToGrid(w.x, w.y);
+
+  if (state.tool === 'photo') { startPhotoPlacement(cell); return; }
 
   if (state.tool === 'draw') {
     if (!state.drawing.active) state.drawing.active = true;
@@ -194,8 +216,12 @@ canvas.addEventListener('mousedown', e => {
   }
 
   if (state.tool === 'door') {
-    const porta = doorAtCell(cell);
-    addDoor(porta);
+    let porta;
+    // um passo de desfazer, mesmo quando a porta cria o projeto
+    historyGroup(null, () => {
+      porta = Object.assign(doorAtCell(cell), newObjectFields('door'));
+      addDoor(porta);
+    });
     selectOnly(porta.id);
     setTool('select');
     renderSidebar();
@@ -210,8 +236,11 @@ canvas.addEventListener('mousedown', e => {
       const A = state.drawing.rulerStart, B = { x: cell.x, y: cell.y };
       state.drawing.rulerStart = null;
       if (Math.hypot(B.x - A.x, B.y - A.y) >= MIN_RULER_CELLS) {
-        const r = createRuler(A, B);
-        addRuler(r);
+        let r;
+        historyGroup(null, () => {
+          r = createRuler(A, B, newObjectFields('ruler'));
+          addRuler(r);
+        });
         selectOnly(r.id);
         setTool('select');
         renderSidebar();
@@ -230,9 +259,11 @@ canvas.addEventListener('mousedown', e => {
       const center = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
       const radius = Math.hypot(B.x - A.x, B.y - A.y) / 2;
       if (radius >= MIN_RADIUS_CELLS) {
-        const tabDefault = (state.activeLayers.futuro && !state.activeLayers.atual) ? 'futuro' : 'atual';
-        const c = createCircle(center, radius, { tab: tabDefault });
-        addCircle(c);
+        let c;
+        historyGroup(null, () => {
+          c = createCircle(center, radius, newObjectFields('circle'));
+          addCircle(c);
+        });
         selectOnly(c.id);
         state.drawing.circleStart = null;
         setTool('select');
@@ -295,7 +326,7 @@ canvas.addEventListener('mousedown', e => {
     // Pontas do segmento selecionado (régua ou porta) têm prioridade
     const selSeg = findShapeById(state.selectedId);
     if (selSeg && (selSeg.type === 'ruler' || selSeg.type === 'door')) {
-      const visivel = selSeg.type === 'door' ? doorIsVisible(selSeg.shape) : state.activeLayers.reguas;
+      const visivel = shapeIsVisible(selSeg);
       const ep = visivel && (selSeg.type === 'door'
         ? doorEndpointHit(selSeg.shape, fx, fy)
         : rulerEndpointHit(selSeg.shape, fx, fy));
@@ -317,7 +348,7 @@ canvas.addEventListener('mousedown', e => {
     }
 
     const selU = state.utilities.find(u => u.id === state.selectedId);
-    if (selU && state.activeLayers.instalacoes) {
+    if (selU && shapeIsVisible({ type: 'utility', shape: selU })) {
       const vi = utilityVertexHit(selU, fx, fy);
       if (vi !== null) {
         state.utilDrag = { active: true, id: selU.id, vertexIndex: vi, startCell: cell, startPoints: selU.points.map(p => ({ ...p })), pushed: false };
@@ -413,7 +444,12 @@ canvas.addEventListener('mousedown', e => {
 
 // Encerra qualquer arraste em andamento. Fica no window (e não no canvas) para
 // que soltar o botão fora da área do mapa também termine o arraste.
-function finishPointerAction() {
+function finishPointerAction(e) {
+  if (state.photoDrag.active) {
+    state.pan.active = false;
+    finishPhotoPress(e);
+    return;
+  }
   if (state.marquee.active) {
     const m = state.marquee;
     selectInRect(m.x0, m.y0, m.x1, m.y1, m.adicionando);
@@ -481,7 +517,8 @@ function finishPointerAction() {
 function algumArrasteAtivo() {
   return state.pan.active || state.drag.active || state.vertexDrag.active
     || state.groupDrag.active || state.marquee.active
-    || state.radiusDrag.active || state.segDrag.active || state.utilDrag.active;
+    || state.radiusDrag.active || state.segDrag.active || state.utilDrag.active
+    || state.photoDrag.active;
 }
 
 window.addEventListener('mouseup', finishPointerAction);
@@ -502,6 +539,7 @@ canvas.addEventListener('dblclick', e => {
 });
 
 canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('mouseleave', () => setPhotoHover(null));
 
 document.addEventListener('keydown', e => {
   const tag = e.target.tagName;
@@ -512,6 +550,8 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { e.preventDefault(); closeShortcuts(); }
     return;
   }
+  // Com um diálogo modal aberto, os atalhos do mapa (Ctrl+Z e Ctrl+S inclusive) não agem
+  if (overlayOpen()) return;
 
   if (e.ctrlKey || e.metaKey) {
     const k = e.key.toLowerCase();
@@ -529,6 +569,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'r' || e.key === 'R') setTool('ruler');
   if (e.key === 'o' || e.key === 'O') setTool('door');
   if (e.key === 't' || e.key === 'T') setTool('utility');
+  if (e.key === 'f' || e.key === 'F') setTool('photo');
   if ((e.key === 'm' || e.key === 'M') && state.selectedId) toggleMeasures();
   if (e.key === ' ') {
     e.preventDefault();
@@ -579,9 +620,12 @@ document.addEventListener('keyup', e => {
 function finalizeUtility() {
   const pts = state.drawing.utilityPoints;
   if (pts.length < 2) { state.drawing.utilityPoints = []; scheduleRender(); return; }
-  const u = createUtility(pts, { kind: state.utilityKind });
+  let u;
   state.drawing.utilityPoints = [];
-  addUtility(u);
+  historyGroup(null, () => {
+    u = createUtility(pts, { kind: state.utilityKind, ...newObjectFields('utility') });
+    addUtility(u);
+  });
   selectOnly(u.id);
   setTool('select');
   renderSidebar();
@@ -590,10 +634,12 @@ function finalizeUtility() {
 function finalizePolygon() {
   const d = state.drawing;
   if (d.vertices.length < 3) { d.active = false; d.vertices = []; scheduleRender(); return; }
-  const tabDefault = (state.activeLayers.futuro && !state.activeLayers.atual) ? 'futuro' : 'atual';
-  const poly = createPolygon(d.vertices, { tab: tabDefault });
+  let poly;
+  historyGroup(null, () => {
+    poly = createPolygon(d.vertices, newObjectFields('polygon'));
+    addPolygon(poly);
+  });
   d.active = false; d.vertices = [];
-  addPolygon(poly);
   selectOnly(poly.id);
   setTool('select');
   renderSidebar();

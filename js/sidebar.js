@@ -7,7 +7,19 @@ function markPills(groupId, value) {
   });
 }
 
+// Partes extras do painel lateral: cada uma roda depois dos formulários, a cada renderSidebar
+const sidebarParts = [];
+
+function registerSidebarPart(fn) {
+  sidebarParts.push(fn);
+}
+
 function renderSidebar() {
+  renderSidebarForms();
+  sidebarParts.forEach(fn => fn());
+}
+
+function renderSidebarForms() {
   const form = document.getElementById('sb-form');
   const rulerForm = document.getElementById('sb-ruler-form');
   const doorForm = document.getElementById('sb-door-form');

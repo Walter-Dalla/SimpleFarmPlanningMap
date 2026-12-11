@@ -66,7 +66,8 @@ function utilityLengthM(u) {
 }
 
 function getVisibleUtilities() {
-  return state.activeLayers.instalacoes ? state.utilities : [];
+  if (!state.activeLayers.instalacoes) return [];
+  return state.utilities.filter(u => !objectHiddenByProject(u));
 }
 
 function utilityHitTest(cx, cy) {

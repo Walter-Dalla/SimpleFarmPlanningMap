@@ -104,8 +104,9 @@ function deleteDoor(id) {
   updateLegend();
 }
 
-// A porta pertence à sua própria camada: Atual ou Futuro
+// A porta pertence à sua própria camada: Atual ou Futuro; o olho do projeto vale por cima
 function doorIsVisible(d) {
+  if (objectHiddenByProject(d)) return false;
   return (d.tab || 'atual') === 'futuro' ? !!state.activeLayers.futuro : !!state.activeLayers.atual;
 }
 

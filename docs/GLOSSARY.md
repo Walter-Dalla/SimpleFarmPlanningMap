@@ -21,7 +21,7 @@ Nome de negócio (README e interface) ↔ identificador no código. Semeado a pa
 | Negócio | Código | Evite / nota |
 |---|---|---|
 | Grade | `state.gridCols`, `state.gridRows`, `applyGridSize`, `drawGridLines` | |
-| Célula | `CELL_PX`, `snapToGrid`, `cellToWorld` | 30 cm reais; o fator `0.3` é literal no código |
+| Célula | `CELL_M`, `CELL_PX`, `snapToGrid`, `cellToWorld` | 10 cm reais (`CELL_M = 0.1`) |
 | Ferramenta | `state.tool`, `setTool` | valores `select`, `draw`, `drawCircle`, `pan`, `editVertices` |
 | Zoom | `zoomAt`, `MIN_ZOOM`, `MAX_ZOOM` | |
 | Mover mapa | `state.pan`, `state.panX`, `state.panY` | "pan" na interface |
@@ -47,7 +47,29 @@ Nome de negócio (README e interface) ↔ identificador no código. Semeado a pa
 | No código | Significa | Por quê |
 |---|---|---|
 | `tab` | a Camada da forma (Atual ou Futuro) | o nome vem dos antigos botões `tab-atual` e `tab-futuro`, não de uma aba de interface |
-| `state.activeLayers` | quatro filtros de visibilidade: duas camadas (`atual`, `futuro`) e dois grupos de categoria (`construcao`, `arvores`) | a forma aparece se a camada dela estiver ligada E o grupo dela também (Plantio segue só a camada); regra única em `layerVisible` |
+| `state.activeLayers` | filtros de visibilidade: duas camadas (`atual`, `futuro`), dois grupos de categoria (`construcao`, `arvores`) e as camadas de objetos (`reguas`, `instalacoes`, `fotos`) | a forma aparece se a camada dela estiver ligada E o grupo dela também (Plantio segue só a camada); regra única em `layerVisible` |
 | `construcao` | a categoria Construção, e também a chave de filtro em `activeLayers` | o status "Em construção" é outro valor: `em_construcao` |
 | `radius` | raio do círculo em células | metros = células × 0,3; o painel converte ao ler e ao gravar |
 | `vertices` | pontos do polígono em células da grade | pixels de mundo = células × `CELL_PX` |
+
+## Projetos, espécies e fotos
+
+| Negócio | Código | Evite / nota |
+|---|---|---|
+| Projeto | `state.projects`, `projectId`, `createProject`, `projectById` | módulo = um arquivo `projeto-<nome>.json` = um olho; todo objeto Futuro tem projeto |
+| Projeto ativo ("Desenhando em") | `state.activeProjectId`, `setActiveProject`, `newObjectFields` | objeto novo vai para ele; com a barra em Ambos nasce Futuro |
+| Sem projeto | `adoptOrphanObjects` | projeto automático para objetos Futuro órfãos ao carregar |
+| Mapa base | `state.baseVisible`, `setBaseVisible` | objetos sem projeto; o olho é vista, não é salvo |
+| Manifesto | `projects` em `chacara.json`, `buildSaveData` | só `id, name, file, visible` por projeto |
+| Arquivo do projeto | `buildProjectData`, `applyProjectData`, `saveTargets` | `kind: 'project'`; "Salvar tudo" grava só os alterados |
+| Alterado | `projectChanged`, `changedProjectIds` | cache recalculado 300 ms após a edição |
+| Seção do documento | `registerDocSection`, `onDocChange` | cada parte nova entra no salvar e no desfazer por aqui |
+| Recarregar / Carregar | `replaceBaseMap` | pergunta antes de descartar projeto alterado |
+| Espécie | `state.species`, `speciesId`, `createSpecies`, `speciesById` | catálogo; nome popular único (ignora caixa, acento e espaços) |
+| Planta | `isPlantShape`, `state.plantTab` | categorias `arvore`, `arvore_frutifera`, `plantio`; aba Planta |
+| Cartão da planta | `hoverCardData`, `showHoverCardAt` | aparece após 400 ms com o mouse parado |
+| Marcador de foto | `state.photos`, `createPhotoMarker`, `placePhotoAt` | ferramenta Foto (F); camada Fotos |
+| Imagem | `state.images`, `reduceImage`, `pruneImages` | no máximo 1600 px; o autosave descarta se não couber |
+| Visualizador | `showViewer`, `openPhotoViewer`, `setViewerField` | cartão à direita do mapa, não modal |
+| Galeria do projeto | `project.gallery`, `openProjectGallery`, `addProjectImage` | mesmo visualizador; imagens no arquivo do projeto |
+| Diálogo / aviso | `askConfirm`, `showToast`, `registerEscape` | sem `confirm()`/`prompt()` do navegador |

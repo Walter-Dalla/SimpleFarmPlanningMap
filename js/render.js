@@ -14,6 +14,8 @@ function render() {
   drawUtilities();
   drawDoors();
   drawRulers();
+  drawProjectTags();
+  drawPhotoMarkers();
   drawDrawingPreview();
   drawMarquee();
 
@@ -123,7 +125,9 @@ function drawBorderLabels() {
 
 // Uma forma aparece quando a sua camada (Atual/Futuro) está ligada E o seu grupo
 // (Construção, Árvores) também; categorias sem grupo dependem só da camada.
+// O olho do projeto (ou do mapa base) desligado esconde a forma de qualquer jeito.
 function layerVisible(s) {
+  if (objectHiddenByProject(s)) return false;
   const L = state.activeLayers;
   if (!((s.tab || 'atual') === 'futuro' ? L.futuro : L.atual)) return false;
   if (s.category === 'construcao') return L.construcao;
@@ -622,8 +626,9 @@ function drawDoor(door, isSelected) {
 // ── RÉGUAS ──
 function drawRulers() {
   if (!state.activeLayers.reguas) return;
-  state.rulers.filter(r => !isSelected(r.id)).forEach(r => drawRuler(r, false));
-  state.rulers.filter(r => isSelected(r.id)).forEach(r => drawRuler(r, true));
+  const vis = state.rulers.filter(r => !objectHiddenByProject(r));
+  vis.filter(r => !isSelected(r.id)).forEach(r => drawRuler(r, false));
+  vis.filter(r => isSelected(r.id)).forEach(r => drawRuler(r, true));
 }
 
 function drawRuler(r, isSelected) {
@@ -687,6 +692,107 @@ function drawRuler(r, isSelected) {
     const upx = Math.sin(ang), upy = -Math.cos(ang);
     const off = fs;
     drawMeasureText(txt, (A.x + B.x) / 2 + upx * off, (A.y + B.y) / 2 + upy * off, fs, ang, color);
+  }
+  ctx.restore();
+}
+
+// ── ETIQUETAS DE PROJETO ──
+// Pílula com o nome do projeto acima do canto de cima à esquerda da primeira
+// forma dele; tamanho constante na tela. Verde no projeto ativo, ocre nos outros.
+function drawProjectTags() {
+  const alvos = projectTagTargets();
+  if (!alvos.length) return;
+  const fs = 10 / state.zoom, h = 15 / state.zoom, pad = 6 / state.zoom, gap = 2 / state.zoom;
+  ctx.save();
+  ctx.setLineDash([]);
+  ctx.font = `bold ${fs}px system-ui`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.lineWidth = 1 / state.zoom;
+  alvos.forEach(({ shape, name, alt }) => {
+    const type = Array.isArray(shape.vertices) ? 'polygon' : 'circle';
+    const b = shapeBBox({ type, shape });
+    const p = cellToWorld(b.x0, b.y0);
+    const w = ctx.measureText(name).width + pad * 2;
+    const x = p.x, y = p.y - gap - h;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, h / 2);
+    else ctx.rect(x, y, w, h);
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+    ctx.strokeStyle = alt ? '#8A5A00' : '#1F6B3A';
+    ctx.stroke();
+    ctx.fillStyle = alt ? '#6A4400' : '#1F6B3A';
+    ctx.fillText(name, x + pad, y + h / 2);
+  });
+  ctx.restore();
+}
+
+// ── MARCADORES DE FOTO ──
+// Círculo de tamanho constante na tela, acima de tudo do mapa; o nome, quando
+// há, numa pílula ao lado (como as etiquetas de projeto).
+function drawPhotoMarkers() {
+  ctx.save();
+  if (state.activeLayers.fotos) state.photos.forEach(m => drawPhotoMarker(m, photoMarkerLook(m)));
+  // ferramenta Foto: a prévia do marcador segue o ponteiro
+  if (state.tool === 'photo') {
+    ctx.globalAlpha = 0.55;
+    drawPhotoMarker({ x: state.drawing.mouseCell.x, y: state.drawing.mouseCell.y, label: '' }, 'normal');
+  }
+  ctx.restore();
+}
+
+function drawPhotoMarker(m, look) {
+  const k = dpr / state.zoom; // pixels de tela → mundo
+  const p = cellToWorld(m.x, m.y);
+  const r = (look === 'hover' ? PHOTO_MARKER_PX + 2 : PHOTO_MARKER_PX) * k;
+  ctx.save();
+  ctx.setLineDash([]);
+  if (look === 'dragging') ctx.globalAlpha = 0.5;
+  if (look === 'open') { // anel por fora
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r + 4 * k, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(138,90,0,0.45)';
+    ctx.lineWidth = 3 * k;
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+  if (look !== 'noimg') {
+    ctx.shadowColor = 'rgba(0,0,0,0.45)';
+    ctx.shadowBlur = 3;
+    ctx.shadowOffsetY = 1;
+  }
+  ctx.fillStyle = look === 'noimg' ? '#fff' : look === 'open' ? '#8A5A00' : '#1F6B3A';
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.lineWidth = 2 * k;
+  if (look === 'noimg') {
+    ctx.strokeStyle = '#6B7770';
+    ctx.setLineDash([3 * k, 2 * k]);
+  } else {
+    ctx.strokeStyle = '#fff';
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+  if (m.label) {
+    const fs = 10 * k, h = 15 * k, pad = 6 * k, gap = 4 * k;
+    ctx.font = `bold ${fs}px system-ui`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const w = ctx.measureText(m.label).width + pad * 2;
+    // rótulo centrado embaixo do pino
+    const x = p.x - w / 2, y = p.y + r + gap;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, h / 2);
+    else ctx.rect(x, y, w, h);
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+    ctx.lineWidth = 1 * k;
+    ctx.strokeStyle = '#1F6B3A';
+    ctx.stroke();
+    ctx.fillStyle = '#1F6B3A';
+    ctx.fillText(m.label, x + pad, y + h / 2);
   }
   ctx.restore();
 }
