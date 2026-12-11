@@ -358,6 +358,11 @@ function markProjectSaved(id) {
   savedProjectContent.set(id, atual);
 }
 
+// O conteúdo atual deixa de contar como salvo (volta do autosave com alteração pendente)
+function forgetProjectSaved(id) {
+  savedProjectContent.delete(id);
+}
+
 function changedProjectCount() {
   return state.projects.filter(p => projectChanged(p.id)).length;
 }

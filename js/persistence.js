@@ -32,9 +32,27 @@ function buildSaveData() {
   return data;
 }
 
-// O que o autosave grava no localStorage
+// O que o autosave grava no localStorage: o base e, em projectFiles, o arquivo
+// de cada projeto carregado (unsaved: true no que tem alteração não salva)
 function buildAutosaveData() {
-  return buildSaveData();
+  const data = buildSaveData();
+  data.projectFiles = state.projects.filter(isProjectLoaded).map(p => {
+    const arq = buildProjectData(p.id);
+    if (projectChanged(p.id)) arq.unsaved = true;
+    return arq;
+  });
+  return data;
+}
+
+// Volta do autosave: cada projeto por cima do base; o que vinha com alteração
+// não salva continua alterado
+function applyAutosaveProjectFiles(list) {
+  if (!Array.isArray(list)) return;
+  list.forEach(arq => {
+    if (applyProjectData(arq, { silent: true, replace: true }) === 'loaded' && arq.unsaved === true) {
+      forgetProjectSaved(arq.project.id);
+    }
+  });
 }
 
 // Versão menor para quando o localStorage não comporta tudo
@@ -208,6 +226,7 @@ function deserializeState(data) {
 
   // Seções: a chave ausente chega como undefined e a seção volta ao vazio
   docSections.forEach(s => { if (s.load) s.load(data[s.key], data); });
+  applyAutosaveProjectFiles(data.projectFiles);
 
   clearSelection();
   resetHistory();
@@ -221,15 +240,16 @@ function scheduleAutosave() {
   });
   clearTimeout(_autosaveTimer);
   _autosaveTimer = setTimeout(async () => {
-    // 1. Regrava o arquivo base, se já tem handle
-    const base = _fileHandles['chacara.json'];
-    if (base) {
+    // 1. Regrava cada alvo do Salvar que já tem handle (projetos alterados e o base)
+    for (const t of saveTargets()) {
+      const h = _fileHandles[t.name];
+      if (!h) continue;
       try {
-        const w = await base.createWritable();
-        await w.write(JSON.stringify(buildSaveData(), null, 2));
+        const w = await h.createWritable();
+        await w.write(JSON.stringify(t.data, null, 2));
         await w.close();
-        state.dirty = false;
-      } catch (e) { delete _fileHandles['chacara.json']; }
+        saveTargetWritten(t);
+      } catch (e) { delete _fileHandles[t.name]; }
     }
     // 2. Save to localStorage — try with satellite image, fall back without if quota exceeded
     try {
@@ -265,6 +285,7 @@ function sortedStringify(obj) {
 function normalizeForHash(data) {
   const d = migrateLegacyGrid(JSON.parse(JSON.stringify(data)));
   delete d.savedAt;
+  delete d.projectFiles; // compara só o base com o base
   if (d.satellite) d.satellite.dataUrl = null;
   if (d.polygons) d.polygons.sort((a, b) => a.id.localeCompare(b.id));
   if (d.circles) d.circles.sort((a, b) => a.id.localeCompare(b.id));
@@ -353,7 +374,8 @@ function restoreFromLocalStorage() {
     if (!data) return false;
     const temConteudo = (data.polygons || []).length || (data.circles || []).length
       || (data.rulers || []).length || (data.doors || []).length || (data.utilities || []).length
-      || docSections.some(s => s.hasContent && s.hasContent(data));
+      || docSections.some(s => s.hasContent && s.hasContent(data))
+      || (Array.isArray(data.projectFiles) && data.projectFiles.length > 0);
     if (!temConteudo) return false;
     deserializeState(data);
     return true;
