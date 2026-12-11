@@ -183,6 +183,56 @@ function pruneImages() {
   });
 }
 
+// ── LER E REDUZIR O ARQUIVO DA FOTO ──
+const PHOTO_MAX_PX = 1600; // maior lado da foto guardada
+const PHOTO_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+
+function decodeImage(dataUrl) {
+  return new Promise((resolve, reject) => {
+    if (typeof dataUrl !== 'string') { reject(new Error('sem imagem')); return; }
+    const img = new Image();
+    img.onload = () => (img.naturalWidth && img.naturalHeight ? resolve(img) : reject(new Error('imagem vazia')));
+    img.onerror = () => reject(new Error('não é imagem'));
+    img.src = dataUrl;
+  });
+}
+
+// Foto maior que o limite volta em JPEG com o maior lado no limite; a menor
+// volta como veio. Rejeita quando os dados não são uma imagem.
+function reduceImage(dataUrl) {
+  return decodeImage(dataUrl).then(img => {
+    const w = img.naturalWidth, h = img.naturalHeight;
+    const maior = Math.max(w, h);
+    if (maior <= PHOTO_MAX_PX) return dataUrl;
+    const k = PHOTO_MAX_PX / maior;
+    const c = document.createElement('canvas');
+    c.width = w >= h ? PHOTO_MAX_PX : Math.round(w * k);
+    c.height = h > w ? PHOTO_MAX_PX : Math.round(h * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.8);
+  });
+}
+
+// Arquivo escolhido pelo dono → data URL já reduzida. Erros: { code, name }
+function readPhotoFile(file) {
+  const name = file && typeof file.name === 'string' ? file.name : '';
+  return new Promise((resolve, reject) => {
+    if (!file || !PHOTO_TYPES.includes(file.type)) { reject({ code: 'unsupported', name }); return; }
+    const reader = new FileReader();
+    reader.onerror = () => reject({ code: 'read', name });
+    reader.onload = e => {
+      reduceImage(e.target.result).then(resolve, () => reject({ code: 'read', name }));
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function photoErrorText(err) {
+  const name = err && typeof err.name === 'string' ? err.name : '';
+  if (err && err.code === 'unsupported') return '“' + name + '” não é um formato suportado. Use PNG, JPG ou WEBP.';
+  return 'Não foi possível ler “' + name + '”. Tente escolher o arquivo de novo.';
+}
+
 // ── ARQUIVO ──
 // Lista vinda de arquivo: descarta o que tem tipo errado em vez de falhar
 function sanitizePhotos(value) {
