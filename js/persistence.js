@@ -9,16 +9,19 @@ function registerDocSection(section) { docSections.push(section); }
 const docChangeListeners = [];
 function onDocChange(fn) { docChangeListeners.push(fn); }
 
+// Arquivo base (chacara.json): só os objetos sem projeto; os de projeto vão
+// para o arquivo de cada projeto (buildProjectData, em projects.js)
 function buildSaveData() {
+  const base = o => o.projectId == null;
   const data = {
     version: 2,
     gridCols: state.gridCols,
     gridRows: state.gridRows,
-    polygons: state.polygons,
-    circles: state.circles,
-    rulers: state.rulers,
-    doors: state.doors,
-    utilities: state.utilities,
+    polygons: state.polygons.filter(base),
+    circles: state.circles.filter(base),
+    rulers: state.rulers.filter(base),
+    doors: state.doors.filter(base),
+    utilities: state.utilities.filter(base),
     satellite: { dataUrl: state.satellite.dataUrl, opacity: state.satellite.opacity, visible: state.satellite.visible }
   };
   docSections.forEach(s => {
@@ -29,9 +32,27 @@ function buildSaveData() {
   return data;
 }
 
-// O que o autosave grava no localStorage
+// O que o autosave grava no localStorage: o base e, em projectFiles, o arquivo
+// de cada projeto carregado (unsaved: true no que tem alteração não salva)
 function buildAutosaveData() {
-  return buildSaveData();
+  const data = buildSaveData();
+  data.projectFiles = state.projects.filter(isProjectLoaded).map(p => {
+    const arq = buildProjectData(p.id);
+    if (projectChanged(p.id)) arq.unsaved = true;
+    return arq;
+  });
+  return data;
+}
+
+// Volta do autosave: cada projeto por cima do base; o que vinha com alteração
+// não salva continua alterado
+function applyAutosaveProjectFiles(list) {
+  if (!Array.isArray(list)) return;
+  list.forEach(arq => {
+    if (applyProjectData(arq, { silent: true, replace: true }) === 'loaded' && arq.unsaved === true) {
+      forgetProjectSaved(arq.project.id);
+    }
+  });
 }
 
 // Versão menor para quando o localStorage não comporta tudo
@@ -42,33 +63,99 @@ function slimAutosaveData(data) {
   return slim;
 }
 
-// File System Access API handle (Chrome/Edge) for true auto-save to file
-let _fileHandle = null;
+// Chrome/Edge (File System Access API): um handle por nome de arquivo, pedido
+// no primeiro salvamento daquele nome; o autosave regrava os que já têm handle
+const _fileHandles = {};
 
-async function saveToJSON() {
-  const json = JSON.stringify(buildSaveData(), null, 2);
-  if (window.showSaveFilePicker && !_fileHandle) {
-    try {
-      _fileHandle = await window.showSaveFilePicker({
-        suggestedName: 'chacara.json',
-        types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }]
-      });
-    } catch (e) { _fileHandle = null; }
-  }
-  if (_fileHandle) {
-    try {
-      const w = await _fileHandle.createWritable();
-      await w.write(json); await w.close();
-      state.dirty = false; return;
-    } catch (e) { _fileHandle = null; }
-  }
-  // Fallback: blob download
+function hasFilePicker() {
+  return typeof window.showSaveFilePicker === 'function';
+}
+
+// Download de um arquivo JSON (navegadores sem a API de arquivos)
+function downloadJSON(name, data) {
+  const json = JSON.stringify(data, null, 2);
   const blob = new Blob([json], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url; a.download = 'chacara.json'; a.click();
+  a.href = url; a.download = name; a.click();
   URL.revokeObjectURL(url);
-  state.dirty = false;
+}
+
+// Depois de gravar um alvo: projeto marcado como salvo; o base limpa o "sujo"
+function saveTargetWritten(target) {
+  if (target.projectId) projectWritten(target.projectId, target.name);
+  else state.dirty = false;
+}
+
+// Grava um alvo { name, data, projectId }. Devolve 'written' (pelo handle),
+// 'downloaded' (baixado) ou 'cancel' (o dono fechou a janela de salvar).
+// opts.download pula a janela e baixa direto.
+async function writeSaveTarget(target, opts) {
+  if (hasFilePicker() && !(opts && opts.download)) {
+    let handle = _fileHandles[target.name];
+    if (!handle) {
+      try {
+        handle = await window.showSaveFilePicker({
+          suggestedName: target.name,
+          types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }]
+        });
+        _fileHandles[target.name] = handle;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return 'cancel';
+        handle = null; // sem a janela (ex.: falta o clique do dono): baixa o arquivo
+      }
+    }
+    if (handle) {
+      try {
+        const w = await handle.createWritable();
+        await w.write(JSON.stringify(target.data, null, 2)); await w.close();
+        saveTargetWritten(target);
+        return 'written';
+      } catch (e) { delete _fileHandles[target.name]; }
+    }
+  }
+  downloadJSON(target.name, target.data);
+  saveTargetWritten(target);
+  return 'downloaded';
+}
+
+let _saveToastAnswer = null; // resolve do aviso "Salvar vai baixar" aberto
+
+// Sem a API de arquivos, mais de um arquivo = vários downloads: pergunta antes
+function askSaveDownloads(targets) {
+  const k = targets.filter(t => t.projectId).length;
+  if (_saveToastAnswer) _saveToastAnswer(false);
+  return new Promise(resolve => {
+    _saveToastAnswer = resolve;
+    const responder = v => { if (_saveToastAnswer === resolve) _saveToastAnswer = null; resolve(v); };
+    showToast({
+      id: 'save',
+      title: 'Salvar vai baixar ' + targets.length + ' arquivos',
+      text: (k === 1 ? 'O mapa base e 1 projeto alterado.' : 'O mapa base e ' + k + ' projetos alterados.')
+        + ' Se o navegador perguntar, permita vários downloads.',
+      actions: [
+        { label: 'Cancelar', onClick: () => responder(false) },
+        { label: 'Salvar tudo', primary: true, onClick: () => responder(true) }
+      ]
+    });
+  });
+}
+
+// Salvar: os projetos alterados e chacara.json (último nos downloads). Resolve
+// quando gravou tudo ou o dono desistiu.
+async function saveToJSON() {
+  const targets = saveTargets();
+  if (!hasFilePicker() && targets.length > 1 && !(await askSaveDownloads(targets))) return;
+  // Com a janela de arquivos, o base vai primeiro: só a primeira janela tem
+  // garantido o clique do dono. Se uma janela falha, o resto é baixado.
+  const ordem = hasFilePicker() ? [targets[targets.length - 1], ...targets.slice(0, -1)] : targets;
+  let baixar = false;
+  for (const t of ordem) {
+    const r = await writeSaveTarget(t, { download: baixar });
+    if (r === 'cancel') break;
+    if (r === 'downloaded') baixar = true;
+  }
+  renderSidebar();
 }
 
 function triggerLoad() { document.getElementById('file-load').click(); }
@@ -115,8 +202,10 @@ function migrateLegacyGrid(data) {
 }
 
 function deserializeState(data) {
+  if (data && data.kind === 'project') { alert('Este arquivo é um projeto. Use Carregar projeto.'); return; }
   if (!data || (data.version !== 1 && data.version !== 2)) { alert('Formato de arquivo inválido.'); return; }
   migrateLegacyGrid(data);
+  state.baseVisible = true;
   state.polygons = (data.polygons || []).map(p => Object.assign(createPolygon(p.vertices, p), p));
   state.circles = (data.circles || []).map(c => Object.assign({ showMeasures: false, wall: defaultWall() }, c));
   state.rulers = (data.rulers || []).map(r => createRuler(r.a, r.b, r));
@@ -151,6 +240,7 @@ function deserializeState(data) {
 
   // Seções: a chave ausente chega como undefined e a seção volta ao vazio
   docSections.forEach(s => { if (s.load) s.load(data[s.key], data); });
+  applyAutosaveProjectFiles(data.projectFiles);
 
   clearSelection();
   resetHistory();
@@ -164,14 +254,16 @@ function scheduleAutosave() {
   });
   clearTimeout(_autosaveTimer);
   _autosaveTimer = setTimeout(async () => {
-    // 1. Auto-save to file handle if available
-    if (_fileHandle) {
+    // 1. Regrava cada alvo do Salvar que já tem handle (projetos alterados e o base)
+    for (const t of saveTargets()) {
+      const h = _fileHandles[t.name];
+      if (!h) continue;
       try {
-        const w = await _fileHandle.createWritable();
-        await w.write(JSON.stringify(buildSaveData(), null, 2));
+        const w = await h.createWritable();
+        await w.write(JSON.stringify(t.data, null, 2));
         await w.close();
-        state.dirty = false;
-      } catch (e) { _fileHandle = null; }
+        saveTargetWritten(t);
+      } catch (e) { delete _fileHandles[t.name]; }
     }
     // 2. Save to localStorage — try with satellite image, fall back without if quota exceeded
     try {
@@ -207,6 +299,7 @@ function sortedStringify(obj) {
 function normalizeForHash(data) {
   const d = migrateLegacyGrid(JSON.parse(JSON.stringify(data)));
   delete d.savedAt;
+  delete d.projectFiles; // compara só o base com o base
   if (d.satellite) d.satellite.dataUrl = null;
   if (d.polygons) d.polygons.sort((a, b) => a.id.localeCompare(b.id));
   if (d.circles) d.circles.sort((a, b) => a.id.localeCompare(b.id));
@@ -255,14 +348,37 @@ function reloadFromJSONFile(input) {
 }
 
 // Try to load chacara.json from same directory (works on HTTP servers; blocked on file:// in Chrome)
+// Depois do base, abre ao lado dele o arquivo de cada projeto da lista, em ordem.
 async function tryLoadDefaultFile() {
   try {
     const res = await fetch('./chacara.json');
     if (!res.ok) return false;
     const data = await res.json();
-    if (data && (data.version === 1 || data.version === 2)) { deserializeState(data); return true; }
+    if (data && data.kind !== 'project' && (data.version === 1 || data.version === 2)) {
+      deserializeState(data);
+      await loadListedProjectFiles();
+      return true;
+    }
   } catch (e) { /* file:// CORS block or file not found */ }
   return false;
+}
+
+// Sem diálogo nem alerta na partida: arquivo que não abre ou não é projeto = faltando
+async function loadListedProjectFiles() {
+  const arquivos = projectFileMap();
+  for (const p of state.projects.slice()) {
+    if (isProjectLoaded(p)) continue;
+    let r = 'invalid';
+    try {
+      const res = await fetch('./' + encodeURIComponent(arquivos.get(p.id)));
+      const data = res.ok ? await res.json() : null;
+      // arquivo de outro projeto (id diferente) também conta como faltando
+      if (data && data.project && data.project.id === p.id) r = applyProjectData(data, { silent: true });
+    } catch (e) { /* arquivo ausente ou ilegível */ }
+    if (r !== 'loaded') { p.missing = true; p.loaded = false; }
+  }
+  resetHistory();
+  renderSidebar();
 }
 
 // Silently restore from localStorage if data exists and no default file loaded
@@ -274,7 +390,8 @@ function restoreFromLocalStorage() {
     if (!data) return false;
     const temConteudo = (data.polygons || []).length || (data.circles || []).length
       || (data.rulers || []).length || (data.doors || []).length || (data.utilities || []).length
-      || docSections.some(s => s.hasContent && s.hasContent(data));
+      || docSections.some(s => s.hasContent && s.hasContent(data))
+      || (Array.isArray(data.projectFiles) && data.projectFiles.length > 0);
     if (!temConteudo) return false;
     deserializeState(data);
     return true;
