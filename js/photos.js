@@ -20,6 +20,19 @@ function formatPhotoDate(iso) {
   return d + '/' + m + '/' + a;
 }
 
+// dd/mm/aaaa digitado (dia e mês com um ou dois dígitos) → aaaa-mm-dd;
+// '' para campo vazio; null para o que não é uma data assim
+function parsePhotoDate(text) {
+  const t = String(text ?? '').trim();
+  if (!t) return '';
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(t);
+  if (!m) return null;
+  const d = +m[1], mes = +m[2];
+  if (d < 1 || d > 31 || mes < 1 || mes > 12) return null;
+  const dois = n => String(n).padStart(2, '0');
+  return m[3] + '-' + dois(mes) + '-' + dois(d);
+}
+
 function validPhotoDate(v) {
   return typeof v === 'string' && PHOTO_DATE_RE.test(v) ? v : '';
 }

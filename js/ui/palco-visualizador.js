@@ -1,7 +1,7 @@
 // Palco: visualizador de fotos (cartão à direita do mapa, não modal) e o seletor de arquivo da foto; a lógica fica em js/photo-viewer.js.
 mountUI('canvas-wrap', `
     <div class="card viewer" id="photo-viewer" role="dialog" aria-label="Fotos" style="display:none">
-      <div class="viewer-head"><input class="viewer-name" id="photo-viewer-name" type="text" aria-label="Nome do marcador" placeholder="Sem nome" oninput="viewerTitleInput(this.value)"><input class="muted small" id="photo-viewer-date" type="date" aria-label="Data da foto" oninput="viewerDateInput(this.value)"><button class="icon-btn" id="photo-viewer-close" aria-label="Fechar (Esc)" title="Fechar (Esc)" onclick="closePhotoViewer()"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+      <div class="viewer-head"><input class="viewer-name" id="photo-viewer-name" type="text" aria-label="Nome do marcador" placeholder="Sem nome" oninput="viewerTitleInput(this.value)"><input class="muted small" id="photo-viewer-date" type="text" placeholder="dd/mm/aaaa" inputmode="numeric" aria-label="Data da foto" onchange="viewerDateChange(this)"><button class="icon-btn" id="photo-viewer-close" aria-label="Fechar (Esc)" title="Fechar (Esc)" onclick="closePhotoViewer()"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
       <div class="viewer-stage" id="photo-viewer-stage">
         <img id="photo-viewer-img" alt="Foto" style="display:none">
         <div class="spinner" id="photo-viewer-spinner" style="display:none"></div>

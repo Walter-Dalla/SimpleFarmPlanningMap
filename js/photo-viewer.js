@@ -7,14 +7,14 @@
 //   onReplace(entry, dataUrl) ou null, onRemove(entry), onRemoveAll() ou null, emptyText }
 // A cada renderSidebar o visualizador relê entries(): segue o desfazer.
 
-let _viewer = null;     // { spec, index, imageId, count, loading }
+let _viewer = null;     // { spec, index, imageId, count, loading, badDate }
 let _viewerToken = 0;   // muda ao abrir e ao fechar: leitura que termina depois não anexa nada
 
 function photoViewerOpen() { return !!_viewer; }
 
 function showViewer(spec) {
   _viewerToken++;
-  _viewer = { spec, index: Math.max(0, spec.index || 0), imageId: null, count: null, loading: false };
+  _viewer = { spec, index: Math.max(0, spec.index || 0), imageId: null, count: null, loading: false, badDate: null };
   openPhotoMarkerId = spec.markerId || null;
   hideViewerError();
   document.getElementById('photo-viewer').style.display = '';
@@ -143,7 +143,13 @@ function refreshViewer() {
   const comFoto = !loading && !!entry;
   const dateEl = document.getElementById('photo-viewer-date');
   showEl('photo-viewer-date', comFoto);
-  setViewerField(dateEl, entry ? entry.date || '' : '');
+  // data recusada continua no campo enquanto a foto é a mesma
+  const dataRuim = !!entry && v.badDate === entry.imageId;
+  if (!dataRuim) {
+    v.badDate = null;
+    setViewerField(dateEl, entry ? formatPhotoDate(entry.date) : '');
+  }
+  dateEl.classList.toggle('is-invalid', dataRuim);
   dateEl.readOnly = !spec.onDate;
   const capEl = document.getElementById('photo-viewer-caption');
   showEl('photo-viewer-caption', comFoto);
@@ -177,11 +183,21 @@ function viewerCaptionInput(text) {
   if (e && _viewer.spec.onCaption) _viewer.spec.onCaption(e, text);
 }
 
-// Data digitada pela metade chega como '' com badInput: não apaga a data guardada
-function viewerDateInput(iso) {
-  if (document.getElementById('photo-viewer-date').validity.badInput) return;
+// Data digitada como dd/mm/aaaa, gravada ao sair do campo. A que não é data
+// marca o campo e não apaga a data guardada.
+function viewerDateChange(el) {
   const e = viewerEntry();
-  if (e && _viewer.spec.onDate) _viewer.spec.onDate(e, iso);
+  if (!e || !_viewer.spec.onDate || el.readOnly) return;
+  const iso = parsePhotoDate(el.value);
+  if (iso === null) {
+    _viewer.badDate = e.imageId;
+    el.classList.add('is-invalid');
+    return;
+  }
+  _viewer.badDate = null;
+  el.classList.remove('is-invalid');
+  _viewer.spec.onDate(e, iso);
+  el.value = formatPhotoDate(iso);
 }
 
 // Escolhe o arquivo e, se o visualizador ainda mostra o mesmo dono, faz a ação

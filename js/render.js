@@ -781,7 +781,8 @@ function drawPhotoMarker(m, look) {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     const w = ctx.measureText(m.label).width + pad * 2;
-    const x = p.x + r + gap, y = p.y - h / 2;
+    // rótulo centrado embaixo do pino
+    const x = p.x - w / 2, y = p.y + r + gap;
     ctx.beginPath();
     if (ctx.roundRect) ctx.roundRect(x, y, w, h, h / 2);
     else ctx.rect(x, y, w, h);
