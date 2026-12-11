@@ -272,6 +272,28 @@ function readPhotoFile(file) {
   });
 }
 
+// Um seletor de arquivo (input#file-photo) para todos: quem abre diz o que fazer
+// com o resultado. { onStart(), onData(dataUrl), onError(err) }
+let _photoPick = null;
+
+function pickPhotoFile(handlers) {
+  _photoPick = handlers || null;
+  document.getElementById('file-photo').click();
+}
+
+function photoFileChosen(input) {
+  const file = input.files[0];
+  input.value = '';
+  const h = _photoPick;
+  _photoPick = null;
+  if (!file || !h) return;
+  if (h.onStart) h.onStart();
+  readPhotoFile(file).then(
+    dataUrl => { if (h.onData) h.onData(dataUrl); },
+    err => { if (h.onError) h.onError(err); }
+  );
+}
+
 function photoErrorText(err) {
   const name = err && typeof err.name === 'string' ? err.name : '';
   if (err && err.code === 'unsupported') return '“' + name + '” não é um formato suportado. Use PNG, JPG ou WEBP.';
@@ -314,6 +336,7 @@ function loadPhotos(value) {
   state.photos = sanitizePhotos(value);
   photoHoverId = null;
   showPhotoHint(false);
+  if (photoViewerOpen()) closePhotoViewer();
 }
 
 function restorePhotos(value) {

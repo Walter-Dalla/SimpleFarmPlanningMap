@@ -21,3 +21,9 @@
 
 /* só do app: posições no palco */
 #photo-hint{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:3}
+#photo-viewer{position:absolute;right:16px;top:76px;z-index:4;width:400px;max-width:calc(100% - 112px)}
+.viewer-head input{min-width:0;padding:2px 4px;border:0;border-radius:4px;background:transparent;color:inherit;font-family:inherit}
+.viewer-head .viewer-name{font-size:15px}
+#photo-viewer-date{flex:none;width:auto}
+#photo-viewer-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.viewer-nav:disabled{opacity:.4}
