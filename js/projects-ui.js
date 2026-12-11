@@ -363,11 +363,11 @@ function targetMenuOpen() {
   return document.getElementById('target-menu').style.display !== 'none';
 }
 
-// Parte do painel: nome do projeto ativo no cartão (e o menu, se aberto)
+// Parte do painel: nome do projeto ativo no cartão. O menu aberto não é refeito
+// (perderia o foco); os itens se acertam na próxima vez que abrir.
 function renderTargetPicker() {
   const p = projectById(state.activeProjectId);
   document.getElementById('target-name').textContent = p ? p.name : 'Mapa base';
-  if (targetMenuOpen()) fillTargetMenu();
 }
 
 // Itens: mapa base e cada projeto carregado; o atual marcado
