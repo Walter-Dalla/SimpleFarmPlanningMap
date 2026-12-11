@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa da Chácara — Projetos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600&display=swap">
+<link rel="stylesheet" href="novo.css">
+</head>
+<body class="v2">
+<div class="shell frame">
+<header class="topbar">
+<div class="brand"><span class="brand-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19l5-9 4 5 3-4 4 8z"></path></svg></span><div><h1 class="brand-name">Mapa da Chácara</h1><span class="muted small">1 projeto com alterações não salvas</span></div></div>
+<div class="seg" role="group" aria-label="Camada visível"><button class="seg-btn is-on" aria-pressed="true">Ambos</button><button class="seg-btn" aria-pressed="false">Atual</button><button class="seg-btn" aria-pressed="false">Futuro</button></div>
+<div class="row"><button class="btn">Carregar</button><button class="btn primary">Salvar tudo</button></div>
+</header>
+<div class="workspace">
+<aside class="side left" aria-label="Projetos e camadas">
+<div class="section">
+<div class="section-head"><h2 class="section-title">Projetos</h2><button class="icon-btn" aria-label="Novo projeto" title="Novo projeto"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></div>
+<ul class="pj-list">
+<li class="pj">
+<button class="icon-btn" aria-pressed="true" aria-label="Ocultar do mapa"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button>
+<div class="pj-body">
+<button class="pj-pick" title="Tornar este o projeto ativo"><span class="pj-name">Mapa base</span></button>
+<span class="pj-sub">9 objetos · o que já existe no terreno</span>
+</div>
+
+
+</li>
+<li class="pj is-active">
+<button class="icon-btn" aria-pressed="true" aria-label="Ocultar do mapa"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button>
+<div class="pj-body">
+<button class="pj-pick" title="Tornar este o projeto ativo"><span class="pj-name">Pomar novo</span><span class="tag active">Ativo</span></button>
+<span class="pj-sub">12 objetos · <button class="link">3 fotos</button></span>
+</div>
+<button class="icon-btn" aria-label="Mais ações"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></button>
+
+</li>
+<li class="pj">
+<button class="icon-btn" aria-pressed="true" aria-label="Ocultar do mapa"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button>
+<div class="pj-body">
+<button class="pj-pick" title="Tornar este o projeto ativo"><span class="pj-name">Horta e canteiros</span><span class="tag changed">Alterado</span></button>
+<span class="pj-sub">7 objetos · <button class="link">Adicionar foto…</button></span>
+</div>
+<button class="icon-btn" aria-label="Mais ações"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></button>
+
+</li>
+<li class="pj is-hidden">
+<button class="icon-btn is-off" aria-pressed="false" aria-label="Mostrar no mapa"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.5 10.5 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.5 6.6A17 17 0 0 0 2 12s4 7 10 7a9.8 9.8 0 0 0 4.3-1"></path></svg></button>
+<div class="pj-body">
+<button class="pj-pick" title="Tornar este o projeto ativo"><span class="pj-name">Galinheiro</span><span class="tag plain">Oculto</span></button>
+<span class="pj-sub">4 objetos · <button class="link">2 fotos</button></span>
+</div>
+<button class="icon-btn" aria-label="Mais ações"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></button>
+
+</li>
+<li class="pj">
+<button class="icon-btn is-off" aria-pressed="false" aria-label="Ocultar do mapa" disabled="disabled"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.5 10.5 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.5 6.6A17 17 0 0 0 2 12s4 7 10 7a9.8 9.8 0 0 0 4.3-1"></path></svg></button>
+<div class="pj-body">
+<button class="pj-pick" title="Tornar este o projeto ativo"><span class="pj-name">Casa de ferramentas</span><span class="tag missing">Arquivo não encontrado</span></button>
+<span class="pj-sub">Não carregado · <button class="link">Localizar arquivo…</button></span>
+</div>
+<button class="icon-btn" aria-label="Mais ações"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></button>
+
+</li>
+</ul>
+
+<div class="pj-actions"><button class="btn primary grow">Novo projeto</button><button class="btn grow">Carregar…</button></div>
+</div>
+<div class="section">
+<div class="section-head"><h2 class="section-title">Mostrar no mapa</h2></div>
+<div class="cat-list">
+<div class="cat"><span class="cat-swatch sw-construcao"></span><span class="cat-name">Construção</span><span class="muted small">1</span><button class="icon-btn" aria-pressed="true" aria-label="Mostrar Construção"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button></div>
+<div class="cat"><span class="cat-swatch sw-arvore"></span><span class="cat-name">Árvore</span><span class="muted small">1</span><button class="icon-btn" aria-pressed="true" aria-label="Mostrar Árvore"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button></div>
+<div class="cat"><span class="cat-swatch sw-frutifera"></span><span class="cat-name">Árvore frutífera</span><span class="muted small">5</span><button class="icon-btn" aria-pressed="true" aria-label="Mostrar Árvore frutífera"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button></div>
+<div class="cat"><span class="cat-swatch sw-plantio"></span><span class="cat-name">Plantio</span><span class="muted small">2</span><button class="icon-btn" aria-pressed="true" aria-label="Mostrar Plantio"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button></div>
+<div class="cat"><span class="cat-swatch sw-foto"></span><span class="cat-name">Fotos</span><span class="muted small">3</span><button class="icon-btn" aria-pressed="true" aria-label="Mostrar Fotos"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button></div>
+</div>
+</div>
+</aside>
+<main class="stage">
+<div class="card tool-rail" role="toolbar" aria-label="Ferramentas">
+<button class="tool is-on" aria-label="Selecionar (S)" title="Selecionar (S)" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 2-2 6z"></path></svg></button>
+<button class="tool" aria-label="Polígono (D)" title="Polígono (D)" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 6-3 10H7L4 9z"></path></svg></button>
+<button class="tool" aria-label="Círculo (C)" title="Círculo (C)" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z"></path></svg></button>
+<button class="tool" aria-label="Foto (F)" title="Foto (F)" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7z"></path></svg></button>
+<button class="tool" aria-label="Mover mapa (Espaço)" title="Mover mapa (Espaço)" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"></path></svg></button>
+</div>
+<button class="card target" title="Trocar o projeto ativo"><span class="muted">Desenhando em</span><span class="target-name">Pomar novo</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+<div class="plot">
+<span class="edge top">Frente · Rua Adolfo Germano Rogge</span>
+<span class="edge bottom">Fundo · Vizinho Campo de Futebol</span>
+<div class="shape rect k-construcao s-casa"><span class="shape-label">Casa</span></div>
+<div class="shape round k-frutifera s-mangueira"><span class="shape-label">Mangueira</span></div>
+<div class="shape round k-arvore s-ipe"><span class="shape-label">Ipê</span></div>
+<div class="shape rect k-plantio s-horta"><span class="shape-label">Horta</span></div>
+<div class="shape rect k-plantio futuro s-canteiro"><span class="shape-label">Canteiro</span><span class="shape-tag alt">Horta e canteiros</span></div>
+<div class="shape round k-frutifera futuro s-p1 is-selected"><span class="shape-label">Laranja</span><span class="shape-tag">Pomar novo</span></div>
+<div class="shape round k-frutifera futuro s-p2"><span class="shape-label">Limão</span></div>
+<div class="shape round k-frutifera futuro s-p3"><span class="shape-label">Jabuticaba</span></div>
+<div class="shape round k-frutifera futuro s-p4"><span class="shape-label">Acerola</span></div>
+
+
+</div>
+<div class="card zoom"><button class="icon-btn" aria-label="Diminuir zoom">−</button><span class="zoom-val">100%</span><button class="icon-btn" aria-label="Aumentar zoom">+</button><button class="btn">Ajustar</button></div>
+</main>
+<aside class="side right" aria-label="Propriedades">
+<div class="section">
+<div class="section-head"><h2 class="section-title">Elemento selecionado</h2></div>
+
+<label class="field"><span class="field-label">Nome</span><input class="input" type="text" value="Laranja"></label>
+<label class="field"><span class="field-label">Categoria</span><select class="input"><option>Construção</option><option>Árvore</option><option selected="selected">Árvore frutífera</option><option>Plantio</option></select></label>
+<div class="field"><span class="field-label">Status</span><div class="pills"><button class="pill" aria-pressed="false">Existe</button><button class="pill is-on" aria-pressed="true">Projeto</button><button class="pill" aria-pressed="false">Em construção</button></div></div>
+<div class="field"><span class="field-label">Camada</span><div class="pills"><button class="pill" aria-pressed="false">Atual</button><button class="pill is-on" aria-pressed="true">Futuro</button></div></div>
+<label class="field"><span class="field-label">Projeto <span class="req">*</span></span><select class="input"><option>Mapa base (sem projeto)</option><option selected="selected">Pomar novo</option><option>Horta e canteiros</option><option>Galinheiro</option></select></label>
+<div class="kv"><span class="muted small">Dimensões</span><span>⌀ 4,5 m · 15,9 m²</span></div>
+<label class="field"><span class="field-label">Notas</span><textarea class="input" placeholder="Dimensões, materiais, observações…"></textarea></label>
+<div class="row"><button class="btn grow">Editar vértices</button><button class="btn grow">Fundir</button></div>
+<button class="btn danger block">Apagar elemento</button>
+
+</div>
+</aside>
+</div>
+<footer class="statusbar"><span><b>S</b> Selecionar · <b>D</b> Polígono · <b>C</b> Círculo · <b>F</b> Foto · <b>Espaço</b> Mover · <b>Del</b> Apagar · <b>Esc</b> Cancelar</span><span>4 de 5 projetos visíveis · Terreno 40 × 50 m</span></footer>
+</div>
+<div class="sheet">
+<h2 class="sheet-title">Projetos — estados e avisos</h2>
+<div class="state"><div class="state-cap">Painel vazio</div><div class="state-box">
+<div class="panel-frag"><div class="section">
+<div class="section-head"><h2 class="section-title">Projetos</h2><button class="icon-btn" aria-label="Novo projeto" title="Novo projeto"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></div>
+<ul class="pj-list">
+<li class="pj">
+<button class="icon-btn" aria-pressed="true" aria-label="Ocultar do mapa"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button>
+<div class="pj-body">
+<button class="pj-pick" title="Tornar este o projeto ativo"><span class="pj-name">Mapa base</span></button>
+<span class="pj-sub">9 objetos · o que já existe no terreno</span>
+</div>
+
+
+</li>
+</ul>
+<div class="empty"><span class="empty-title">Nenhum projeto</span><span class="muted small">Um projeto agrupa o que você planeja construir ou plantar. Ele pode ser ligado e desligado sobre o mapa base.</span></div>
+<div class="pj-actions"><button class="btn primary grow">Novo projeto</button><button class="btn grow">Carregar…</button></div>
+</div></div>
+</div></div>
+<div class="state"><div class="state-cap">Renomear no lugar</div><div class="state-box">
+<div class="panel-frag"><div class="section">
+<div class="section-head"><h2 class="section-title">Projetos</h2><button class="icon-btn" aria-label="Novo projeto" title="Novo projeto"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></div>
+<ul class="pj-list">
+<li class="pj">
+<button class="icon-btn" aria-pressed="true" aria-label="Ocultar do mapa"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button>
+<div class="pj-body">
+<button class="pj-pick" title="Tornar este o projeto ativo"><span class="pj-name">Mapa base</span></button>
+<span class="pj-sub">9 objetos · o que já existe no terreno</span>
+</div>
+
+
+</li>
+<li class="pj">
+<button class="icon-btn" aria-pressed="true" aria-label="Ocultar do mapa"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button>
+<div class="pj-body">
+<input class="pj-rename" type="text" value="Horta e canteiros" aria-label="Nome do projeto"><span class="pj-sub">Enter salva · Esc cancela</span>
+</div>
+<button class="icon-btn" aria-label="Mais ações"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></button>
+
+</li>
+</ul>
+
+<div class="pj-actions"><button class="btn primary grow">Novo projeto</button><button class="btn grow">Carregar…</button></div>
+</div></div>
+</div></div>
+<div class="state"><div class="state-cap">Menu do projeto</div><div class="state-box">
+<div class="panel-frag tall"><div class="section">
+<div class="section-head"><h2 class="section-title">Projetos</h2><button class="icon-btn" aria-label="Novo projeto" title="Novo projeto"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></div>
+<ul class="pj-list">
+<li class="pj">
+<button class="icon-btn" aria-pressed="true" aria-label="Ocultar do mapa"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button>
+<div class="pj-body">
+<button class="pj-pick" title="Tornar este o projeto ativo"><span class="pj-name">Mapa base</span></button>
+<span class="pj-sub">9 objetos · o que já existe no terreno</span>
+</div>
+
+
+</li>
+<li class="pj is-active">
+<button class="icon-btn" aria-pressed="true" aria-label="Ocultar do mapa"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg></button>
+<div class="pj-body">
+<button class="pj-pick" title="Tornar este o projeto ativo"><span class="pj-name">Pomar novo</span><span class="tag active">Ativo</span></button>
+<span class="pj-sub">12 objetos · <button class="link">3 fotos</button></span>
+</div>
+<button class="icon-btn is-open" aria-label="Mais ações"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></button>
+<div class="card menu"><button class="menu-item">Renomear</button><button class="menu-item">Salvar</button><button class="menu-item">Adicionar foto…</button><button class="menu-item">Remover do mapa</button><div class="menu-sep"></div><button class="menu-item danger">Excluir…</button></div>
+</li>
+</ul>
+
+<div class="pj-actions"><button class="btn primary grow">Novo projeto</button><button class="btn grow">Carregar…</button></div>
+</div></div>
+</div></div>
+<div class="state"><div class="state-cap">Projeto obrigatório na camada Futuro</div><div class="state-box">
+<div class="panel-frag"><div class="section">
+<div class="section-head"><h2 class="section-title">Elemento selecionado</h2></div>
+
+<label class="field"><span class="field-label">Nome</span><input class="input" type="text" value="Canteiro"></label>
+<label class="field"><span class="field-label">Categoria</span><select class="input"><option>Construção</option><option>Árvore</option><option>Árvore frutífera</option><option selected="selected">Plantio</option></select></label>
+<div class="field"><span class="field-label">Status</span><div class="pills"><button class="pill" aria-pressed="false">Existe</button><button class="pill is-on" aria-pressed="true">Projeto</button><button class="pill" aria-pressed="false">Em construção</button></div></div>
+<div class="field"><span class="field-label">Camada</span><div class="pills"><button class="pill" aria-pressed="false">Atual</button><button class="pill is-on" aria-pressed="true">Futuro</button></div></div>
+<label class="field"><span class="field-label">Projeto <span class="req">*</span></span><select class="input is-invalid"><option selected="selected">Mapa base (sem projeto)</option><option>Pomar novo</option><option>Horta e canteiros</option><option>Galinheiro</option></select><span class="field-error">Elementos da camada Futuro precisam de um projeto.</span></label>
+
+
+</div></div>
+</div></div>
+<div class="state"><div class="state-cap">Seleção múltipla</div><div class="state-box">
+<div class="panel-frag"><div class="section">
+<div class="section-head"><h2 class="section-title">3 elementos selecionados</h2></div>
+
+
+<div class="field"><span class="field-label">Camada</span><div class="pills"><button class="pill" aria-pressed="false">Atual</button><button class="pill is-on" aria-pressed="true">Futuro</button></div></div>
+<label class="field"><span class="field-label">Projeto <span class="req">*</span></span><select class="input"><option selected="selected">Vários projetos</option><option>Mapa base (sem projeto)</option><option>Pomar novo</option><option>Horta e canteiros</option><option>Galinheiro</option></select></label>
+
+<button class="btn block">Definir espécie…</button><button class="btn danger block">Apagar 3 elementos</button>
+</div></div>
+</div></div>
+<div class="state"><div class="state-cap">Elemento de um projeto oculto</div><div class="state-box">
+<div class="panel-frag"><div class="section">
+<div class="section-head"><h2 class="section-title">Elemento selecionado</h2></div>
+<div class="notice"><span>Este elemento é do projeto “Galinheiro”, que está oculto. Ele segue selecionado, mas não aparece no mapa.</span><span><button class="link">Mostrar projeto</button></span></div>
+<label class="field"><span class="field-label">Nome</span><input class="input" type="text" value="Galinheiro"></label>
+<label class="field"><span class="field-label">Categoria</span><select class="input"><option selected="selected">Construção</option><option>Árvore</option><option>Árvore frutífera</option><option>Plantio</option></select></label>
+<div class="field"><span class="field-label">Status</span><div class="pills"><button class="pill" aria-pressed="false">Existe</button><button class="pill is-on" aria-pressed="true">Projeto</button><button class="pill" aria-pressed="false">Em construção</button></div></div>
+<div class="field"><span class="field-label">Camada</span><div class="pills"><button class="pill" aria-pressed="false">Atual</button><button class="pill is-on" aria-pressed="true">Futuro</button></div></div>
+<label class="field"><span class="field-label">Projeto <span class="req">*</span></span><select class="input"><option>Mapa base (sem projeto)</option><option>Pomar novo</option><option>Horta e canteiros</option><option selected="selected">Galinheiro</option></select></label>
+
+
+</div></div>
+</div></div>
+<div class="state"><div class="state-cap">Primeiro elemento Futuro — pede nome sem bloquear</div><div class="state-box">
+<div class="card toast"><div><div class="toast-title">Criamos o “Projeto 1” para este elemento</div><span class="muted small">Tudo que é Futuro fica em um projeto. Quer dar um nome a ele?</span></div><input class="input" type="text" value="Projeto 1" aria-label="Nome do projeto"><div class="row end"><button class="btn">Agora não</button><button class="btn primary">Salvar nome</button></div></div>
+</div></div>
+<div class="state"><div class="state-cap">Elementos que ficaram sem projeto</div><div class="state-box">
+<div class="card toast warn"><div class="row between"><span class="toast-title">3 formas futuras foram para Sem projeto</span><button class="icon-btn" aria-label="Dispensar"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div><div class="row"><button class="btn">Ver formas</button></div></div>
+</div></div>
+<div class="state"><div class="state-cap">Salvar com vários arquivos</div><div class="state-box">
+<div class="card toast"><div><div class="toast-title">Salvar vai baixar 3 arquivos</div><span class="muted small">O mapa base e 2 projetos alterados. Se o navegador perguntar, permita vários downloads.</span></div><div class="row end"><button class="btn">Cancelar</button><button class="btn primary">Salvar tudo</button></div></div>
+</div></div>
+<div class="state"><div class="state-cap">Carregar projeto já carregado</div><div class="state-box dim">
+<div class="card dialog"><h3 class="dialog-title">“Pomar novo” já está carregado</h3><p>Carregar de novo troca os 12 elementos do mapa pelos do arquivo. Alterações não salvas se perdem.</p><div class="row end"><button class="btn">Cancelar</button><button class="btn primary">Substituir</button></div></div>
+</div></div>
+<div class="state"><div class="state-cap">Excluir projeto</div><div class="state-box dim">
+<div class="card dialog"><h3 class="dialog-title">Excluir “Galinheiro”?</h3><p>Os 4 elementos e as 2 fotos deste projeto saem do mapa e da lista. O arquivo salvo no seu computador não é apagado.</p><div class="row end"><button class="btn">Cancelar</button><button class="btn danger-solid">Excluir projeto</button></div></div>
+</div></div>
+</div>
+</body>
+</html>
