@@ -19,6 +19,10 @@ function objectCountText(n) {
   return n === 1 ? '1 objeto' : n + ' objetos';
 }
 
+function photoCountText(n) {
+  return n === 1 ? '1 foto' : n + ' fotos';
+}
+
 // Linhas da lista: o mapa base primeiro, depois os projetos na ordem de state.projects
 function projectPanelRows() {
   const ativo = state.activeProjectId ?? null;
@@ -31,7 +35,8 @@ function projectPanelRows() {
     linhas.push({
       id: p.id, name: p.name, visible: p.visible !== false, loaded, missing: !!p.missing,
       active: ativo === p.id, changed: loaded && changedProjectIds.has(p.id),
-      count: loaded ? projectObjects(p.id).length : 0, renaming: p.id === renamingProjectId
+      count: loaded ? projectObjects(p.id).length : 0, renaming: p.id === renamingProjectId,
+      photos: loaded ? projectGallery(p).length : 0
     });
   });
   return linhas;
@@ -56,8 +61,9 @@ function projectRowHtml(r) {
       if (r.changed) tags += '<span class="tag changed">Alterado</span>';
       if (r.missing) tags += '<span class="tag missing">Arquivo não encontrado</span>';
     }
+    // a contagem de fotos (ou "Adicionar foto…") abre a galeria do projeto
     const sub = r.base ? objectCountText(r.count) + ' · o que já existe no terreno'
-      : r.loaded ? objectCountText(r.count)
+      : r.loaded ? objectCountText(r.count) + ' · <button class="link">' + (r.photos ? photoCountText(r.photos) : 'Adicionar foto…') + '</button>'
         : 'Não carregado · <button class="link">Localizar arquivo…</button>';
     body = '<button class="pj-pick" title="Tornar este o projeto ativo"><span class="pj-name">' + escapeHtml(r.name) + '</span>' + tags + '</button>'
       + '<span class="pj-sub muted small">' + sub + '</span>';
@@ -214,6 +220,7 @@ function projectMenuItems(p) {
   return [
     { act: 'rename', label: 'Renomear' },
     { act: 'save', label: 'Salvar' },
+    { act: 'photo', label: 'Adicionar foto…' },
     { act: 'unload', label: 'Remover do mapa' },
     'sep',
     { act: 'delete', label: 'Excluir…', danger: true }
@@ -284,6 +291,7 @@ function moveMenuFocus(menu, key) {
 function runProjectAction(act, id) {
   if (act === 'rename') startProjectRename(id);
   else if (act === 'save') Promise.resolve(saveProject(id)).then(() => refreshProjectTags());
+  else if (act === 'photo') addProjectPhoto(id);
   else if (act === 'unload') askUnloadProject(id);
   else if (act === 'locate') triggerLoadProject();
   else if (act === 'delete') askDeleteProject(id);
@@ -307,7 +315,7 @@ async function askDeleteProject(id) {
   if (!p) return;
   const ok = await askConfirm({
     title: 'Excluir “' + p.name + '”?',
-    text: deleteProjectText(projectObjects(id).length, 0),
+    text: deleteProjectText(projectObjects(id).length, projectGallery(p).length),
     ok: 'Excluir projeto',
     danger: true
   });
@@ -326,6 +334,45 @@ function deleteProjectText(n, f) {
   return sujeito.charAt(0).toUpperCase() + sujeito.slice(1) + ' deste projeto ' + verbo + ' do mapa e da lista.' + fim;
 }
 
+// ── Galeria do projeto ──
+// O mesmo visualizador das fotos do mapa, com o título fixo "Fotos de <projeto>".
+// Projeto excluído, removido do mapa ou desfeito: entries() dá null e o visualizador fecha.
+function openProjectGallery(projectId, index) {
+  if (!isProjectLoaded(projectById(projectId))) return false;
+  const projeto = () => {
+    const p = projectById(projectId);
+    return isProjectLoaded(p) ? p : null;
+  };
+  return showViewer({
+    title: () => (projeto() ? 'Fotos de ' + projeto().name : ''),
+    titleReadOnly: true,
+    entries: () => (projeto() ? projectGallery(projeto()) : null),
+    index: index || 0,
+    onCaption: (entry, text) => updateProjectImage(projectId, entry.imageId, { caption: text }),
+    onDate: (entry, iso) => updateProjectImage(projectId, entry.imageId, { date: iso }),
+    onAdd: dataUrl => addProjectImage(projectId, dataUrl, ''),
+    onReplace: null,
+    onRemove: entry => removeProjectImage(projectId, entry.imageId),
+    onRemoveAll: null,
+    emptyText: 'Nenhuma foto neste projeto.'
+  });
+}
+
+// "Adicionar foto…" do menu da linha: escolhe o arquivo e abre a galeria na foto
+// nova; um erro abre a galeria com o aviso
+function addProjectPhoto(projectId) {
+  if (!isProjectLoaded(projectById(projectId))) return;
+  pickPhotoFile({
+    onData: dataUrl => {
+      const nova = addProjectImage(projectId, dataUrl, '');
+      if (nova) openProjectGallery(projectId, projectGallery(projectById(projectId)).indexOf(nova));
+    },
+    onError: err => {
+      if (openProjectGallery(projectId, 0)) showViewerError(photoErrorText(err));
+    }
+  });
+}
+
 (function ligarListaDeProjetos() {
   const list = document.getElementById('pj-list');
   list.addEventListener('click', e => {
@@ -341,7 +388,10 @@ function deleteProjectText(n, f) {
       else openProjectMenu(id);
     } else if (e.target.closest('.pj-eye')) toggleProjectEye(id);
     else if (e.target.closest('.pj-pick')) setActiveProject(id);
-    else if (e.target.closest('.pj-sub .link')) triggerLoadProject();
+    else if (e.target.closest('.pj-sub .link')) {
+      if (isProjectLoaded(projectById(id))) openProjectGallery(id, 0);
+      else triggerLoadProject();
+    }
   });
   list.addEventListener('keydown', e => {
     if (projectMenu && projectMenu.el.contains(e.target)) {

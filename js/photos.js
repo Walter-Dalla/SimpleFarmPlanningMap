@@ -304,9 +304,11 @@ function referencedImages() {
   return usadas;
 }
 
-// Esquece a imagem que nem o documento nem o desfazer/refazer alcançam mais
+// Esquece a imagem que nem o documento (as galerias dos projetos incluídas) nem
+// o desfazer/refazer alcançam mais
 function pruneImages() {
-  const texto = [imageReferenceText(), ...editHistory.undo, ...editHistory.redo].join('\n');
+  const galerias = JSON.stringify(state.projects.map(p => p.gallery || []));
+  const texto = [imageReferenceText(), galerias, ...editHistory.undo, ...editHistory.redo].join('\n');
   Object.keys(state.images).forEach(id => {
     if (!texto.includes(JSON.stringify(id))) delete state.images[id];
   });

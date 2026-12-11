@@ -238,5 +238,5 @@ function viewerRemoveAll() {
 }
 
 registerSidebarPart(refreshViewer);
-// Com um diálogo modal por cima, o Esc é dele
-registerEscape(() => photoViewerOpen() && !overlayOpen(), closePhotoViewer);
+// Com um diálogo modal ou um menu aberto por cima, o Esc é dele
+registerEscape(() => photoViewerOpen() && !overlayOpen() && !projectMenuOpen() && !targetMenuOpen(), closePhotoViewer);
