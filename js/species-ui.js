@@ -579,12 +579,12 @@ function hideHoverCard() {
   document.getElementById('hover-card').style.display = 'none';
 }
 
-// Planta visível na célula fracionária (fx, fy), ou null
+// Planta visível na célula fracionária (fx, fy), ou null. Vale o objeto de cima,
+// na mesma ordem do clique de seleção: se ele não é planta, não há cartão.
 function plantShapeAt(fx, fy) {
-  const poly = polygonHitTest(fx, fy);
-  if (isPlantShape(poly)) return poly;
-  const circ = circleHitTest(fx, fy);
-  return isPlantShape(circ) ? circ : null;
+  const alvo = rulerHitTest(fx, fy) || utilityHitTest(fx, fy) || doorHitTest(fx, fy)
+    || polygonHitTest(fx, fy) || circleHitTest(fx, fy);
+  return isPlantShape(alvo) ? alvo : null;
 }
 
 function fillHoverCard(card, data) {
