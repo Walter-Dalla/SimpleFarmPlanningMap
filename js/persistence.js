@@ -165,12 +165,62 @@ function triggerLoad() { document.getElementById('file-load').click(); }
 async function loadFromJSON(input) {
   const file = input.files[0]; if (!file) return;
   const reader = new FileReader();
-  reader.onload = e => {
-    try { deserializeState(JSON.parse(e.target.result)); }
+  reader.onload = async e => {
+    try { await replaceBaseMap(JSON.parse(e.target.result)); }
     catch (err) { alert('Erro ao carregar: ' + err.message); }
   };
   reader.readAsText(file);
   input.value = '';
+}
+
+// Página servida por HTTP: os arquivos ao lado de chacara.json podem ser lidos
+function servedOverHttp() {
+  return location.protocol === 'http:' || location.protocol === 'https:';
+}
+
+function discardProjectsText(n) {
+  return (n === 1 ? '1 projeto tem alterações não salvas.' : n + ' projetos têm alterações não salvas.')
+    + ' Carregar o arquivo agora descarta essas alterações.';
+}
+
+// Texto do alerta de um arquivo que não é mapa base; null quando é
+function baseMapError(data) {
+  if (data && data.kind === 'project') return 'Este arquivo é um projeto. Use Carregar projeto.';
+  if (!data || (data.version !== 1 && data.version !== 2)) return 'Formato de arquivo inválido.';
+  return null;
+}
+
+// Troca o mapa base pelo de um arquivo escolhido. Com projeto alterado, pergunta
+// antes de descartar. Projeto carregado e salvo continua carregado (igual ao
+// arquivo dele); por HTTP os arquivos da lista são lidos de novo. Resolve true
+// quando trocou, false quando o dono desistiu ou o arquivo não serve.
+async function replaceBaseMap(data) {
+  const erro = baseMapError(data);
+  if (erro) { alert(erro); return false; }
+  const n = changedProjectCount();
+  const descartou = n > 0;
+  if (descartou) {
+    const ok = await askConfirm({
+      title: 'Descartar alterações não salvas?',
+      text: discardProjectsText(n),
+      ok: 'Carregar e descartar',
+      danger: true
+    });
+    if (!ok) return false;
+  }
+  const guardados = new Map();
+  state.projects.forEach(p => {
+    if (isProjectLoaded(p) && !projectChanged(p.id)) guardados.set(p.id, buildProjectData(p.id));
+  });
+  deserializeState(data);
+  if (servedOverHttp()) await loadListedProjectFiles({ skipAutosave: descartou });
+  state.projects.slice().forEach(p => {
+    const guardado = guardados.get(p.id);
+    if (!isProjectLoaded(p) && guardado) applyProjectData(guardado, { silent: true });
+  });
+  resetHistory();
+  renderSidebar();
+  return true;
 }
 
 // Mapas salvos na grade antiga (células de 30cm) são convertidos para 10cm.
@@ -204,8 +254,8 @@ function migrateLegacyGrid(data) {
 }
 
 function deserializeState(data) {
-  if (data && data.kind === 'project') { alert('Este arquivo é um projeto. Use Carregar projeto.'); return; }
-  if (!data || (data.version !== 1 && data.version !== 2)) { alert('Formato de arquivo inválido.'); return; }
+  const erro = baseMapError(data);
+  if (erro) { alert(erro); return; }
   migrateLegacyGrid(data);
   state.baseVisible = true;
   state.polygons = (data.polygons || []).map(p => Object.assign(createPolygon(p.vertices, p), p));
@@ -315,11 +365,12 @@ function normalizeForHash(data) {
 function reloadFromJSONFile(input) {
   const file = input.files[0]; if (!file) return;
   const reader = new FileReader();
-  reader.onload = e => {
+  reader.onload = async e => {
     try {
       const jsonData = JSON.parse(e.target.result);
 
-      const lsRaw = localStorage.getItem('chacara_autosave');
+      // Com projeto alterado, a pergunta de replaceBaseMap fica no lugar desta
+      const lsRaw = changedProjectCount() > 0 ? null : localStorage.getItem('chacara_autosave');
       if (lsRaw) {
         const lsData = JSON.parse(lsRaw);
         const lsNorm = normalizeForHash(lsData);
@@ -340,7 +391,7 @@ function reloadFromJSONFile(input) {
         }
       }
 
-      deserializeState(jsonData);
+      await replaceBaseMap(jsonData);
     } catch (err) {
       alert('Erro ao carregar JSON: ' + err.message);
     }
@@ -365,9 +416,21 @@ async function tryLoadDefaultFile() {
   return false;
 }
 
-// Sem diálogo nem alerta na partida: arquivo que não abre ou não é projeto = faltando
-async function loadListedProjectFiles() {
+// Arquivos de projeto guardados no autosave (projectFiles); [] se não há ou não é JSON
+function autosaveProjectFiles() {
+  try {
+    const raw = localStorage.getItem('chacara_autosave');
+    const data = raw ? JSON.parse(raw) : null;
+    return data && Array.isArray(data.projectFiles) ? data.projectFiles : [];
+  } catch (e) { return []; }
+}
+
+// Sem diálogo nem alerta na partida: arquivo que não abre ou não é projeto = faltando.
+// Projeto cujo arquivo não abre volta do autosave, se ele o tem, e fica alterado
+// (o Salvar grava o arquivo). opts.skipAutosave: o dono acabou de descartar as alterações.
+async function loadListedProjectFiles(opts) {
   const arquivos = projectFileMap();
+  const guardados = opts && opts.skipAutosave ? [] : autosaveProjectFiles();
   for (const p of state.projects.slice()) {
     if (isProjectLoaded(p)) continue;
     let r = 'invalid';
@@ -377,6 +440,13 @@ async function loadListedProjectFiles() {
       // arquivo de outro projeto (id diferente) também conta como faltando
       if (data && data.project && data.project.id === p.id) r = applyProjectData(data, { silent: true });
     } catch (e) { /* arquivo ausente ou ilegível */ }
+    if (r !== 'loaded') {
+      const doAutosave = guardados.find(f => f && f.project && f.project.id === p.id);
+      if (doAutosave && applyProjectData(doAutosave, { silent: true }) === 'loaded') {
+        forgetProjectSaved(p.id);
+        r = 'loaded';
+      }
+    }
     if (r !== 'loaded') { p.missing = true; p.loaded = false; }
   }
   resetHistory();

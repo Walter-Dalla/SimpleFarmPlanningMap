@@ -142,7 +142,7 @@ O arquivo de um projeto leva as espécies das plantas dele; ao carregá-lo em ou
 ## Fotos
 
 - **Ferramenta Foto** (`F`): clique no mapa e escolha uma imagem (PNG, JPG ou WEBP); um marcador de foto aparece ali. O marcador pode ser arrastado; a camada **Fotos** de **Mostrar no mapa** liga e desliga os marcadores.
-- **Visualizador**: clicar no marcador abre o cartão à direita do mapa, com o nome do marcador, a data e a legenda de cada foto, **Adicionar foto…**, **Substituir…**, **Excluir foto** e **Excluir marcador**. `Esc` fecha.
+- **Visualizador**: clicar no marcador abre o cartão à direita do mapa, com o nome do marcador, a data (digitada como `dd/mm/aaaa`, gravada ao sair do campo; data inválida fica marcada e não substitui a guardada) e a legenda de cada foto, **Adicionar foto…**, **Substituir…**, **Excluir foto** e **Excluir marcador**. `Esc` fecha.
 - Fotos maiores que **1600 px** no maior lado são reduzidas (JPEG) antes de guardar.
 - As imagens vão dentro do JSON. Quando o `localStorage` não comporta tudo, o autosave guarda sem as imagens: a foto aparece como "Foto não disponível: recarregue o JSON." até o arquivo salvo ser carregado de novo.
 - **Galeria do projeto**: cada projeto tem fotos próprias (o terreno antes da obra, um render pronto…). **Adicionar foto…** no menu do projeto, ou a contagem de fotos na linha dele, abre a galeria no mesmo visualizador, com o título "Fotos de <projeto>". As fotos da galeria vão no arquivo do projeto.
@@ -164,7 +164,7 @@ A imagem é salva em base64 dentro do `chacara.json`.
 ## Salvar e carregar
 
 ### Automático
-- Ao iniciar, o app tenta carregar `chacara.json` e os arquivos de projeto listados nele, da mesma pasta (funciona em servidor HTTP)
+- Ao iniciar, o app tenta carregar `chacara.json` e os arquivos de projeto listados nele, da mesma pasta (funciona em servidor HTTP). Projeto listado cujo arquivo não abre volta do `localStorage`, se estiver lá, marcado como alterado: **Salvar tudo** grava o arquivo dele
 - Se não encontrar, restaura o último estado do `localStorage` silenciosamente (o mapa base e os projetos carregados, com as alterações não salvas)
 - Após cada alteração, salva automaticamente no `localStorage` (~800ms de debounce)
 - No Chrome/Edge: ao usar **Salvar tudo** pela primeira vez, escolha cada arquivo → próximas alterações salvam automaticamente neles
@@ -173,6 +173,7 @@ A imagem é salva em base64 dentro do `chacara.json`.
 - **Salvar tudo** (`Ctrl+S`) — grava `chacara.json` e um `projeto-<nome>.json` por projeto alterado
 - **Carregar** — abre um `chacara.json` salvo anteriormente
 - **Recarregar JSON** — abre um `chacara.json` comparando antes com o que está no `localStorage`
+- Nos dois, se algum projeto tem alterações não salvas, o app pergunta antes (**Carregar e descartar**). Projetos carregados e salvos continuam no mapa; por HTTP, os arquivos de projeto listados no novo `chacara.json` são lidos de novo
 - **Carregar…** (seção Projetos) — abre arquivos de projeto
 
 ### Formato chacara.json
