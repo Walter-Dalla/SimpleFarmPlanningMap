@@ -14,9 +14,13 @@ desktop.ini
 *.user
 
 # Ferramentas locais / assistentes
-.claude/
 .rtk/
-CLAUDE.md
+
+# Claude Code (local; the wh harness files below are versioned)
+.claude/*
+!.claude/profile/
+!.claude/agents/
+!.claude/settings.json
 
 # Logs
 *.log
@@ -26,3 +30,8 @@ CLAUDE.md
 *.bak
 *.swp
 *~
+
+# wh harness (local to the clone)
+.codegraph/
+/retro/
+/pending/

@@ -1,0 +1,59 @@
+# Profile of /wh:implementation
+
+## Commands
+build: —
+suite: —
+typecheck: `for f in js/*.js; do node --check "$f" || exit 1; done` [owner]
+service: `python3 -m http.server <port>` [README]
+health: `curl -fsS -o /dev/null http://127.0.0.1:<port>/index.html` [index.html]
+
+## Build
+No build: the browser loads `index.html` and the scripts as they are. [README]
+
+## Tests
+Area: — (no test suite in the repo). [git ls-files]
+Suite: — [git ls-files]
+Acceptance of an item = the `typecheck` key green plus the behaviour checked in the browser against the service (§ Disposable service). [owner]
+
+## Checks
+The `typecheck` key of § Commands: per item. It only catches syntax errors; a global used before its script loads passes it. [owner]
+Script order: a new `js/` file needs its `<script>` tag in `index.html`, after the files whose globals it uses at load time. End of lane. [index.html]
+
+## Disposable service
+The `service` key serves the worktree root; stop it with `kill <pid>`. [README]
+No server state. The app state is the browser's `localStorage` per origin, so each port starts empty; a worktree has no `./chacara.json` (gitignored), so nothing auto-loads. [js/persistence.js]
+
+## Contract
+The saved file, `version: 1`: written by `buildSaveData`, read by `deserializeState`; the owner's existing `./chacara.json` and `localStorage` must keep loading. [js/persistence.js]
+Documented in `README.md` (section "Formato chacara.json"); that block omits `circles`, which the code saves. [README]
+`localStorage` keys `chacara_autosave` and `chacara_autosave_ts`. [js/persistence.js]
+No contract fixture and no producer/consumer test. [git ls-files]
+
+## Union files
+`index.html` `js/state.js` [owner]
+
+## Protected files
+`CLAUDE.md`, `.claude/profile/`, `.claude/agents/`, `docs/features/`, `docs/GLOSSARY.md`. [owner]
+
+## Enricher reading
+Always: `CLAUDE.md`, `docs/features/README.md`, `docs/GLOSSARY.md`. [CLAUDE.md]
+When the task touches saving or loading: `README.md` (sections "Salvar e carregar" and "Formato chacara.json"). [README]
+Code index before any grep: the feature file's "Símbolos de entrada" (no CodeGraph index: `_common § Navigation`). [docs/features]
+
+## Visual or e2e QA
+—
+
+## Closing docs
+Changelog: —. Feature status: —. Conventions: —.
+Owner's open items: `pending/`. [_common § Docs]
+Glossary: `docs/GLOSSARY.md`. Feature map: `/wh:feature-docs`. Cleanup: `/wh:cleanup`. [_common § Docs]
+User-visible change (tool, shortcut, field, file format): `README.md`. [README]
+
+## Report
+`docs/reports/<date>-<slug>.md` [template default]
+
+## Models
+—
+
+## Worktree commands
+—
