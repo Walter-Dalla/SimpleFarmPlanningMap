@@ -9,16 +9,19 @@ function registerDocSection(section) { docSections.push(section); }
 const docChangeListeners = [];
 function onDocChange(fn) { docChangeListeners.push(fn); }
 
+// Arquivo base (chacara.json): só os objetos sem projeto; os de projeto vão
+// para o arquivo de cada projeto (buildProjectData, em projects.js)
 function buildSaveData() {
+  const base = o => o.projectId == null;
   const data = {
     version: 2,
     gridCols: state.gridCols,
     gridRows: state.gridRows,
-    polygons: state.polygons,
-    circles: state.circles,
-    rulers: state.rulers,
-    doors: state.doors,
-    utilities: state.utilities,
+    polygons: state.polygons.filter(base),
+    circles: state.circles.filter(base),
+    rulers: state.rulers.filter(base),
+    doors: state.doors.filter(base),
+    utilities: state.utilities.filter(base),
     satellite: { dataUrl: state.satellite.dataUrl, opacity: state.satellite.opacity, visible: state.satellite.visible }
   };
   docSections.forEach(s => {
@@ -42,33 +45,85 @@ function slimAutosaveData(data) {
   return slim;
 }
 
-// File System Access API handle (Chrome/Edge) for true auto-save to file
-let _fileHandle = null;
+// Chrome/Edge (File System Access API): um handle por nome de arquivo, pedido
+// no primeiro salvamento daquele nome; o autosave regrava os que já têm handle
+const _fileHandles = {};
 
-async function saveToJSON() {
-  const json = JSON.stringify(buildSaveData(), null, 2);
-  if (window.showSaveFilePicker && !_fileHandle) {
-    try {
-      _fileHandle = await window.showSaveFilePicker({
-        suggestedName: 'chacara.json',
-        types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }]
-      });
-    } catch (e) { _fileHandle = null; }
-  }
-  if (_fileHandle) {
-    try {
-      const w = await _fileHandle.createWritable();
-      await w.write(json); await w.close();
-      state.dirty = false; return;
-    } catch (e) { _fileHandle = null; }
-  }
-  // Fallback: blob download
+function hasFilePicker() {
+  return typeof window.showSaveFilePicker === 'function';
+}
+
+// Download de um arquivo JSON (navegadores sem a API de arquivos)
+function downloadJSON(name, data) {
+  const json = JSON.stringify(data, null, 2);
   const blob = new Blob([json], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url; a.download = 'chacara.json'; a.click();
+  a.href = url; a.download = name; a.click();
   URL.revokeObjectURL(url);
-  state.dirty = false;
+}
+
+// Depois de gravar um alvo: projeto marcado como salvo; o base limpa o "sujo"
+function saveTargetWritten(target) {
+  if (target.projectId) projectWritten(target.projectId, target.name);
+  else state.dirty = false;
+}
+
+// Grava um alvo { name, data, projectId }. Resolve false quando o dono desistiu
+// na janela de salvar.
+async function writeSaveTarget(target) {
+  if (hasFilePicker()) {
+    if (!_fileHandles[target.name]) {
+      try {
+        _fileHandles[target.name] = await window.showSaveFilePicker({
+          suggestedName: target.name,
+          types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }]
+        });
+      } catch (e) { return false; }
+    }
+    try {
+      const w = await _fileHandles[target.name].createWritable();
+      await w.write(JSON.stringify(target.data, null, 2)); await w.close();
+      saveTargetWritten(target);
+      return true;
+    } catch (e) { delete _fileHandles[target.name]; }
+  }
+  downloadJSON(target.name, target.data);
+  saveTargetWritten(target);
+  return true;
+}
+
+let _saveToastAnswer = null; // resolve do aviso "Salvar vai baixar" aberto
+
+// Sem a API de arquivos, mais de um arquivo = vários downloads: pergunta antes
+function askSaveDownloads(targets) {
+  const k = targets.filter(t => t.projectId).length;
+  if (_saveToastAnswer) _saveToastAnswer(false);
+  return new Promise(resolve => {
+    _saveToastAnswer = resolve;
+    const responder = v => { if (_saveToastAnswer === resolve) _saveToastAnswer = null; resolve(v); };
+    showToast({
+      id: 'save',
+      title: 'Salvar vai baixar ' + targets.length + ' arquivos',
+      text: (k === 1 ? 'O mapa base e 1 projeto alterado.' : 'O mapa base e ' + k + ' projetos alterados.')
+        + ' Se o navegador perguntar, permita vários downloads.',
+      actions: [
+        { label: 'Cancelar', onClick: () => responder(false) },
+        { label: 'Salvar tudo', primary: true, onClick: () => responder(true) }
+      ]
+    });
+  });
+}
+
+// Salvar: os projetos alterados primeiro, chacara.json por último. Resolve
+// quando gravou tudo ou o dono desistiu.
+async function saveToJSON() {
+  const targets = saveTargets();
+  if (!hasFilePicker() && targets.length > 1 && !(await askSaveDownloads(targets))) return;
+  for (const t of targets) {
+    if (!(await writeSaveTarget(t))) break;
+  }
+  renderSidebar();
 }
 
 function triggerLoad() { document.getElementById('file-load').click(); }
@@ -165,14 +220,15 @@ function scheduleAutosave() {
   });
   clearTimeout(_autosaveTimer);
   _autosaveTimer = setTimeout(async () => {
-    // 1. Auto-save to file handle if available
-    if (_fileHandle) {
+    // 1. Regrava o arquivo base, se já tem handle
+    const base = _fileHandles['chacara.json'];
+    if (base) {
       try {
-        const w = await _fileHandle.createWritable();
+        const w = await base.createWritable();
         await w.write(JSON.stringify(buildSaveData(), null, 2));
         await w.close();
         state.dirty = false;
-      } catch (e) { _fileHandle = null; }
+      } catch (e) { delete _fileHandles['chacara.json']; }
     }
     // 2. Save to localStorage — try with satellite image, fall back without if quota exceeded
     try {

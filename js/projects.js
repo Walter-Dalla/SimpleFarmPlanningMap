@@ -39,7 +39,7 @@ function createProject(name) {
   const existente = projectByName(nome);
   if (existente) return existente;
   pushHistory(null);
-  const p = { id: newId(), name: nome, visible: true };
+  const p = { id: newId(), name: nome, visible: true, loaded: true };
   state.projects.push(p);
   state.activeProjectId = p.id;
   projectsChanged();
@@ -220,7 +220,7 @@ function adoptOrphanObjects() {
   if (!orfaos.length) { closeToast('orphans'); return; }
   let destino = projectByName('Sem projeto');
   if (!destino) {
-    destino = { id: newId(), name: 'Sem projeto', visible: true };
+    destino = { id: newId(), name: 'Sem projeto', visible: true, loaded: true };
     state.projects.push(destino);
   }
   orfaos.forEach(o => { o.shape.projectId = destino.id; });
@@ -252,9 +252,139 @@ function sanitizeProjects(value) {
     if (!p || typeof p.id !== 'string' || typeof p.name !== 'string' || !p.name.trim()) return;
     if (vistos.has(p.id)) return;
     vistos.add(p.id);
-    lista.push({ id: p.id, name: p.name.trim(), visible: typeof p.visible === 'boolean' ? p.visible : true });
+    const item = { id: p.id, name: p.name.trim(), visible: typeof p.visible === 'boolean' ? p.visible : true };
+    if (validProjectFile(p.file)) item.file = p.file;
+    lista.push(item);
   });
   return lista;
+}
+
+// Nome de arquivo aceito da lista: só o nome, sem pasta, terminado em .json
+function validProjectFile(file) {
+  return typeof file === 'string' && /^[^\\/]+\.json$/i.test(file) && file !== 'chacara.json';
+}
+
+// Fotografia do desfazer: a lista com os campos de execução (arquivo, carregado, faltando)
+function restoreProjects(value) {
+  const lista = sanitizeProjects(value);
+  lista.forEach((p, i) => {
+    const v = value[i] && value[i].id === p.id ? value[i] : value.find(q => q && q.id === p.id);
+    p.loaded = !!(v && v.loaded);
+    if (v && v.missing) p.missing = true;
+  });
+  return lista;
+}
+
+// ── ARQUIVOS DE PROJETO ──
+// Cada projeto é salvo em projeto-<nome>.json; chacara.json guarda o mapa base e
+// a lista dos projetos (id, nome, arquivo, visível). loaded = os objetos dele
+// estão na memória; missing = o arquivo listado não abriu.
+
+function projectSlug(name) {
+  return String(name ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+// Arquivo de cada projeto da lista, na ordem: o guardado ou um novo pelo nome;
+// dois nomes iguais viram -2, -3…
+function projectFileMap() {
+  const usados = new Set(state.projects.filter(p => p.file).map(p => p.file.toLowerCase()));
+  const mapa = new Map();
+  state.projects.forEach(p => {
+    if (p.file) { mapa.set(p.id, p.file); return; }
+    const nome = projectFileBase(p);
+    let arq = nome + '.json';
+    for (let n = 2; usados.has(arq.toLowerCase()); n++) arq = nome + '-' + n + '.json';
+    usados.add(arq.toLowerCase());
+    mapa.set(p.id, arq);
+  });
+  return mapa;
+}
+
+function projectFileBase(project) {
+  const slug = projectSlug(project.name) || String(project.id).slice(0, 8);
+  return 'projeto-' + slug;
+}
+
+function projectFileName(project) {
+  if (!project) return null;
+  const mapa = projectFileMap();
+  return mapa.get(project.id) || project.file || projectFileBase(project) + '.json';
+}
+
+function isProjectLoaded(p) {
+  return !!p && p.loaded !== false;
+}
+
+// Conteúdo do arquivo de um projeto carregado; null se não há ou não está na memória
+function buildProjectData(id) {
+  const p = projectById(id);
+  if (!isProjectLoaded(p)) return null;
+  const doProjeto = o => o.projectId === id;
+  return {
+    version: 2,
+    kind: 'project',
+    project: { id: p.id, name: p.name },
+    polygons: state.polygons.filter(doProjeto),
+    circles: state.circles.filter(doProjeto),
+    rulers: state.rulers.filter(doProjeto),
+    doors: state.doors.filter(doProjeto),
+    utilities: state.utilities.filter(doProjeto),
+    savedAt: new Date().toISOString()
+  };
+}
+
+// Conteúdo de cada projeto na última vez que foi salvo ou carregado (id → texto)
+const savedProjectContent = new Map();
+
+function projectContentKey(id) {
+  const d = buildProjectData(id);
+  if (!d) return null;
+  delete d.savedAt;
+  return sortedStringify(d);
+}
+
+function projectChanged(id) {
+  const atual = projectContentKey(id);
+  if (atual === null) return false;
+  return savedProjectContent.get(id) !== atual;
+}
+
+function markProjectSaved(id) {
+  const atual = projectContentKey(id);
+  if (atual === null) return;
+  savedProjectContent.set(id, atual);
+}
+
+function changedProjectCount() {
+  return state.projects.filter(p => projectChanged(p.id)).length;
+}
+
+// O que "Salvar" grava: um arquivo por projeto alterado e chacara.json por último
+function saveTargets() {
+  const arquivos = projectFileMap();
+  const alvos = state.projects
+    .filter(p => projectChanged(p.id))
+    .map(p => ({ name: arquivos.get(p.id), data: buildProjectData(p.id), projectId: p.id }));
+  alvos.push({ name: 'chacara.json', data: buildSaveData() });
+  return alvos;
+}
+
+// Depois de gravar o arquivo do projeto: o nome fica guardado e o conteúdo vira o salvo
+function projectWritten(id, name) {
+  const p = projectById(id);
+  if (!p) return;
+  p.file = name;
+  markProjectSaved(id);
+}
+
+// Grava só um projeto (sem aviso); resolve quando terminou ou desistiu
+async function saveProject(id) {
+  const p = projectById(id);
+  if (!isProjectLoaded(p)) return;
+  const name = projectFileMap().get(id);
+  await writeSaveTarget({ name, data: buildProjectData(id), projectId: id });
+  renderSidebar();
 }
 
 function sanitizeActiveProjectId(value) {
@@ -263,13 +393,22 @@ function sanitizeActiveProjectId(value) {
 
 registerDocSection({
   key: 'projects',
-  save: () => state.projects,
+  // no arquivo base vai só a lista: { id, name, file, visible }
+  save: () => {
+    const arquivos = projectFileMap();
+    return state.projects.map(p => ({ id: p.id, name: p.name, file: arquivos.get(p.id), visible: p.visible }));
+  },
   load: value => {
     state.projects = sanitizeProjects(value);
+    savedProjectContent.clear();
+    // projeto listado só está carregado se o arquivo base trouxe objetos dele (arquivo antigo, de um arquivo só)
+    const comObjetos = new Set(todasAsFormas().map(o => o.shape.projectId).filter(id => id != null));
+    state.projects.forEach(p => { p.loaded = comObjetos.has(p.id); });
     adoptOrphanObjects();
   },
   undo: true,
-  restore: value => { state.projects = sanitizeProjects(value); },
+  snapshot: () => state.projects.map(p => ({ ...p })),
+  restore: value => { state.projects = Array.isArray(value) ? restoreProjects(value) : []; },
   hasContent: data => Array.isArray(data.projects) && data.projects.length > 0
 });
 
