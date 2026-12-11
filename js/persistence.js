@@ -120,7 +120,7 @@ function deserializeState(data) {
     }
   }
 
-  state.selectedId = null;
+  clearSelection();
   resetHistory();
   renderSidebar(); updateLegend(); scheduleRender();
 }

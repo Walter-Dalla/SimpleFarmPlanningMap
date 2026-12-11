@@ -11,15 +11,66 @@ function createDoor(a, b, overrides) {
     a: { x: a.x, y: a.y },
     b: { x: b.x, y: b.y },
     description: '',
+    tab: 'atual',
+    hinge: 'a',   // ponta onde fica a dobradiça
+    swing: 1,     // lado para onde a folha abre
     color: DOOR_COLOR,
     createdAt: Date.now()
   }, overrides || {});
 }
 
-// Porta de 1m deitada, centrada no ponto clicado
-function doorAtCell(cell) {
+// Pontas de uma porta de 1m centrada na célula, na orientação atual da
+// ferramenta (0°, 90°, 180° ou 270° — sempre em valores exatos na grade)
+function doorEndpointsAt(cell) {
   const meio = (DOOR_DEFAULT_M / CELL_M) / 2;
-  return createDoor({ x: cell.x - meio, y: cell.y }, { x: cell.x + meio, y: cell.y });
+  const passos = ((Math.round((state.doorAngle || 0) / 90) % 4) + 4) % 4;
+  const [ux, uy] = [[1, 0], [0, 1], [-1, 0], [0, -1]][passos];
+  return {
+    a: { x: cell.x - ux * meio, y: cell.y - uy * meio },
+    b: { x: cell.x + ux * meio, y: cell.y + uy * meio }
+  };
+}
+
+function doorAtCell(cell) {
+  const e = doorEndpointsAt(cell);
+  return createDoor(e.a, e.b);
+}
+
+// Geometria da abertura: dobradiça, folha aberta a 90° e o arco entre as duas
+function doorSwingGeometry(d) {
+  const len = Math.hypot(d.b.x - d.a.x, d.b.y - d.a.y);
+  if (len < 1e-6) return null;
+  const dobradica = d.hinge === 'b' ? d.b : d.a;
+  const outra = d.hinge === 'b' ? d.a : d.b;
+  const ux = (outra.x - dobradica.x) / len, uy = (outra.y - dobradica.y) / len;
+  const lado = d.swing === -1 ? -1 : 1;
+  const nx = -uy * lado, ny = ux * lado;
+  return {
+    dobradica, raio: len, lado,
+    aberta: { x: dobradica.x + nx * len, y: dobradica.y + ny * len },
+    anguloFechada: Math.atan2(uy, ux),
+    anguloAberta: Math.atan2(ny, nx)
+  };
+}
+
+function toggleDoorHinge() {
+  const sel = findSelected();
+  if (!sel || sel.type !== 'door') return;
+  historyGroup(null, () => updateDoor(sel.shape.id, { hinge: sel.shape.hinge === 'b' ? 'a' : 'b' }));
+  renderSidebar();
+}
+
+function toggleDoorSwing() {
+  const sel = findSelected();
+  if (!sel || sel.type !== 'door') return;
+  historyGroup(null, () => updateDoor(sel.shape.id, { swing: sel.shape.swing === -1 ? 1 : -1 }));
+  renderSidebar();
+}
+
+// Gira a porta que ainda vai ser colocada
+function rotateDoorTool(dir) {
+  state.doorAngle = ((state.doorAngle + dir * 90) % 360 + 360) % 360;
+  scheduleRender();
 }
 
 function addDoor(d) {
@@ -46,11 +97,20 @@ function deleteDoor(id) {
   if (idx === -1) return;
   pushHistory(null);
   state.doors.splice(idx, 1);
-  if (state.selectedId === id) { state.selectedId = null; renderSidebar(); }
+  forgetSelection(id);
   state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   updateLegend();
+}
+
+// A porta pertence à sua própria camada: Atual ou Futuro
+function doorIsVisible(d) {
+  return (d.tab || 'atual') === 'futuro' ? !!state.activeLayers.futuro : !!state.activeLayers.atual;
+}
+
+function getVisibleDoors() {
+  return state.doors.filter(doorIsVisible);
 }
 
 function doorWidthM(d) {
@@ -94,8 +154,9 @@ function updateDoorAngle(grausStr) {
 
 function doorHitTest(cx, cy) {
   const tol = cellTolerance(7);
-  for (let i = state.doors.length - 1; i >= 0; i--) {
-    const d = state.doors[i];
+  const vis = getVisibleDoors();
+  for (let i = vis.length - 1; i >= 0; i--) {
+    const d = vis[i];
     if (distPointToSegment(cx, cy, d.a.x, d.a.y, d.b.x, d.b.y) <= tol) return d;
   }
   return null;
@@ -109,6 +170,8 @@ function doorEndpointHit(d, cx, cy) {
 }
 
 function syncDoorFields(d) {
+  const t = document.getElementById('sb-door-tab');
+  if (t) t.value = d.tab || 'atual';
   const w = document.getElementById('sb-door-width');
   const a = document.getElementById('sb-door-angle');
   if (w) w.value = doorWidthM(d).toFixed(2);

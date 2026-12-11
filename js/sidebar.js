@@ -1,17 +1,35 @@
 function renderSidebar() {
+  // Com algo selecionado a lateral fica só com a edição (e a legenda)
+  const temSelecao = !!state.selectedId;
+  ['sb-section-satelite', 'sb-section-grade'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = temSelecao ? 'none' : '';
+  });
+
   const form = document.getElementById('sb-form');
   const rulerForm = document.getElementById('sb-ruler-form');
   const doorForm = document.getElementById('sb-door-form');
   const utilForm = document.getElementById('sb-utility-form');
+  const multiForm = document.getElementById('sb-multi-form');
   const empty = document.getElementById('sb-empty');
   const hideAll = () => {
     form.style.display = 'none'; rulerForm.style.display = 'none';
     doorForm.style.display = 'none'; utilForm.style.display = 'none';
-    empty.style.display = '';
+    multiForm.style.display = 'none'; empty.style.display = '';
   };
   if (!state.selectedId) { hideAll(); return; }
+
+  if (state.selectedIds.length > 1) { // várias formas: ações em lote
+    hideAll();
+    empty.style.display = 'none';
+    multiForm.style.display = '';
+    document.getElementById('sb-multi-count').textContent = selectionSummary();
+    return;
+  }
+
   const sel = findSelected();
   if (!sel) { hideAll(); return; }
+  multiForm.style.display = 'none';
   const shape = sel.shape;
 
   if (sel.type === 'utility') {
@@ -53,7 +71,6 @@ function renderSidebar() {
   form.style.display = ''; empty.style.display = 'none';
   document.getElementById('sb-label').value = shape.label || '';
   document.getElementById('sb-category').value = shape.category || 'plantio';
-  document.getElementById('sb-status').value = shape.status || 'existe';
   document.getElementById('sb-tab').value = shape.tab || 'atual';
   document.getElementById('sb-color').value = shape.color || CATEGORY_DEFAULTS[shape.category] || '#4CAF50';
   document.getElementById('sb-description').value = shape.description || '';
@@ -68,11 +85,6 @@ function renderSidebar() {
 
   renderWallControls(sel);
 
-  const evBtn = document.getElementById('btn-edit-vertices');
-  if (evBtn) {
-    evBtn.style.display = sel.type === 'circle' ? 'none' : '';
-    evBtn.classList.toggle('active', state.tool === 'editVertices');
-  }
   const mergeBtn = document.getElementById('sb-merge-btn');
   const mergeHint = document.getElementById('sb-merge-hint');
   if (mergeBtn) { mergeBtn.textContent = '⊕ Fundir com outra forma'; mergeBtn.onclick = enterMergeMode; }

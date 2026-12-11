@@ -1,0 +1,3725 @@
+<!DOCTYPE html>
+<!-- Arquivo gerado por build.py a partir de index.html, css/ e js/.
+     Não edite aqui: mexa nos fontes e rode "python3 build.py". -->
+
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa da Chácara</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:system-ui,sans-serif;font-size:13px;background:#f0f4f0;color:#2a3a2a}
+body{display:flex;flex-direction:column}
+
+/* ── TOOLBAR ── */
+#toolbar{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  padding:6px 10px;background:#fff;border-bottom:1px solid #c8d8c8;
+  min-height:44px;flex-shrink:0;
+}
+.tb-sep{width:1px;height:24px;background:#c8d8c8;margin:0 2px}
+.tb-btn{
+  display:flex;align-items:center;gap:4px;padding:4px 10px;border-radius:5px;
+  border:1px solid #c8d8c8;background:#f5f9f5;cursor:pointer;
+  font-size:12px;color:#2a3a2a;white-space:nowrap;
+  transition:background .12s,border-color .12s;
+}
+.tb-btn:hover{background:#e4f0e4;border-color:#a8c8a8}
+.tb-btn.active{background:#2a7a3a;color:#fff;border-color:#1a5a2a}
+.tb-select{
+  padding:4px 6px;border-radius:5px;border:1px solid #c8d8c8;background:#f5f9f5;
+  font-size:12px;color:#2a3a2a;cursor:pointer;outline:none;
+}
+.tb-select:hover{background:#e4f0e4;border-color:#a8c8a8}
+.tab-group{display:flex;border:1px solid #c8d8c8;border-radius:5px;overflow:hidden}
+.tab-group .tb-btn{border:none;border-radius:0;border-right:1px solid #c8d8c8;margin:0}
+.tab-group .tb-btn:last-child{border-right:none}
+.tab-group .tb-btn.active{background:#2a7a3a;color:#fff}
+#coord-display{margin-left:auto;font-size:11px;color:#6a8a6a;min-width:130px;text-align:right}
+
+/* ── MAIN AREA ── */
+#main{display:flex;flex:1;min-height:0;overflow:hidden}
+
+/* ── CANVAS ── */
+#canvas-wrap{flex:1;position:relative;overflow:hidden;background:#d4edda;cursor:crosshair}
+#canvas{display:block;width:100%;height:100%}
+
+/* ── SIDEBAR ── */
+#sidebar{
+  width:270px;flex-shrink:0;overflow-y:auto;
+  background:#fff;border-left:1px solid #c8d8c8;
+}
+.sb-section{padding:10px 12px;border-bottom:1px solid #eef4ee}
+.sb-title{font-weight:600;color:#2a5a2a;font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
+.sb-row{margin-bottom:6px}
+.sb-label{display:block;font-size:11px;color:#6a8a6a;margin-bottom:2px}
+.sb-input,.sb-select,.sb-textarea{
+  width:100%;padding:4px 7px;border:1px solid #c8d8c8;border-radius:4px;
+  font-size:12px;background:#f8fbf8;color:#2a3a2a;outline:none;
+}
+.sb-input:focus,.sb-select:focus,.sb-textarea:focus{border-color:#4a9a5a}
+.sb-textarea{resize:vertical;min-height:60px;font-family:inherit}
+.sb-color{width:40px;height:26px;padding:1px;border:1px solid #c8d8c8;border-radius:4px;cursor:pointer}
+.sb-row-inline{display:flex;align-items:center;gap:8px}
+.sb-range{width:100%;accent-color:#2a7a3a}
+.sb-btn{
+  width:100%;padding:5px;border-radius:4px;border:1px solid #c8d8c8;
+  background:#f5f9f5;cursor:pointer;font-size:12px;color:#2a3a2a;
+  transition:background .12s;
+}
+.sb-btn:hover{background:#e4f0e4}
+.sb-btn.danger{border-color:#e8aaaa;color:#a03030}
+.sb-btn.danger:hover{background:#fde}
+.sb-btn.active{background:#d4edda;border-color:#4a8a5a;color:#1a4a2a;font-weight:600}
+.sb-empty{color:#8aaa8a;font-size:12px;padding:4px 0}
+.sb-hint{font-size:11px;color:#8aaa8a;margin-top:2px}
+
+/* ── KEYBOARD HINT ── */
+#kb-hint{
+  position:absolute;bottom:8px;right:8px;
+  font-size:10px;color:#4a6a4a;background:rgba(255,255,255,.82);
+  padding:5px 8px;border-radius:4px;pointer-events:none;line-height:1.9;
+  border:1px solid #c8d8c8;
+}
+</style>
+</head>
+<body>
+
+<div id="toolbar">
+  <button class="tb-btn active" id="btn-select" onclick="setTool('select')" title="Selecionar (S)">&#9654; Selecionar</button>
+  <button class="tb-btn" id="btn-draw" onclick="setTool('draw')" title="Desenhar polígono (D)">&#9670; Desenhar</button>
+  <button class="tb-btn" id="btn-drawCircle" onclick="setTool('drawCircle')" title="Desenhar círculo por diâmetro (C)">&#9711; Círculo</button>
+  <button class="tb-btn" id="btn-ruler" onclick="setTool('ruler')" title="Régua — medir distância (R)">&#128207; Régua</button>
+  <button class="tb-btn" id="btn-door" onclick="setTool('door')" title="Porta de 1m (O)">&#9647;&#9647; Porta</button>
+  <button class="tb-btn" id="btn-utility" onclick="setTool('utility')" title="Cabos e tubulação (T)">&#8621; Instalação</button>
+  <select class="tb-select" id="utility-kind" title="Tipo da próxima instalação" onchange="setUtilityToolKind(this.value)">
+    <option value="agua">Água</option>
+    <option value="energia">Energia</option>
+    <option value="ar">Ar</option>
+  </select>
+  <button class="tb-btn" id="btn-pan" onclick="setTool('pan')" title="Mover mapa (P / Espaço)">&#10021; Mover</button>
+
+  <div class="tb-sep"></div>
+
+  <div class="tab-group">
+    <button class="tb-btn active" id="tab-atual" onclick="toggleLayer('atual')">Atual</button>
+    <button class="tb-btn active" id="tab-futuro" onclick="toggleLayer('futuro')">Futuro</button>
+    <button class="tb-btn active" id="tab-construcao" onclick="toggleLayer('construcao')">Construção</button>
+    <button class="tb-btn active" id="tab-arvores" onclick="toggleLayer('arvores')">Árvores</button>
+    <button class="tb-btn active" id="tab-reguas" onclick="toggleLayer('reguas')" title="Mostrar/esconder a camada de réguas">Réguas</button>
+    <button class="tb-btn active" id="tab-instalacoes" onclick="toggleLayer('instalacoes')" title="Mostrar/esconder cabos e tubulação">Instalações</button>
+  </div>
+
+  <div class="tb-sep"></div>
+
+  <button class="tb-btn" onclick="saveToJSON()" title="Salvar como chacara.json">&#128190; Salvar</button>
+  <button class="tb-btn" onclick="triggerLoad()" title="Carregar arquivo JSON">&#128194; Carregar</button>
+  <input type="file" id="file-load" accept=".json" style="display:none" onchange="loadFromJSON(this)">
+  <button class="tb-btn" onclick="document.getElementById('file-reload').click()" title="Recarregar chacara.json e comparar com dados locais">&#8635; JSON</button>
+  <input type="file" id="file-reload" accept=".json" style="display:none" onchange="reloadFromJSONFile(this)">
+
+  <button class="tb-btn" onclick="triggerSatellite()" title="Carregar foto de satélite PNG">&#128248; Satélite</button>
+  <input type="file" id="file-satellite" accept=".png,.jpg,.jpeg,.webp,.gif,.bmp,image/*" style="display:none" onchange="loadSatelliteImage(this)">
+
+  <button class="tb-btn" onclick="fitView()" title="Ajustar vista à propriedade">&#8982; Ajustar</button>
+
+  <span id="coord-display">—</span>
+</div>
+
+<div id="main">
+  <div id="canvas-wrap">
+    <canvas id="canvas"></canvas>
+    <div id="kb-hint">
+      <b>S</b> Selecionar &nbsp;|&nbsp; <b>D</b> Polígono &nbsp;|&nbsp; <b>C</b> Círculo &nbsp;|&nbsp; <b>R</b> Régua &nbsp;|&nbsp; <b>O</b> Porta &nbsp;|&nbsp; <b>T</b> Instalação &nbsp;|&nbsp; <b>Espaço</b> Mover<br>
+      <b>Scroll</b> Zoom &nbsp;|&nbsp; <b>Del</b> Apagar &nbsp;|&nbsp; <b>Shift+clique / Shift+arrastar</b> selecionar várias<br>
+      <b>2× clique</b> Fechar polígono/traçado &nbsp;|&nbsp; <b>← →</b> Girar 90° &nbsp;|&nbsp; <b>M</b> Medidas &nbsp;|&nbsp; <b>Esc</b> Cancelar<br>
+      <b>Ctrl+Z</b> Desfazer &nbsp;|&nbsp; <b>Ctrl+Y</b> Refazer &nbsp;|&nbsp; <b>Ctrl+C</b> Duplicar &nbsp;|&nbsp; <b>Ctrl+S</b> Salvar
+    </div>
+  </div>
+
+  <div id="sidebar">
+    <div class="sb-section" id="sb-polygon">
+      <div class="sb-title">Forma Selecionada</div>
+      <div class="sb-empty" id="sb-empty">Selecione ou desenhe uma forma</div>
+      <div id="sb-form" style="display:none">
+        <div class="sb-row">
+          <label class="sb-label">Nome / Label</label>
+          <input class="sb-input" id="sb-label" type="text" placeholder="ex: Casa principal" oninput="updateSelected('label',this.value)">
+        </div>
+        <div class="sb-row">
+          <label class="sb-label">Categoria</label>
+          <select class="sb-select" id="sb-category" onchange="updateSelected('category',this.value);applyDefaultColor()">
+            <option value="construcao">Construção</option>
+            <option value="arvore">Árvore</option>
+            <option value="arvore_frutifera">Árvore Frutífera</option>
+            <option value="plantio">Plantio</option>
+          </select>
+        </div>
+        <div class="sb-row">
+          <label class="sb-label">Camada</label>
+          <select class="sb-select" id="sb-tab" onchange="updateSelected('tab',this.value)">
+            <option value="atual">Atual</option>
+            <option value="futuro">Futuro</option>
+          </select>
+        </div>
+        <div class="sb-row">
+          <label class="sb-label">Cor</label>
+          <div class="sb-row-inline">
+            <input class="sb-color" id="sb-color" type="color" oninput="updateSelected('color',this.value)">
+            <span class="sb-hint">Clique para personalizar</span>
+          </div>
+        </div>
+        <div class="sb-row" id="sb-circle-radius-row" style="display:none">
+          <label class="sb-label">Raio</label>
+          <div class="sb-row-inline">
+            <input class="sb-input" id="sb-radius" type="number" min="0.1" step="0.1" style="width:80px" oninput="updateCircleRadius(this.value)">
+            <span class="sb-hint">metros</span>
+          </div>
+          <div class="sb-hint" id="sb-diameter-hint"></div>
+        </div>
+        <div class="sb-row" style="margin-top:8px;padding-top:8px;border-top:1px solid #eef4ee">
+          <div class="sb-row-inline">
+            <input type="checkbox" id="sb-wall-on" onchange="toggleWall(this.checked)">
+            <label for="sb-wall-on" style="cursor:pointer;font-weight:600;color:#2a5a2a">Parede interna</label>
+          </div>
+          <div id="sb-wall-box" style="display:none;margin-top:6px">
+            <div class="sb-row">
+              <label class="sb-label">Espessura</label>
+              <div class="sb-row-inline">
+                <input class="sb-input" id="sb-wall-thickness" type="number" min="0.02" step="0.01" style="width:80px" oninput="updateWallThickness(this.value)">
+                <span class="sb-hint">metros (para dentro)</span>
+              </div>
+            </div>
+            <div class="sb-row" id="sb-wall-sides-row">
+              <label class="sb-label">Lados</label>
+              <div id="sb-wall-sides"></div>
+              <div class="sb-hint" id="sb-wall-half-hint" style="display:none">Meia parede só em formas de 4 lados.</div>
+              <div class="sb-row-inline" style="margin-top:5px">
+                <button class="sb-btn" onclick="setAllWallSides('full')">Todos</button>
+                <button class="sb-btn" onclick="setAllWallSides('none')">Nenhum</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="sb-row">
+          <label class="sb-label">Descrição / Notas</label>
+          <textarea class="sb-textarea" id="sb-description" placeholder="Dimensões, materiais, observações..." oninput="updateSelected('description',this.value)"></textarea>
+        </div>
+        <div class="sb-row" style="margin-top:10px">
+          <button class="sb-btn" id="btn-measures" onclick="toggleMeasures()">&#128207; Medidas: desligadas</button>
+          <div class="sb-hint" id="sb-measure-hint"></div>
+        </div>
+        <div class="sb-row" style="margin-top:6px">
+          <button class="sb-btn" id="sb-merge-btn" onclick="enterMergeMode()">&#8853; Fundir com outra forma</button>
+          <div class="sb-hint" id="sb-merge-hint" style="display:none;margin-top:3px;color:#2a7a3a">Clique na segunda forma para fundir</div>
+        </div>
+        <div class="sb-row" style="margin-top:6px">
+          <button class="sb-btn danger" onclick="deleteSelected()">&#128465; Apagar esta forma</button>
+        </div>
+      </div>
+      <div id="sb-ruler-form" style="display:none">
+        <div class="sb-row">
+          <label class="sb-label">Nome da régua</label>
+          <input class="sb-input" id="sb-ruler-label" type="text" placeholder="ex: Cerca até o poço" oninput="updateSelected('label',this.value)">
+        </div>
+        <div class="sb-row">
+          <label class="sb-label">Cor</label>
+          <div class="sb-row-inline">
+            <input class="sb-color" id="sb-ruler-color" type="color" oninput="updateSelected('color',this.value)">
+            <span class="sb-hint" id="sb-ruler-length">Comprimento: —</span>
+          </div>
+        </div>
+        <div class="sb-row">
+          <label class="sb-label">Descrição / Notas</label>
+          <textarea class="sb-textarea" id="sb-ruler-description" placeholder="Observações sobre esta medida..." oninput="updateSelected('description',this.value)"></textarea>
+        </div>
+        <div class="sb-hint">Camada <b>Réguas</b> — use o botão na barra superior para mostrar ou esconder todas.</div>
+        <div class="sb-row" style="margin-top:8px">
+          <button class="sb-btn danger" onclick="deleteSelected()">&#128465; Apagar esta régua</button>
+        </div>
+      </div>
+      <div id="sb-multi-form" style="display:none">
+        <div class="sb-row"><b id="sb-multi-count">-</b> selecionadas</div>
+        <div class="sb-row">
+          <label class="sb-label">Categoria (formas e círculos)</label>
+          <select class="sb-select" id="sb-multi-category" onchange="applyCategoryToSelection(this.value);this.value=''">
+            <option value="">Trocar categoria…</option>
+            <option value="construcao">Construção</option>
+            <option value="arvore">Árvore</option>
+            <option value="arvore_frutifera">Árvore Frutífera</option>
+            <option value="plantio">Plantio</option>
+          </select>
+        </div>
+        <div class="sb-row">
+          <label class="sb-label">Camada (formas, círculos e portas)</label>
+          <div class="sb-row-inline">
+            <button class="sb-btn" onclick="applyLayerToSelection('atual')">Atual</button>
+            <button class="sb-btn" onclick="applyLayerToSelection('futuro')">Futuro</button>
+          </div>
+        </div>
+        <div class="sb-hint">Arraste qualquer uma para mover todas &middot; <b>← →</b> giram o conjunto &middot; <b>Ctrl+C</b> duplica &middot; <b>Shift+clique</b> tira da seleção</div>
+        <div class="sb-row" style="margin-top:8px">
+          <button class="sb-btn danger" onclick="deleteSelection()">&#128465; Apagar todas</button>
+        </div>
+      </div>
+      <div id="sb-utility-form" style="display:none">
+        <div class="sb-row">
+          <label class="sb-label">Tipo</label>
+          <select class="sb-select" id="sb-utility-kind" onchange="setUtilityKind(this.value)">
+            <option value="agua">Água</option>
+            <option value="energia">Energia</option>
+            <option value="ar">Ar</option>
+          </select>
+        </div>
+        <div class="sb-row">
+          <label class="sb-label">Nome</label>
+          <input class="sb-input" id="sb-utility-label" type="text" placeholder="ex: ramal da horta" oninput="updateSelected('label',this.value)">
+        </div>
+        <div class="sb-row">
+          <label class="sb-label">Bitola / diâmetro</label>
+          <input class="sb-input" id="sb-utility-gauge" type="text" placeholder="ex: 25mm, 2,5mm²" oninput="updateSelected('gauge',this.value)">
+        </div>
+        <div class="sb-row">
+          <label class="sb-label">Cor</label>
+          <div class="sb-row-inline">
+            <input class="sb-color" id="sb-utility-color" type="color" oninput="updateSelected('color',this.value)">
+            <span class="sb-hint" id="sb-utility-length">Comprimento: —</span>
+          </div>
+        </div>
+        <div class="sb-row">
+          <label class="sb-label">Descrição / Notas</label>
+          <textarea class="sb-textarea" id="sb-utility-description" placeholder="Profundidade, material, observações..." oninput="updateSelected('description',this.value)"></textarea>
+        </div>
+        <div class="sb-hint">Arraste a linha para mover; os pontos amarelos ajustam o traçado.</div>
+        <div class="sb-row" style="margin-top:8px">
+          <button class="sb-btn danger" onclick="deleteSelected()">&#128465; Apagar esta instalação</button>
+        </div>
+      </div>
+      <div id="sb-door-form" style="display:none">
+        <div class="sb-row">
+          <label class="sb-label">Camada</label>
+          <select class="sb-select" id="sb-door-tab" onchange="updateSelected('tab',this.value)">
+            <option value="atual">Atual</option>
+            <option value="futuro">Futuro</option>
+          </select>
+        </div>
+        <div class="sb-row">
+          <label class="sb-label">Largura do vão</label>
+          <div class="sb-row-inline">
+            <input class="sb-input" id="sb-door-width" type="number" min="0.1" step="0.05" style="width:80px" oninput="updateDoorWidth(this.value)">
+            <span class="sb-hint">metros</span>
+          </div>
+        </div>
+        <div class="sb-row">
+          <label class="sb-label">Ângulo</label>
+          <div class="sb-row-inline">
+            <input class="sb-input" id="sb-door-angle" type="number" step="5" style="width:80px" oninput="updateDoorAngle(this.value)">
+            <span class="sb-hint">graus (0 = deitada)</span>
+          </div>
+        </div>
+        <div class="sb-row">
+          <label class="sb-label">Abertura</label>
+          <div class="sb-row-inline">
+            <button class="sb-btn" onclick="toggleDoorHinge()">&#8646; Dobradiça</button>
+            <button class="sb-btn" onclick="toggleDoorSwing()">&#8645; Lado</button>
+          </div>
+          <div class="sb-hint">O arco mostra o espaço que a folha ocupa ao abrir.</div>
+        </div>
+        <div class="sb-row">
+          <label class="sb-label">Cor</label>
+          <div class="sb-row-inline">
+            <input class="sb-color" id="sb-door-color" type="color" oninput="updateSelected('color',this.value)">
+            <span class="sb-hint">Clique para personalizar</span>
+          </div>
+        </div>
+        <div class="sb-row">
+          <label class="sb-label">Descrição / Notas</label>
+          <textarea class="sb-textarea" id="sb-door-description" placeholder="ex: porta da cozinha" oninput="updateSelected('description',this.value)"></textarea>
+        </div>
+        <div class="sb-hint">Arraste o meio para mover; as pontas giram e mudam a largura.</div>
+        <div class="sb-row" style="margin-top:8px">
+          <button class="sb-btn danger" onclick="deleteSelected()">&#128465; Apagar esta porta</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sb-section" id="sb-section-satelite">
+      <div class="sb-title">Satélite</div>
+      <div class="sb-row">
+        <div class="sb-row-inline">
+          <input type="checkbox" id="sat-visible" onchange="state.satellite.visible=this.checked;scheduleRender()">
+          <label for="sat-visible" style="cursor:pointer">Visível</label>
+        </div>
+      </div>
+      <div class="sb-row">
+        <label class="sb-label">Opacidade</label>
+        <input class="sb-range" type="range" id="sat-opacity" min="0" max="1" step="0.05" value="0.5"
+          oninput="state.satellite.opacity=parseFloat(this.value);scheduleRender()">
+      </div>
+      <button class="sb-btn" onclick="triggerSatellite()" style="margin-top:4px">&#128248; Carregar imagem (PNG/JPG...)</button>
+      <button class="sb-btn danger" id="sat-remove" style="margin-top:4px;display:none" onclick="removeSatellite()">&#10005; Remover satélite</button>
+    </div>
+
+    <div class="sb-section" id="sb-section-grade">
+      <div class="sb-title">Grade (10cm/célula)</div>
+      <div class="sb-row-inline">
+        <div>
+          <label class="sb-label">Colunas</label>
+          <input class="sb-input" id="grid-cols" type="number" value="400" min="10" max="6000" style="width:66px" oninput="updateGridHint()">
+        </div>
+        <div>
+          <label class="sb-label">Linhas</label>
+          <input class="sb-input" id="grid-rows" type="number" value="500" min="10" max="6000" style="width:66px" oninput="updateGridHint()">
+        </div>
+      </div>
+      <button class="sb-btn" onclick="applyGridSize()" style="margin-top:6px">Aplicar</button>
+      <div class="sb-hint" id="grid-size-hint">40.0m × 50.0m ≈ 2000m²</div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-title">Legenda</div>
+      <div id="legend-list"><div class="sb-empty">Nenhum polígono ainda</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CELL_M = 0.1;   // 10cm por célula
+const CELL_PX = 3;    // world pixels per cell
+const CELLS_PER_M = Math.round(1 / CELL_M);
+const MIN_ZOOM = 0.25, MAX_ZOOM = 14;
+
+// Terreno padrão: 40m × 50m (frente × lateral)
+const DEFAULT_COLS = 400, DEFAULT_ROWS = 500;
+// Tolerâncias em células (mantidas em medida real, não em número de células)
+const PICK_CELLS = Math.round(0.45 / CELL_M);       // ~45cm para clicar/encaixar
+const MIN_RADIUS_CELLS = Math.round(0.15 / CELL_M); // círculo mínimo: raio 15cm
+const MIN_RULER_CELLS = Math.round(0.3 / CELL_M);   // régua mínima: 30cm
+
+const CATEGORY_DEFAULTS = {
+  construcao: '#8B7355',
+  arvore: '#2D5A27',
+  arvore_frutifera: '#6B8E23',
+  plantio: '#4CAF50'
+};
+const CATEGORY_LABELS = {
+  construcao: 'Construção',
+  arvore: 'Árvore',
+  arvore_frutifera: 'Árvore Frutífera',
+  plantio: 'Plantio'
+};
+
+const state = {
+  gridCols: DEFAULT_COLS,
+  gridRows: DEFAULT_ROWS,
+  zoom: 1,
+  panX: 0,
+  panY: 0,
+  polygons: [],
+  circles: [],
+  rulers: [],
+  doors: [],
+  utilities: [],
+  tool: 'select',
+  utilityKind: 'agua',
+  doorAngle: 0,              // orientação da próxima porta, girada com as setas
+  drawing: { active: false, vertices: [], mouseCell: { x: 0, y: 0 }, circleStart: null, rulerStart: null, utilityPoints: [] },
+  selectedId: null,          // principal (o que a barra lateral edita)
+  selectedIds: [],           // tudo que está selecionado
+  marquee: { active: false, x0: 0, y0: 0, x1: 0, y1: 0, adicionando: false },
+  groupDrag: { active: false, startCell: null, snap: null, pushed: false },
+  drag: { active: false, startCell: null, startVertices: null, startCenter: null, pushed: false },
+  vertexDrag: { active: false, vertexIndex: null, startCell: null, startVertex: null, pushed: false },
+  radiusDrag: { active: false, circleId: null, pushed: false },
+  utilDrag: { active: false, id: null, vertexIndex: null, startCell: null, startPoints: null, pushed: false },
+  // arraste de segmento: vale para régua e porta
+  segDrag: { active: false, kind: null, id: null, endpoint: null, startCell: null, startA: null, startB: null, pushed: false },
+  mergeMode: false,
+  pan: { active: false, startMouse: null, startPan: null, prevTool: 'select' },
+  activeLayers: { atual: true, futuro: true, construcao: true, arvores: true, reguas: true, instalacoes: true },
+  satellite: { dataUrl: null, image: null, opacity: 0.5, visible: false },
+  dirty: false
+};
+</script>
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let dpr = window.devicePixelRatio || 1;
+
+function resizeCanvas() {
+  dpr = window.devicePixelRatio || 1;
+  const wrap = document.getElementById('canvas-wrap');
+  canvas.width = Math.floor(wrap.clientWidth * dpr);
+  canvas.height = Math.floor(wrap.clientHeight * dpr);
+  scheduleRender();
+}
+window.addEventListener('resize', resizeCanvas);
+
+function canvasPos(e) {
+  const r = canvas.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+
+function screenToWorld(sx, sy) {
+  return { x: (sx * dpr - state.panX) / state.zoom, y: (sy * dpr - state.panY) / state.zoom };
+}
+function worldToScreen(wx, wy) {
+  return { x: (wx * state.zoom + state.panX) / dpr, y: (wy * state.zoom + state.panY) / dpr };
+}
+function snapToGrid(wx, wy) {
+  return { x: Math.round(wx / CELL_PX), y: Math.round(wy / CELL_PX) };
+}
+function cellToWorld(cx, cy) {
+  return { x: cx * CELL_PX, y: cy * CELL_PX };
+}
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+// Pixels de tela por metro — base para decidir o que ainda é legível
+function pixelsPerMeter() { return state.zoom * CELL_PX / CELL_M; }
+
+function zoomAt(sx, sy, factor) {
+  const newZoom = clamp(state.zoom * factor, MIN_ZOOM, MAX_ZOOM);
+  const wx = (sx * dpr - state.panX) / state.zoom;
+  const wy = (sy * dpr - state.panY) / state.zoom;
+  state.panX = sx * dpr - wx * newZoom;
+  state.panY = sy * dpr - wy * newZoom;
+  state.zoom = newZoom;
+  scheduleRender();
+}
+
+function fitView() {
+  const wrap = document.getElementById('canvas-wrap');
+  const W = wrap.clientWidth, H = wrap.clientHeight;
+  const gW = state.gridCols * CELL_PX, gH = state.gridRows * CELL_PX;
+  const margin = 48;
+  state.zoom = clamp(Math.min((W - margin * 2) / gW, (H - margin * 2) / gH), MIN_ZOOM, MAX_ZOOM);
+  state.panX = (W * dpr - gW * state.zoom) / 2;
+  state.panY = (H * dpr - gH * state.zoom) / 2;
+  scheduleRender();
+}
+
+let rafPending = false;
+function scheduleRender() {
+  if (!rafPending) { rafPending = true; requestAnimationFrame(render); }
+}
+</script>
+<script>
+function render() {
+  rafPending = false;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.save();
+  ctx.translate(state.panX, state.panY);
+  ctx.scale(state.zoom, state.zoom);
+
+  drawBackground();
+  drawSatellite();
+  drawGridLines();
+  drawBorderLabels();
+  drawPolygons();
+  drawCircles();
+  drawUtilities();
+  drawDoors();
+  drawRulers();
+  drawDrawingPreview();
+  drawMarquee();
+
+  ctx.restore();
+  drawScaleIndicator();
+  updateCoordDisplay();
+}
+
+function drawSatellite() {
+  if (!state.satellite.visible || !state.satellite.image) return;
+  ctx.globalAlpha = state.satellite.opacity;
+  ctx.drawImage(state.satellite.image, 0, 0, state.gridCols * CELL_PX, state.gridRows * CELL_PX);
+  ctx.globalAlpha = 1;
+}
+
+function drawBackground() {
+  ctx.fillStyle = '#d4edda';
+  ctx.fillRect(0, 0, state.gridCols * CELL_PX, state.gridRows * CELL_PX);
+}
+
+function drawGridLines() {
+  const gW = state.gridCols * CELL_PX, gH = state.gridRows * CELL_PX;
+  const screenCell = CELL_PX * state.zoom; // pixels por célula de 10cm
+  let step = 1;                            // 10cm
+  if (screenCell < 1) step = 50;           // 5m
+  else if (screenCell < 2) step = 10;      // 1m
+  else if (screenCell < 4) step = 5;       // 50cm
+
+  const wrap = document.getElementById('canvas-wrap');
+  const cx0 = clamp(Math.floor(-state.panX / state.zoom / CELL_PX) - 1, 0, state.gridCols);
+  const cy0 = clamp(Math.floor(-state.panY / state.zoom / CELL_PX) - 1, 0, state.gridRows);
+  const cx1 = clamp(Math.ceil((wrap.clientWidth * dpr - state.panX) / state.zoom / CELL_PX) + 1, 0, state.gridCols);
+  const cy1 = clamp(Math.ceil((wrap.clientHeight * dpr - state.panY) / state.zoom / CELL_PX) + 1, 0, state.gridRows);
+
+  // Minor grid
+  ctx.beginPath();
+  ctx.strokeStyle = '#b7d9c2';
+  ctx.lineWidth = 0.5 / state.zoom;
+  for (let x = Math.floor(cx0 / step) * step; x <= cx1; x += step) {
+    ctx.moveTo(x * CELL_PX, cy0 * CELL_PX);
+    ctx.lineTo(x * CELL_PX, cy1 * CELL_PX);
+  }
+  for (let y = Math.floor(cy0 / step) * step; y <= cy1; y += step) {
+    ctx.moveTo(cx0 * CELL_PX, y * CELL_PX);
+    ctx.lineTo(cx1 * CELL_PX, y * CELL_PX);
+  }
+  ctx.stroke();
+
+  // Linhas reforçadas: a cada 1m e a cada 10m
+  const majorLines = (cells, color, width) => {
+    ctx.beginPath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width / state.zoom;
+    for (let x = Math.floor(cx0 / cells) * cells; x <= cx1; x += cells) {
+      ctx.moveTo(x * CELL_PX, cy0 * CELL_PX);
+      ctx.lineTo(x * CELL_PX, cy1 * CELL_PX);
+    }
+    for (let y = Math.floor(cy0 / cells) * cells; y <= cy1; y += cells) {
+      ctx.moveTo(cx0 * CELL_PX, y * CELL_PX);
+      ctx.lineTo(cx1 * CELL_PX, y * CELL_PX);
+    }
+    ctx.stroke();
+  };
+  if (screenCell * CELLS_PER_M >= 8) majorLines(CELLS_PER_M, '#9ec9b0', 1);
+  majorLines(CELLS_PER_M * 10, '#7fb894', 1.4);
+
+  // Border
+  ctx.strokeStyle = '#3a7a4a';
+  ctx.lineWidth = 2 / state.zoom;
+  ctx.setLineDash([]);
+  ctx.strokeRect(0, 0, gW, gH);
+}
+
+function drawBorderLabels() {
+  if (pixelsPerMeter() < 5) return;
+  const gW = state.gridCols * CELL_PX, gH = state.gridRows * CELL_PX;
+  const fs = clamp(10 / state.zoom, 5, 18);
+  ctx.save();
+  ctx.font = `${fs}px system-ui`;
+  ctx.fillStyle = '#2a5a2a';
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  ctx.fillText('Rua Adolfo Germano Rogge — frente (40m)', gW / 2, -4 / state.zoom);
+
+  ctx.textBaseline = 'top';
+  ctx.fillText('Vizinho Campo de Futebol — fundo (40m)', gW / 2, gH + 4 / state.zoom);
+
+  ctx.save();
+  ctx.translate(-10 / state.zoom, gH / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  ctx.fillText('Rua Nalim Sobrinho (50m)', 0, 0);
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(gW + 10 / state.zoom, gH / 2);
+  ctx.rotate(Math.PI / 2);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  ctx.fillText('Vizinho Chiquinho (50m)', 0, 0);
+  ctx.restore();
+
+  ctx.restore();
+}
+
+function getVisiblePolygons() {
+  const L = state.activeLayers;
+  return state.polygons.filter(p => {
+    if (L.atual && p.tab === 'atual') return true;
+    if (L.futuro && p.tab === 'futuro') return true;
+    if (L.construcao && p.category === 'construcao') return true;
+    if (L.arvores && (p.category === 'arvore' || p.category === 'arvore_frutifera')) return true;
+    return false;
+  });
+}
+
+function drawPolygons() {
+  const vis = getVisiblePolygons();
+  vis.filter(p => !isSelected(p.id)).forEach(p => drawPolygon(p, false));
+  vis.filter(p => isSelected(p.id)).forEach(p => drawPolygon(p, true));
+}
+
+function drawPolygon(poly, isSelected) {
+  if (poly.vertices.length < 2) return;
+  const isFuturo = poly.tab === 'futuro';
+  const color = poly.color || CATEGORY_DEFAULTS[poly.category] || '#4a8a5a';
+
+  ctx.beginPath();
+  const f = cellToWorld(poly.vertices[0].x, poly.vertices[0].y);
+  ctx.moveTo(f.x, f.y);
+  for (let i = 1; i < poly.vertices.length; i++) {
+    const p = cellToWorld(poly.vertices[i].x, poly.vertices[i].y);
+    ctx.lineTo(p.x, p.y);
+  }
+  ctx.closePath();
+
+  ctx.globalAlpha = isFuturo ? 0.28 : 0.52;
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  // Traço cheio no que existe hoje, tracejado no que é da camada Futuro
+  ctx.lineWidth = (isSelected ? 2.5 : 1.5) / state.zoom;
+  ctx.strokeStyle = isSelected ? '#FFD700' : color;
+  ctx.setLineDash(isFuturo ? [8 / state.zoom, 4 / state.zoom] : []);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Selection glow ring
+  if (isSelected) {
+    ctx.lineWidth = 4 / state.zoom;
+    ctx.strokeStyle = 'rgba(255,215,0,0.35)';
+    ctx.stroke();
+  }
+
+  drawPolygonWalls(poly);
+
+  // Label (only if zoom large enough)
+  if (poly.label && pixelsPerMeter() >= 13) {
+    const cx = poly.vertices.reduce((s, v) => s + v.x, 0) / poly.vertices.length * CELL_PX;
+    const cy = poly.vertices.reduce((s, v) => s + v.y, 0) / poly.vertices.length * CELL_PX;
+    const fs = clamp(10 / state.zoom, 4, 16);
+    ctx.font = `bold ${fs}px system-ui`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const tw = ctx.measureText(poly.label).width;
+    const pad = 3 / state.zoom;
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    ctx.fillRect(cx - tw / 2 - pad, cy - fs / 2 - pad * 0.5, tw + pad * 2, fs + pad);
+    ctx.fillStyle = '#1a3a1a';
+    ctx.fillText(poly.label, cx, cy);
+  }
+
+  if (poly.showMeasures) drawPolygonMeasures(poly);
+
+  if (isSelected && selecaoUnica() && poly.wall && poly.wall.enabled) drawSideNumbers(poly);
+
+  if (isSelected && selecaoUnica()) {
+    const HANDLE_R = 5 / state.zoom;
+    poly.vertices.forEach((v, i) => {
+      const w = cellToWorld(v.x, v.y);
+      ctx.beginPath();
+      ctx.arc(w.x, w.y, HANDLE_R, 0, Math.PI * 2);
+      const isDragging = state.vertexDrag.active && state.vertexDrag.vertexIndex === i;
+      ctx.fillStyle = isDragging ? '#FF4500' : '#FFD700';
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.5 / state.zoom;
+      ctx.fill();
+      ctx.stroke();
+    });
+  }
+}
+
+function getVisibleCircles() {
+  const L = state.activeLayers;
+  return state.circles.filter(c => {
+    if (L.atual && c.tab === 'atual') return true;
+    if (L.futuro && c.tab === 'futuro') return true;
+    if (L.construcao && c.category === 'construcao') return true;
+    if (L.arvores && (c.category === 'arvore' || c.category === 'arvore_frutifera')) return true;
+    return false;
+  });
+}
+
+function drawCircles() {
+  const vis = getVisibleCircles();
+  vis.filter(c => !isSelected(c.id)).forEach(c => drawCircle(c, false));
+  vis.filter(c => isSelected(c.id)).forEach(c => drawCircle(c, true));
+}
+
+function drawCircle(circle, isSelected) {
+  const cw = cellToWorld(circle.center.x, circle.center.y);
+  const r = circle.radius * CELL_PX;
+  if (r < 0.5) return;
+  const isFuturo = circle.tab === 'futuro';
+  const color = circle.color || CATEGORY_DEFAULTS[circle.category] || '#4a8a5a';
+
+  ctx.beginPath();
+  ctx.arc(cw.x, cw.y, r, 0, Math.PI * 2);
+  ctx.globalAlpha = isFuturo ? 0.28 : 0.52;
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  ctx.lineWidth = (isSelected ? 2.5 : 1.5) / state.zoom;
+  ctx.strokeStyle = isSelected ? '#FFD700' : color;
+  ctx.setLineDash(isFuturo ? [8 / state.zoom, 4 / state.zoom] : []);
+  ctx.beginPath();
+  ctx.arc(cw.x, cw.y, r, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  if (isSelected) {
+    ctx.beginPath();
+    ctx.arc(cw.x, cw.y, r, 0, Math.PI * 2);
+    ctx.lineWidth = 4 / state.zoom;
+    ctx.strokeStyle = 'rgba(255,215,0,0.35)';
+    ctx.stroke();
+
+    const HANDLE_R = 5 / state.zoom;
+    if (selecaoUnica()) [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx, dy]) => {
+      ctx.beginPath();
+      ctx.arc(cw.x + dx * r, cw.y + dy * r, HANDLE_R, 0, Math.PI * 2);
+      ctx.fillStyle = state.radiusDrag.active && state.radiusDrag.circleId === circle.id ? '#FF4500' : '#FFD700';
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.5 / state.zoom;
+      ctx.fill();
+      ctx.stroke();
+    });
+  }
+
+  drawCircleWall(circle);
+
+  if (circle.label && pixelsPerMeter() >= 13) {
+    const fs = clamp(10 / state.zoom, 4, 16);
+    ctx.font = `bold ${fs}px system-ui`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const tw = ctx.measureText(circle.label).width;
+    const pad = 3 / state.zoom;
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    ctx.fillRect(cw.x - tw / 2 - pad, cw.y - fs / 2 - pad * 0.5, tw + pad * 2, fs + pad);
+    ctx.fillStyle = '#1a3a1a';
+    ctx.fillText(circle.label, cw.x, cw.y);
+  }
+
+  if (circle.showMeasures) drawCircleMeasures(circle);
+}
+
+// ── MEDIDAS SOBRE A FORMA ──
+// Comprimento de cada lado (m) ao longo da aresta + área total (m²) no centro.
+function drawPolygonMeasures(poly) {
+  if (poly.vertices.length < 2 || pixelsPerMeter() < 10) return;
+  const n = poly.vertices.length;
+  const fs = clamp(9 / state.zoom, 4, 14);
+  const cx = poly.vertices.reduce((s, v) => s + v.x, 0) / n * CELL_PX;
+  const cy = poly.vertices.reduce((s, v) => s + v.y, 0) / n * CELL_PX;
+
+  ctx.save();
+  ctx.font = `${fs}px system-ui`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  for (let i = 0; i < n; i++) {
+    const a = poly.vertices[i], b = poly.vertices[(i + 1) % n];
+    const lenM = Math.hypot(b.x - a.x, b.y - a.y) * CELL_M;
+    if (lenM < 0.05) continue;
+    const A = cellToWorld(a.x, a.y), B = cellToWorld(b.x, b.y);
+    const txt = formatMeters(lenM);
+    // Skip labels that would not fit along their own edge
+    if (ctx.measureText(txt).width > Math.hypot(B.x - A.x, B.y - A.y) * 0.95) continue;
+
+    let ang = Math.atan2(B.y - A.y, B.x - A.x);
+    if (ang > Math.PI / 2 || ang < -Math.PI / 2) ang += Math.PI; // keep text upright
+    // Perpendicular offset, pushed away from the centroid (outside the shape)
+    const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
+    const len = Math.hypot(B.x - A.x, B.y - A.y) || 1;
+    let nx = -(B.y - A.y) / len, ny = (B.x - A.x) / len;
+    if ((mx - cx) * nx + (my - cy) * ny < 0) { nx = -nx; ny = -ny; }
+    const off = fs * 0.8;
+    drawMeasureText(txt, mx + nx * off, my + ny * off, fs, ang);
+  }
+
+  const hasLabel = poly.label && pixelsPerMeter() >= 13;
+  drawMeasureText(formatArea(polygonAreaM2(poly.vertices)), cx, hasLabel ? cy + fs * 1.6 : cy, fs, 0);
+  ctx.restore();
+}
+
+function drawCircleMeasures(circle) {
+  if (pixelsPerMeter() < 10) return;
+  const cw = cellToWorld(circle.center.x, circle.center.y);
+  const fs = clamp(9 / state.zoom, 4, 14);
+  ctx.save();
+  ctx.font = `${fs}px system-ui`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const hasLabel = circle.label && pixelsPerMeter() >= 13;
+  const base = hasLabel ? cw.y + fs * 1.6 : cw.y - fs * 0.7;
+  drawMeasureText(`Ø ${formatMeters(circle.radius * 2 * CELL_M)}`, cw.x, base, fs, 0);
+  drawMeasureText(formatArea(circleAreaM2(circle.radius)), cw.x, base + fs * 1.4, fs, 0);
+  ctx.restore();
+}
+
+function drawMeasureText(txt, x, y, fs, angle, textColor) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (angle) ctx.rotate(angle);
+  const tw = ctx.measureText(txt).width;
+  const pad = 2.5 / state.zoom;
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.fillRect(-tw / 2 - pad, -fs / 2 - pad * 0.5, tw + pad * 2, fs + pad);
+  ctx.fillStyle = textColor || '#1a3a1a';
+  ctx.fillText(txt, 0, 0);
+  ctx.restore();
+}
+
+// ── PAREDES ──
+// Um quadrilátero por lado, deslocado para dentro. Em cantos de 90° os
+// quadriláteros se sobrepõem e formam o canto certo.
+function drawPolygonWalls(poly) {
+  const w = poly.wall;
+  if (!w || !w.enabled || !(w.thickness > 0) || poly.vertices.length < 2) return;
+  const modes = wallSidesFor(poly);
+  const n = poly.vertices.length;
+  ctx.save();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = wallColor(poly);
+  for (let i = 0; i < n; i++) {
+    const mode = modes[i];
+    if (mode === 'none') continue;
+    const t = w.thickness * (mode === 'half' ? 0.5 : 1);
+    if (!(t > 0)) continue;
+    const a = poly.vertices[i], b = poly.vertices[(i + 1) % n];
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const len = Math.hypot(dx, dy);
+    if (len < 1e-6) continue;
+    // normal para dentro da forma
+    let nx = -dy / len, ny = dx / len;
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    if (!pointInPolygon(mx + nx * 0.01, my + ny * 0.01, poly.vertices)) { nx = -nx; ny = -ny; }
+    const A = cellToWorld(a.x, a.y), B = cellToWorld(b.x, b.y);
+    const ox = nx * t * CELL_PX, oy = ny * t * CELL_PX;
+    ctx.beginPath();
+    ctx.moveTo(A.x, A.y);
+    ctx.lineTo(B.x, B.y);
+    ctx.lineTo(B.x + ox, B.y + oy);
+    ctx.lineTo(A.x + ox, A.y + oy);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawCircleWall(circle) {
+  const w = circle.wall;
+  if (!w || !w.enabled || !(w.thickness > 0)) return;
+  const r = circle.radius * CELL_PX;
+  const t = Math.min(w.thickness * CELL_PX, r);
+  if (r <= 0 || t <= 0) return;
+  const cw = cellToWorld(circle.center.x, circle.center.y);
+  ctx.save();
+  ctx.globalAlpha = 1;
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.arc(cw.x, cw.y, r - t / 2, 0, Math.PI * 2);
+  ctx.lineWidth = t;
+  ctx.strokeStyle = wallColor(circle);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// Numera os lados da forma selecionada para casar com a lista da barra lateral
+function drawSideNumbers(poly) {
+  if (pixelsPerMeter() < 10) return;
+  const n = poly.vertices.length;
+  const cx = poly.vertices.reduce((s, v) => s + v.x, 0) / n;
+  const cy = poly.vertices.reduce((s, v) => s + v.y, 0) / n;
+  const fs = clamp(9 / state.zoom, 4, 14);
+  ctx.save();
+  ctx.font = `bold ${fs}px system-ui`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let i = 0; i < n; i++) {
+    const a = poly.vertices[i], b = poly.vertices[(i + 1) % n];
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    const ux = cx - mx, uy = cy - my;
+    const ul = Math.hypot(ux, uy) || 1;
+    const p = cellToWorld(mx + (ux / ul) * 2.5, my + (uy / ul) * 2.5);
+    drawMeasureText(String(i + 1), p.x, p.y, fs, 0, '#b45309');
+  }
+  ctx.restore();
+}
+
+// ── INSTALAÇÕES ──
+function drawUtilities() {
+  const vis = getVisibleUtilities();
+  vis.filter(u => !isSelected(u.id)).forEach(u => drawUtility(u, false));
+  vis.filter(u => isSelected(u.id)).forEach(u => drawUtility(u, true));
+}
+
+// Copia a polilinha deslocada para um dos lados; nos cantos usa a bissetriz
+// para a borda acompanhar a curva sem se estreitar.
+function offsetPolyline(pts, d) {
+  const n = pts.length;
+  const normais = [];
+  for (let i = 1; i < n; i++) {
+    const dx = pts[i].x - pts[i - 1].x, dy = pts[i].y - pts[i - 1].y;
+    const l = Math.hypot(dx, dy) || 1;
+    normais.push({ x: -dy / l, y: dx / l });
+  }
+  if (!normais.length) return pts.map(p => ({ x: p.x, y: p.y }));
+  return pts.map((p, i) => {
+    let nx, ny, escala = 1;
+    if (i === 0) { nx = normais[0].x; ny = normais[0].y; }
+    else if (i === n - 1) { nx = normais[n - 2].x; ny = normais[n - 2].y; }
+    else {
+      const a = normais[i - 1], b = normais[i];
+      nx = a.x + b.x; ny = a.y + b.y;
+      const l = Math.hypot(nx, ny);
+      if (l < 1e-6) { nx = b.x; ny = b.y; }
+      else {
+        nx /= l; ny /= l;
+        const cos = Math.sqrt(Math.max(0.16, (1 + (a.x * b.x + a.y * b.y)) / 2));
+        escala = Math.min(2.5, 1 / cos);
+      }
+    }
+    return { x: p.x + nx * d * escala, y: p.y + ny * d * escala };
+  });
+}
+
+function drawUtility(util, isSelected) {
+  const pts = util.points;
+  if (!pts || pts.length < 2) return;
+  const info = utilityKindInfo(util.kind);
+  const color = util.color || info.color;
+  const w = pts.map(p => cellToWorld(p.x, p.y));
+
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  // Seleção: borda dos dois lados do conduíte, deixando o traço (cor e tipo) à mostra
+  if (isSelected) {
+    const afast = 3.2 / state.zoom;
+    ctx.setLineDash([]);
+    ctx.strokeStyle = '#2a7a3a';
+    ctx.lineWidth = 1.2 / state.zoom;
+    [afast, -afast].forEach(off => {
+      const lado = offsetPolyline(w, off);
+      ctx.beginPath();
+      ctx.moveTo(lado[0].x, lado[0].y);
+      for (let i = 1; i < lado.length; i++) ctx.lineTo(lado[i].x, lado[i].y);
+      ctx.stroke();
+    });
+  }
+
+  ctx.beginPath();
+  ctx.moveTo(w[0].x, w[0].y);
+  for (let i = 1; i < w.length; i++) ctx.lineTo(w[i].x, w[i].y);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.2 / state.zoom;
+  ctx.setLineDash(info.dash.map(v => v / state.zoom));
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // pontas do traçado
+  [w[0], w[w.length - 1]].forEach(p => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 2.6 / state.zoom, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  });
+
+  if (isSelected && selecaoUnica()) {
+    const HANDLE_R = 4.5 / state.zoom;
+    w.forEach((p, i) => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, HANDLE_R, 0, Math.PI * 2);
+      const arrastando = state.utilDrag.active && state.utilDrag.id === util.id && state.utilDrag.vertexIndex === i;
+      ctx.fillStyle = arrastando ? '#FF4500' : '#FFD700';
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.5 / state.zoom;
+      ctx.fill();
+      ctx.stroke();
+    });
+  }
+
+  // nome/bitola sobre o trecho mais longo
+  const texto = [util.label, util.gauge].filter(Boolean).join(' · ');
+  if (texto && pixelsPerMeter() >= 7) {
+    let melhor = 0, melhorLen = -1;
+    for (let i = 1; i < w.length; i++) {
+      const l = Math.hypot(w[i].x - w[i - 1].x, w[i].y - w[i - 1].y);
+      if (l > melhorLen) { melhorLen = l; melhor = i; }
+    }
+    const A = w[melhor - 1], B = w[melhor];
+    const fs = clamp(9 / state.zoom, 4, 14);
+    ctx.font = `${fs}px system-ui`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (ctx.measureText(texto).width <= melhorLen * 1.1) {
+      let ang = Math.atan2(B.y - A.y, B.x - A.x);
+      if (ang > Math.PI / 2 || ang < -Math.PI / 2) ang += Math.PI;
+      const upx = Math.sin(ang), upy = -Math.cos(ang);
+      drawMeasureText(texto, (A.x + B.x) / 2 + upx * fs, (A.y + B.y) / 2 + upy * fs, fs, ang, color);
+    }
+  }
+  ctx.restore();
+}
+
+// ── PORTAS ──
+// Duas linhas serifadas ("II"): uma haste em cada batente, com serifas nas
+// pontas; o vão entre as hastes é a largura da porta.
+function drawDoors() {
+  const vis = getVisibleDoors();
+  vis.filter(d => !isSelected(d.id)).forEach(d => drawDoor(d, false));
+  vis.filter(d => isSelected(d.id)).forEach(d => drawDoor(d, true));
+}
+
+function drawDoor(door, isSelected) {
+  const A = cellToWorld(door.a.x, door.a.y), B = cellToWorld(door.b.x, door.b.y);
+  const len = Math.hypot(B.x - A.x, B.y - A.y);
+  if (len < 0.5) return;
+  const ux = (B.x - A.x) / len, uy = (B.y - A.y) / len;
+  const nx = -uy, ny = ux;
+  const jamb = clamp(len * 0.3, 1.5 * CELL_PX, 5 * CELL_PX); // haste de 15cm a 50cm
+  const serif = jamb * 0.5;
+
+  ctx.save();
+  ctx.setLineDash([]);
+  ctx.lineCap = 'butt';
+
+  if (isSelected) { // marca o vão da porta selecionada
+    ctx.beginPath();
+    ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y);
+    ctx.strokeStyle = 'rgba(255,215,0,0.6)';
+    ctx.lineWidth = 3 / state.zoom;
+    ctx.stroke();
+  }
+
+  ctx.strokeStyle = door.color || DOOR_COLOR;
+  ctx.lineWidth = (isSelected ? 2.4 : 1.8) / state.zoom;
+  ctx.beginPath();
+  [A, B].forEach(P => {
+    const x0 = P.x + nx * jamb / 2, y0 = P.y + ny * jamb / 2;
+    const x1 = P.x - nx * jamb / 2, y1 = P.y - ny * jamb / 2;
+    ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
+    ctx.moveTo(x0 - ux * serif / 2, y0 - uy * serif / 2);
+    ctx.lineTo(x0 + ux * serif / 2, y0 + uy * serif / 2);
+    ctx.moveTo(x1 - ux * serif / 2, y1 - uy * serif / 2);
+    ctx.lineTo(x1 + ux * serif / 2, y1 + uy * serif / 2);
+  });
+  ctx.stroke();
+
+  // Arco de abertura: folha a 90° e o quarto de círculo do vão
+  const sw = doorSwingGeometry({ a: door.a, b: door.b, hinge: door.hinge, swing: door.swing });
+  if (sw) {
+    const H = cellToWorld(sw.dobradica.x, sw.dobradica.y);
+    const F = cellToWorld(sw.aberta.x, sw.aberta.y);
+    const raio = sw.raio * CELL_PX;
+    ctx.globalAlpha = 0.6;
+    ctx.lineWidth = 1.2 / state.zoom;
+    ctx.beginPath();
+    ctx.arc(H.x, H.y, raio, sw.anguloFechada, sw.anguloAberta, sw.lado < 0);
+    ctx.stroke();
+    ctx.beginPath();          // a folha da porta
+    ctx.moveTo(H.x, H.y);
+    ctx.lineTo(F.x, F.y);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  if (isSelected && selecaoUnica()) {
+    const HANDLE_R = 5 / state.zoom;
+    [A, B].forEach(P => {
+      ctx.beginPath();
+      ctx.arc(P.x, P.y, HANDLE_R, 0, Math.PI * 2);
+      ctx.fillStyle = '#FFD700';
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.5 / state.zoom;
+      ctx.fill();
+      ctx.stroke();
+    });
+  }
+  ctx.restore();
+}
+
+// ── RÉGUAS ──
+function drawRulers() {
+  if (!state.activeLayers.reguas) return;
+  state.rulers.filter(r => !isSelected(r.id)).forEach(r => drawRuler(r, false));
+  state.rulers.filter(r => isSelected(r.id)).forEach(r => drawRuler(r, true));
+}
+
+function drawRuler(r, isSelected) {
+  const A = cellToWorld(r.a.x, r.a.y), B = cellToWorld(r.b.x, r.b.y);
+  const len = Math.hypot(B.x - A.x, B.y - A.y);
+  if (len < 0.5) return;
+  const color = r.color || RULER_COLOR;
+  const ux = (B.x - A.x) / len, uy = (B.y - A.y) / len;   // direção
+  const nx = -uy, ny = ux;                                 // normal
+
+  ctx.save();
+  ctx.setLineDash([]);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = (isSelected ? 2.5 : 1.8) / state.zoom;
+
+  // Linha + travessões nas pontas
+  const cap = 5 / state.zoom;
+  ctx.beginPath();
+  ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y);
+  ctx.moveTo(A.x + nx * cap, A.y + ny * cap); ctx.lineTo(A.x - nx * cap, A.y - ny * cap);
+  ctx.moveTo(B.x + nx * cap, B.y + ny * cap); ctx.lineTo(B.x - nx * cap, B.y - ny * cap);
+  ctx.stroke();
+
+  // Marcas de 1 metro, quando há espaço na tela
+  const meterPx = pixelsPerMeter();
+  if (meterPx >= 9) {
+    const stepW = CELL_PX * CELLS_PER_M;
+    const tick = 3.5 / state.zoom;
+    ctx.lineWidth = 1 / state.zoom;
+    ctx.beginPath();
+    for (let d = stepW; d < len - 0.01; d += stepW) {
+      const px = A.x + ux * d, py = A.y + uy * d;
+      ctx.moveTo(px, py); ctx.lineTo(px + nx * tick, py + ny * tick);
+    }
+    ctx.stroke();
+  }
+
+  if (isSelected && selecaoUnica()) {
+    const HANDLE_R = 5 / state.zoom;
+    [A, B].forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, HANDLE_R, 0, Math.PI * 2);
+      ctx.fillStyle = '#FFD700';
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.5 / state.zoom;
+      ctx.fill();
+      ctx.stroke();
+    });
+  }
+
+  // Nome + distância sobre a linha
+  if (pixelsPerMeter() >= 7) {
+    const fs = clamp(9 / state.zoom, 4, 14);
+    ctx.font = `${fs}px system-ui`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const dist = formatMeters(rulerLengthM(r));
+    const txt = r.label ? `${r.label}: ${dist}` : dist;
+    let ang = Math.atan2(B.y - A.y, B.x - A.x);
+    if (ang > Math.PI / 2 || ang < -Math.PI / 2) ang += Math.PI; // texto sempre legível
+    const upx = Math.sin(ang), upy = -Math.cos(ang);
+    const off = fs;
+    drawMeasureText(txt, (A.x + B.x) / 2 + upx * off, (A.y + B.y) / 2 + upy * off, fs, ang, color);
+  }
+  ctx.restore();
+}
+
+function drawDrawingPreview() {
+  const d = state.drawing;
+  const snapDot = (cx, cy, color) => {
+    const w = cellToWorld(cx, cy);
+    ctx.fillStyle = color;
+    ctx.fillRect(w.x - 3 / state.zoom, w.y - 3 / state.zoom, 6 / state.zoom, 6 / state.zoom);
+  };
+
+  if (state.tool === 'utility') {
+    const info = utilityKindInfo(state.utilityKind);
+    const pts = d.utilityPoints;
+    snapDot(d.mouseCell.x, d.mouseCell.y, info.color);
+    if (pts.length) {
+      ctx.save();
+      ctx.beginPath();
+      const f = cellToWorld(pts[0].x, pts[0].y);
+      ctx.moveTo(f.x, f.y);
+      for (let i = 1; i < pts.length; i++) {
+        const p = cellToWorld(pts[i].x, pts[i].y);
+        ctx.lineTo(p.x, p.y);
+      }
+      const m = cellToWorld(d.mouseCell.x, d.mouseCell.y);
+      ctx.lineTo(m.x, m.y);
+      ctx.strokeStyle = info.color;
+      ctx.lineWidth = 2.2 / state.zoom;
+      ctx.setLineDash([4 / state.zoom, 3 / state.zoom]);
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+      ctx.setLineDash([]);
+      pts.forEach(p => {
+        const q = cellToWorld(p.x, p.y);
+        ctx.beginPath();
+        ctx.arc(q.x, q.y, 3 / state.zoom, 0, Math.PI * 2);
+        ctx.fillStyle = info.color;
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+    return;
+  }
+
+  if (state.tool === 'door') {
+    ctx.globalAlpha = 0.55;
+    drawDoor(doorEndpointsAt(d.mouseCell), false);
+    ctx.globalAlpha = 1;
+    return;
+  }
+
+  if (state.tool === 'ruler') {
+    snapDot(d.mouseCell.x, d.mouseCell.y, d.rulerStart ? 'rgba(194,65,12,0.9)' : 'rgba(194,65,12,0.55)');
+    if (d.rulerStart) drawRuler({ a: d.rulerStart, b: d.mouseCell, color: RULER_COLOR }, false);
+    return;
+  }
+
+  if (state.tool === 'drawCircle') {
+    snapDot(d.mouseCell.x, d.mouseCell.y, d.circleStart ? 'rgba(42,122,58,0.85)' : 'rgba(42,122,58,0.55)');
+    if (d.circleStart) {
+      const A = cellToWorld(d.circleStart.x, d.circleStart.y);
+      const B = cellToWorld(d.mouseCell.x, d.mouseCell.y);
+      const radius = Math.hypot(d.mouseCell.x - d.circleStart.x, d.mouseCell.y - d.circleStart.y) / 2 * CELL_PX;
+      const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
+      ctx.beginPath();
+      ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y);
+      ctx.strokeStyle = '#e05020';
+      ctx.lineWidth = 1.5 / state.zoom;
+      ctx.setLineDash([4 / state.zoom, 3 / state.zoom]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (radius > 0.5) {
+        ctx.beginPath();
+        ctx.arc(mx, my, radius, 0, Math.PI * 2);
+        ctx.globalAlpha = 0.25;
+        ctx.fillStyle = '#2a7a3a';
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = '#2a7a3a';
+        ctx.lineWidth = 1.5 / state.zoom;
+        ctx.setLineDash([4 / state.zoom, 3 / state.zoom]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.beginPath();
+      ctx.arc(A.x, A.y, 4 / state.zoom, 0, Math.PI * 2);
+      ctx.fillStyle = '#e05020';
+      ctx.fill();
+    }
+    return;
+  }
+
+  if (!d.active) {
+    if (state.tool === 'draw') snapDot(d.mouseCell.x, d.mouseCell.y, 'rgba(42,122,58,0.55)');
+    return;
+  }
+
+  if (d.vertices.length > 0) {
+    ctx.beginPath();
+    const f = cellToWorld(d.vertices[0].x, d.vertices[0].y);
+    ctx.moveTo(f.x, f.y);
+    for (let i = 1; i < d.vertices.length; i++) {
+      const p = cellToWorld(d.vertices[i].x, d.vertices[i].y);
+      ctx.lineTo(p.x, p.y);
+    }
+    const m = cellToWorld(d.mouseCell.x, d.mouseCell.y);
+    ctx.lineTo(m.x, m.y);
+    ctx.strokeStyle = '#2a7a3a';
+    ctx.lineWidth = 1.5 / state.zoom;
+    ctx.setLineDash([4 / state.zoom, 3 / state.zoom]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    d.vertices.forEach((v, i) => {
+      const p = cellToWorld(v.x, v.y);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 4 / state.zoom, 0, Math.PI * 2);
+      ctx.fillStyle = i === 0 ? '#e05020' : '#2a7a3a';
+      ctx.fill();
+    });
+
+    // Close indicator
+    if (d.vertices.length >= 3) {
+      const dist = Math.hypot(d.mouseCell.x - d.vertices[0].x, d.mouseCell.y - d.vertices[0].y);
+      if (dist <= PICK_CELLS) {
+        const p = cellToWorld(d.vertices[0].x, d.vertices[0].y);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 9 / state.zoom, 0, Math.PI * 2);
+        ctx.strokeStyle = '#e05020';
+        ctx.lineWidth = 1.5 / state.zoom;
+        ctx.stroke();
+      }
+    }
+  }
+
+  snapDot(d.mouseCell.x, d.mouseCell.y, 'rgba(42,122,58,0.85)');
+}
+
+function drawMarquee() {
+  const m = state.marquee;
+  if (!m.active) return;
+  const A = cellToWorld(m.x0, m.y0), B = cellToWorld(m.x1, m.y1);
+  ctx.save();
+  ctx.fillStyle = 'rgba(42,122,58,0.12)';
+  ctx.fillRect(A.x, A.y, B.x - A.x, B.y - A.y);
+  ctx.strokeStyle = '#2a7a3a';
+  ctx.lineWidth = 1.2 / state.zoom;
+  ctx.setLineDash([5 / state.zoom, 4 / state.zoom]);
+  ctx.strokeRect(A.x, A.y, B.x - A.x, B.y - A.y);
+  ctx.restore();
+}
+
+function drawScaleIndicator() {
+  const pixPerMeter = pixelsPerMeter() * dpr;
+  const nm = niceNumber(110 / pixPerMeter);
+  const barPx = nm * pixPerMeter / dpr;
+  const x = 14, y = canvas.height / dpr - 14;
+
+  ctx.fillStyle = 'rgba(255,255,255,0.88)';
+  ctx.fillRect(x - 5, y - 18, barPx + 10, 22);
+  ctx.strokeStyle = '#2a5a2a';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(x, y); ctx.lineTo(x + barPx, y);
+  ctx.moveTo(x, y - 6); ctx.lineTo(x, y + 3);
+  ctx.moveTo(x + barPx, y - 6); ctx.lineTo(x + barPx, y + 3);
+  ctx.stroke();
+  ctx.font = '10px system-ui';
+  ctx.fillStyle = '#2a5a2a';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  const lbl = nm >= 1 ? `${nm}m` : `${Math.round(nm * 100)}cm`;
+  ctx.fillText(lbl, x + barPx / 2, y - 1);
+}
+
+function niceNumber(v) {
+  for (const n of [0.1, 0.2, 0.5, 1, 2, 3, 5, 10, 15, 20, 30, 50, 100, 200]) if (n >= v) return n;
+  return 200;
+}
+
+let _lastMouse = { x: 0, y: 0 };
+function updateCoordDisplay() {
+  const w = screenToWorld(_lastMouse.x, _lastMouse.y);
+  const c = snapToGrid(w.x, w.y);
+  const mx = (c.x * CELL_M).toFixed(1), my = (c.y * CELL_M).toFixed(1);
+  document.getElementById('coord-display').textContent = `x:${mx}m y:${my}m | ${state.zoom.toFixed(1)}×`;
+}
+</script>
+<script>
+function pointInPolygon(px, py, verts) {
+  let inside = false;
+  const n = verts.length;
+  for (let i = 0, j = n - 1; i < n; j = i++) {
+    const xi = verts[i].x, yi = verts[i].y, xj = verts[j].x, yj = verts[j].y;
+    if (((yi > py) !== (yj > py)) && px < ((xj - xi) * (py - yi) / (yj - yi) + xi)) inside = !inside;
+  }
+  return inside;
+}
+
+// Tolerância de clique convertida de pixels de tela para células
+function cellTolerance(px) {
+  return Math.max(0.6, px * dpr / (state.zoom * CELL_PX));
+}
+
+function distPointToSegment(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay;
+  const l2 = dx * dx + dy * dy;
+  if (l2 === 0) return Math.hypot(px - ax, py - ay);
+  const t = clamp(((px - ax) * dx + (py - ay) * dy) / l2, 0, 1);
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
+
+// Distância até a borda da forma — é o que torna clicável uma forma achatada
+// (lado de 0cm, ou seja, área zero), onde o teste de "ponto dentro" nunca acerta.
+function distToPolygonEdges(px, py, verts) {
+  if (!verts || !verts.length) return Infinity;
+  if (verts.length === 1) return Math.hypot(px - verts[0].x, py - verts[0].y);
+  let best = Infinity;
+  for (let i = 0; i < verts.length; i++) {
+    const a = verts[i], b = verts[(i + 1) % verts.length];
+    best = Math.min(best, distPointToSegment(px, py, a.x, a.y, b.x, b.y));
+  }
+  return best;
+}
+
+function polygonHitTest(cx, cy) {
+  const vis = getVisiblePolygons();
+  for (let i = vis.length - 1; i >= 0; i--) {
+    const p = vis[i];
+    if (p.vertices.length >= 3 && pointInPolygon(cx, cy, p.vertices)) return p;
+  }
+  // Nenhuma área preenchida sob o cursor: aceita o clique na borda
+  const tol = cellTolerance(6);
+  for (let i = vis.length - 1; i >= 0; i--) {
+    if (distToPolygonEdges(cx, cy, vis[i].vertices) <= tol) return vis[i];
+  }
+  return null;
+}
+
+function circleHitTest(cx, cy) {
+  const L = state.activeLayers;
+  const vis = state.circles.filter(c => {
+    if (L.atual && c.tab === 'atual') return true;
+    if (L.futuro && c.tab === 'futuro') return true;
+    if (L.construcao && c.category === 'construcao') return true;
+    if (L.arvores && (c.category === 'arvore' || c.category === 'arvore_frutifera')) return true;
+    return false;
+  });
+  for (let i = vis.length - 1; i >= 0; i--) {
+    const c = vis[i];
+    if (Math.hypot(cx - c.center.x, cy - c.center.y) <= c.radius + cellTolerance(6)) return c;
+  }
+  return null;
+}
+
+function findShapeById(id) {
+  if (!id) return null;
+  const poly = state.polygons.find(p => p.id === id);
+  if (poly) return { type: 'polygon', shape: poly };
+  const circ = state.circles.find(c => c.id === id);
+  if (circ) return { type: 'circle', shape: circ };
+  const rul = state.rulers.find(r => r.id === id);
+  if (rul) return { type: 'ruler', shape: rul };
+  const porta = state.doors.find(d => d.id === id);
+  if (porta) return { type: 'door', shape: porta };
+  const inst = state.utilities.find(u => u.id === id);
+  if (inst) return { type: 'utility', shape: inst };
+  return null;
+}
+
+function findSelected() { return findShapeById(state.selectedId); }
+</script>
+<script>
+// ── SELEÇÃO (simples e múltipla) ──
+// state.selectedIds guarda tudo que está selecionado; state.selectedId é o
+// principal (o que a barra lateral edita quando há só um).
+function isSelected(id) {
+  return state.selectedIds.indexOf(id) !== -1;
+}
+
+function selecaoUnica() {
+  return state.selectedIds.length === 1;
+}
+
+function selectOnly(id) {
+  state.selectedIds = id ? [id] : [];
+  state.selectedId = id || null;
+}
+
+function toggleSelection(id) {
+  const i = state.selectedIds.indexOf(id);
+  if (i === -1) {
+    state.selectedIds.push(id);
+    state.selectedId = id;
+  } else {
+    state.selectedIds.splice(i, 1);
+    if (state.selectedId === id) state.selectedId = state.selectedIds[state.selectedIds.length - 1] || null;
+  }
+}
+
+function clearSelection() {
+  state.selectedIds = [];
+  state.selectedId = null;
+}
+
+// Tira uma forma apagada da seleção, promovendo outra a principal
+function forgetSelection(id) {
+  const i = state.selectedIds.indexOf(id);
+  if (i !== -1) state.selectedIds.splice(i, 1);
+  if (state.selectedId === id) {
+    state.selectedId = state.selectedIds[state.selectedIds.length - 1] || null;
+    renderSidebar();
+  }
+}
+
+function selectedShapes() {
+  return state.selectedIds.map(findShapeById).filter(Boolean);
+}
+
+// Pontos que definem a posição de cada tipo — base para mover, girar e enquadrar
+function shapePoints(sel) {
+  const s = sel.shape;
+  if (sel.type === 'polygon') return s.vertices;
+  if (sel.type === 'utility') return s.points;
+  if (sel.type === 'circle') return [s.center];
+  return [s.a, s.b]; // régua e porta
+}
+
+function setShapePoints(sel, pts) {
+  const s = sel.shape;
+  if (sel.type === 'polygon') s.vertices = pts;
+  else if (sel.type === 'utility') s.points = pts;
+  else if (sel.type === 'circle') s.center = pts[0];
+  else { s.a = pts[0]; s.b = pts[1]; }
+}
+
+function shapeBBox(sel) {
+  const pts = shapePoints(sel);
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  const raio = sel.type === 'circle' ? sel.shape.radius : 0;
+  return {
+    x0: Math.min(...xs) - raio, y0: Math.min(...ys) - raio,
+    x1: Math.max(...xs) + raio, y1: Math.max(...ys) + raio
+  };
+}
+
+function shapeIsVisible(sel) {
+  if (sel.type === 'polygon') return getVisiblePolygons().indexOf(sel.shape) !== -1;
+  if (sel.type === 'circle') return getVisibleCircles().indexOf(sel.shape) !== -1;
+  if (sel.type === 'ruler') return state.activeLayers.reguas;
+  if (sel.type === 'door') return doorIsVisible(sel.shape);
+  return state.activeLayers.instalacoes;
+}
+
+function todasAsFormas() {
+  return [
+    ...state.polygons.map(s => ({ type: 'polygon', shape: s })),
+    ...state.circles.map(s => ({ type: 'circle', shape: s })),
+    ...state.utilities.map(s => ({ type: 'utility', shape: s })),
+    ...state.doors.map(s => ({ type: 'door', shape: s })),
+    ...state.rulers.map(s => ({ type: 'ruler', shape: s }))
+  ];
+}
+
+// Laço de seleção: pega tudo que é visível e encosta no retângulo
+function selectInRect(x0, y0, x1, y1, adicionando) {
+  const r = { x0: Math.min(x0, x1), y0: Math.min(y0, y1), x1: Math.max(x0, x1), y1: Math.max(y0, y1) };
+  if (!adicionando) clearSelection();
+  todasAsFormas().forEach(sel => {
+    if (!shapeIsVisible(sel)) return;
+    const b = shapeBBox(sel);
+    if (b.x1 < r.x0 || b.x0 > r.x1 || b.y1 < r.y0 || b.y0 > r.y1) return;
+    if (!isSelected(sel.shape.id)) {
+      state.selectedIds.push(sel.shape.id);
+      state.selectedId = sel.shape.id;
+    }
+  });
+}
+
+// ── Ações em lote ──
+function selectionSnapshot() {
+  return selectedShapes().map(sel => ({ sel, pts: shapePoints(sel).map(p => ({ x: p.x, y: p.y })) }));
+}
+
+function applyGroupDelta(snap, dx, dy) {
+  snap.forEach(({ sel, pts }) => setShapePoints(sel, pts.map(p => ({ x: p.x + dx, y: p.y + dy }))));
+}
+
+function applyLayerToSelection(tab) {
+  const alvos = selectedShapes().filter(s => s.type === 'polygon' || s.type === 'circle' || s.type === 'door');
+  if (!alvos.length) return;
+  historyGroup(null, () => alvos.forEach(sel => {
+    if (sel.type === 'polygon') updatePolygon(sel.shape.id, { tab });
+    else if (sel.type === 'circle') updateCircle(sel.shape.id, { tab });
+    else updateDoor(sel.shape.id, { tab });
+  }));
+  renderSidebar();
+}
+
+// Troca a categoria de formas e círculos. A cor só acompanha se ainda era a
+// cor padrão da categoria anterior — cores escolhidas à mão são preservadas.
+function applyCategoryToSelection(cat) {
+  if (!CATEGORY_DEFAULTS[cat]) return;
+  const alvos = selectedShapes().filter(s => s.type === 'polygon' || s.type === 'circle');
+  if (!alvos.length) return;
+  historyGroup(null, () => alvos.forEach(sel => {
+    const patch = { category: cat };
+    if (sel.shape.color === CATEGORY_DEFAULTS[sel.shape.category]) patch.color = CATEGORY_DEFAULTS[cat];
+    if (sel.type === 'polygon') updatePolygon(sel.shape.id, patch);
+    else updateCircle(sel.shape.id, patch);
+  }));
+  renderSidebar();
+  updateLegend();
+}
+
+function deleteSelection() {
+  const alvos = selectedShapes();
+  if (!alvos.length) return;
+  historyGroup(null, () => alvos.forEach(sel => {
+    if (sel.type === 'polygon') deletePolygon(sel.shape.id);
+    else if (sel.type === 'circle') deleteCircle(sel.shape.id);
+    else if (sel.type === 'door') deleteDoor(sel.shape.id);
+    else if (sel.type === 'utility') deleteUtility(sel.shape.id);
+    else deleteRuler(sel.shape.id);
+  }));
+  clearSelection();
+  renderSidebar();
+  updateLegend();
+  scheduleRender();
+}
+
+function selectionSummary() {
+  const contas = {};
+  const nomes = { polygon: 'forma', circle: 'círculo', door: 'porta', ruler: 'régua', utility: 'instalação' };
+  const plural = { polygon: 'formas', circle: 'círculos', door: 'portas', ruler: 'réguas', utility: 'instalações' };
+  selectedShapes().forEach(s => { contas[s.type] = (contas[s.type] || 0) + 1; });
+  return Object.keys(contas).map(k => `${contas[k]} ${contas[k] > 1 ? plural[k] : nomes[k]}`).join(', ');
+}
+</script>
+<script>
+function newId() {
+  return (typeof crypto !== 'undefined' && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : Date.now().toString(36) + Math.random().toString(36).slice(2);
+}
+
+function createPolygon(vertices, overrides) {
+  const cat = (overrides && overrides.category) || 'plantio';
+  return Object.assign({
+    id: newId(),
+    vertices: vertices.map(v => ({ x: v.x, y: v.y })),
+    label: '', description: '',
+    category: cat,
+    color: CATEGORY_DEFAULTS[cat],
+    tab: 'atual',
+    showMeasures: false,
+    wall: defaultWall(),
+    createdAt: Date.now()
+  }, overrides || {});
+}
+
+function addPolygon(p) {
+  pushHistory(null);
+  state.polygons.push(p);
+  state.dirty = true;
+  scheduleAutosave();
+  scheduleRender();
+  updateLegend();
+}
+
+function updatePolygon(id, patch) {
+  const p = state.polygons.find(q => q.id === id);
+  if (!p) return;
+  pushHistory('edit:' + id);
+  Object.assign(p, patch);
+  state.dirty = true;
+  scheduleAutosave();
+  scheduleRender();
+}
+
+function deletePolygon(id) {
+  const idx = state.polygons.findIndex(p => p.id === id);
+  if (idx === -1) return;
+  pushHistory(null);
+  state.polygons.splice(idx, 1);
+  forgetSelection(id);
+  state.dirty = true;
+  scheduleAutosave();
+  scheduleRender();
+  updateLegend();
+}
+
+function createCircle(center, radius, overrides) {
+  const cat = (overrides && overrides.category) || 'plantio';
+  return Object.assign({
+    id: newId(),
+    type: 'circle',
+    center: { x: center.x, y: center.y },
+    radius: radius,
+    label: '', description: '',
+    category: cat,
+    color: CATEGORY_DEFAULTS[cat],
+    tab: 'atual',
+    showMeasures: false,
+    wall: defaultWall(),
+    createdAt: Date.now()
+  }, overrides || {});
+}
+
+function addCircle(c) {
+  pushHistory(null);
+  state.circles.push(c);
+  state.dirty = true;
+  scheduleAutosave();
+  scheduleRender();
+  updateLegend();
+}
+
+function updateCircle(id, patch) {
+  const c = state.circles.find(q => q.id === id);
+  if (!c) return;
+  pushHistory('edit:' + id);
+  Object.assign(c, patch);
+  state.dirty = true;
+  scheduleAutosave();
+  scheduleRender();
+}
+
+function deleteCircle(id) {
+  const idx = state.circles.findIndex(c => c.id === id);
+  if (idx === -1) return;
+  pushHistory(null);
+  state.circles.splice(idx, 1);
+  forgetSelection(id);
+  state.dirty = true;
+  scheduleAutosave();
+  scheduleRender();
+  updateLegend();
+}
+
+function deleteSelected() {
+  deleteSelection(); // vale para uma ou várias formas
+}
+
+function updateSelected(field, value) {
+  const sel = findSelected();
+  if (!sel) return;
+  const patch = { [field]: value };
+  if (sel.type === 'polygon') updatePolygon(sel.shape.id, patch);
+  else if (sel.type === 'circle') updateCircle(sel.shape.id, patch);
+  else if (sel.type === 'door') updateDoor(sel.shape.id, patch);
+  else if (sel.type === 'utility') updateUtility(sel.shape.id, patch);
+  else updateRuler(sel.shape.id, patch);
+}
+
+// Gira a seleção em 90° (dir = 1 para a direita, -1 para a esquerda), em volta
+// do centro do conjunto. O giro é exato e o grupo é deslocado de volta para a
+// grade, então nada se deforma nem muda de tamanho.
+function rotateSelected(dir) {
+  const alvos = selectedShapes();
+  if (!alvos.length) return;
+  const bbs = alvos.map(shapeBBox);
+  const cx = (Math.min(...bbs.map(b => b.x0)) + Math.max(...bbs.map(b => b.x1))) / 2;
+  const cy = (Math.min(...bbs.map(b => b.y0)) + Math.max(...bbs.map(b => b.y1))) / 2;
+  const gira = p => {
+    const dx = p.x - cx, dy = p.y - cy;
+    return dir > 0 ? { x: cx - dy, y: cy + dx } : { x: cx + dy, y: cy - dx };
+  };
+  const girados = alvos.map(sel => shapePoints(sel).map(gira));
+  const ref = girados[0][0];
+  const ax = Math.round(ref.x) - ref.x, ay = Math.round(ref.y) - ref.y;
+
+  historyGroup(null, () => { // um passo de desfazer por giro
+    alvos.forEach((sel, i) => {
+      const pts = girados[i].map(p => ({ x: p.x + ax, y: p.y + ay }));
+      if (sel.type === 'polygon') updatePolygon(sel.shape.id, { vertices: pts });
+      else if (sel.type === 'utility') updateUtility(sel.shape.id, { points: pts });
+      else if (sel.type === 'circle') updateCircle(sel.shape.id, { center: pts[0] });
+      else if (sel.type === 'door') updateDoor(sel.shape.id, { a: pts[0], b: pts[1] });
+      else updateRuler(sel.shape.id, { a: pts[0], b: pts[1] });
+    });
+  });
+  renderSidebar();
+}
+
+function updateCircleRadius(metersStr) {
+  const meters = parseFloat(metersStr);
+  if (!isNaN(meters) && meters > 0.05) {
+    updateSelected('radius', meters / CELL_M);
+    document.getElementById('sb-diameter-hint').textContent = `diâmetro: ${(meters * 2).toFixed(2)}m`;
+  }
+}
+
+function applyDefaultColor() {
+  if (!state.selectedId) return;
+  const sel = findSelected();
+  if (!sel) return;
+  const def = CATEGORY_DEFAULTS[sel.shape.category] || '#4CAF50';
+  if (sel.type === 'polygon') updatePolygon(sel.shape.id, { color: def });
+  else updateCircle(sel.shape.id, { color: def });
+  document.getElementById('sb-color').value = def;
+}
+
+// ── MEDIDAS (lado em m / área em m²) ──
+// 1 célula = CELL_M (10cm) de lado → CELL_M² de área.
+function formatMeters(m) {
+  return `${m >= 10 ? m.toFixed(1) : m.toFixed(2)}m`;
+}
+
+function formatArea(a) {
+  return `${a >= 100 ? Math.round(a) : a.toFixed(1)}m²`;
+}
+
+function polygonAreaM2(verts) {
+  if (!verts || verts.length < 3) return 0;
+  return Math.abs(signedArea2(verts)) / 2 * CELL_M * CELL_M;
+}
+
+function polygonPerimeterM(verts) {
+  if (!verts || verts.length < 2) return 0;
+  let s = 0;
+  for (let i = 0; i < verts.length; i++) {
+    const a = verts[i], b = verts[(i + 1) % verts.length];
+    s += Math.hypot(b.x - a.x, b.y - a.y) * CELL_M;
+  }
+  return s;
+}
+
+function circleAreaM2(radius) {
+  return Math.PI * Math.pow(radius * CELL_M, 2);
+}
+
+function measureSummary(sel) {
+  if (!sel) return '';
+  if (sel.type === 'circle') {
+    return `${formatArea(circleAreaM2(sel.shape.radius))} · Ø ${formatMeters(sel.shape.radius * 2 * CELL_M)}`;
+  }
+  const v = sel.shape.vertices;
+  return `${formatArea(polygonAreaM2(v))} · perímetro ${formatMeters(polygonPerimeterM(v))}`;
+}
+
+function toggleMeasures() {
+  const sel = findSelected();
+  if (!sel) return;
+  updateSelected('showMeasures', !sel.shape.showMeasures);
+  renderSidebar();
+}
+</script>
+<script>
+// ── HISTÓRICO (Ctrl+Z / Ctrl+Y) ──
+// Guarda fotografias do documento inteiro: simples e imune a como cada
+// ferramenta altera o estado (arrastes mexem nos vértices direto).
+const HISTORY_LIMIT = 50;
+const editHistory = { undo: [], redo: [], lastTag: null, lastAt: 0, paused: false };
+
+function snapshotDoc() {
+  return JSON.stringify({
+    polygons: state.polygons,
+    circles: state.circles,
+    rulers: state.rulers,
+    doors: state.doors,
+    utilities: state.utilities,
+    gridCols: state.gridCols,
+    gridRows: state.gridRows
+  });
+}
+
+// tag = null força um passo novo; tags iguais em sequência (digitar um nome)
+// viram um passo só.
+function pushHistory(tag) {
+  if (editHistory.paused) return;
+  const now = Date.now();
+  if (tag && tag === editHistory.lastTag && now - editHistory.lastAt < 800) {
+    editHistory.lastAt = now;
+    return;
+  }
+  editHistory.undo.push(snapshotDoc());
+  if (editHistory.undo.length > HISTORY_LIMIT) editHistory.undo.shift();
+  editHistory.redo.length = 0;
+  editHistory.lastTag = tag || null;
+  editHistory.lastAt = now;
+}
+
+// Operações compostas (fundir = apagar + apagar + criar) contam como um passo
+function historyGroup(tag, fn) {
+  pushHistory(tag);
+  editHistory.paused = true;
+  try { fn(); } finally { editHistory.paused = false; }
+}
+
+function applySnapshot(snap) {
+  const d = JSON.parse(snap);
+  state.polygons = d.polygons;
+  state.circles = d.circles;
+  state.rulers = d.rulers;
+  state.doors = d.doors || [];
+  state.utilities = d.utilities || [];
+  state.gridCols = d.gridCols;
+  state.gridRows = d.gridRows;
+  document.getElementById('grid-cols').value = state.gridCols;
+  document.getElementById('grid-rows').value = state.gridRows;
+  updateGridHint();
+  state.selectedIds = state.selectedIds.filter(id => findShapeById(id));
+  if (state.selectedId && !findShapeById(state.selectedId)) {
+    state.selectedId = state.selectedIds[state.selectedIds.length - 1] || null;
+  }
+  state.mergeMode = false;
+  state.dirty = true;
+  scheduleAutosave();
+  scheduleRender();
+  updateLegend();
+  renderSidebar();
+}
+
+function undoEdit() {
+  if (!editHistory.undo.length) return;
+  editHistory.redo.push(snapshotDoc());
+  applySnapshot(editHistory.undo.pop());
+  editHistory.lastTag = null;
+}
+
+function redoEdit() {
+  if (!editHistory.redo.length) return;
+  editHistory.undo.push(snapshotDoc());
+  applySnapshot(editHistory.redo.pop());
+  editHistory.lastTag = null;
+}
+
+function resetHistory() {
+  editHistory.undo.length = 0;
+  editHistory.redo.length = 0;
+  editHistory.lastTag = null;
+}
+
+// ── DUPLICAR (Ctrl+C) ──
+function duplicateSelected() {
+  const alvos = selectedShapes();
+  if (!alvos.length) return;
+  if (alvos.length > 1) { // duplica o conjunto inteiro num passo só
+    const copias = [];
+    historyGroup(null, () => alvos.forEach(sel => { duplicateShape(sel); copias.push(state.selectedId); }));
+    state.selectedIds = copias.filter(Boolean);
+    state.selectedId = state.selectedIds[state.selectedIds.length - 1] || null;
+    renderSidebar();
+    return;
+  }
+  duplicateShape(alvos[0]);
+}
+
+function duplicateShape(sel) {
+  const s = sel.shape;
+  const off = Math.round(0.5 / CELL_M); // 50cm, para a cópia não ficar escondida embaixo
+  let copia;
+  if (sel.type === 'polygon') {
+    copia = createPolygon(s.vertices.map(v => ({ x: v.x + off, y: v.y + off })), {
+      label: s.label, description: s.description, category: s.category,
+      color: s.color, tab: s.tab, showMeasures: !!s.showMeasures,
+      wall: cloneWall(shapeWall(s))
+    });
+    addPolygon(copia);
+  } else if (sel.type === 'circle') {
+    copia = createCircle({ x: s.center.x + off, y: s.center.y + off }, s.radius, {
+      label: s.label, description: s.description, category: s.category,
+      color: s.color, tab: s.tab, showMeasures: !!s.showMeasures,
+      wall: cloneWall(shapeWall(s))
+    });
+    addCircle(copia);
+  } else if (sel.type === 'utility') {
+    copia = createUtility(s.points.map(p => ({ x: p.x + off, y: p.y + off })), {
+      kind: s.kind, label: s.label, gauge: s.gauge, description: s.description, color: s.color
+    });
+    addUtility(copia);
+  } else if (sel.type === 'door') {
+    copia = createDoor(
+      { x: s.a.x + off, y: s.a.y + off },
+      { x: s.b.x + off, y: s.b.y + off },
+      { description: s.description, color: s.color, tab: s.tab, hinge: s.hinge, swing: s.swing }
+    );
+    addDoor(copia);
+  } else {
+    copia = createRuler(
+      { x: s.a.x + off, y: s.a.y + off },
+      { x: s.b.x + off, y: s.b.y + off },
+      { label: s.label, description: s.description, color: s.color }
+    );
+    addRuler(copia);
+  }
+  selectOnly(copia.id);
+  renderSidebar();
+}
+</script>
+<script>
+// ── PAREDES ──
+// Parede desenhada para DENTRO da forma. Cada lado do polígono pode ser
+// "parede" (espessura cheia), "meia parede" (metade da espessura) ou nenhum.
+// Meia parede é oferecida só em formas de 4 lados; círculos têm anel único.
+const WALL_DEFAULT_M = 0.15; // 15cm
+const WALL_MIN_M = 0.02;
+
+function defaultWall() {
+  return { enabled: false, thickness: WALL_DEFAULT_M / CELL_M, sides: null };
+}
+
+function shapeWall(shape) {
+  return shape.wall || defaultWall();
+}
+
+function cloneWall(w) {
+  return { enabled: !!w.enabled, thickness: w.thickness, sides: w.sides ? w.sides.slice() : null };
+}
+
+// Modo de cada lado, sempre com o tamanho certo para os vértices atuais
+function wallSidesFor(poly) {
+  const n = poly.vertices.length;
+  const w = shapeWall(poly);
+  const out = [];
+  for (let i = 0; i < n; i++) out.push((w.sides && w.sides[i]) || 'full');
+  return out;
+}
+
+function allowsHalfWall(shape) {
+  return !!shape.vertices && shape.vertices.length === 4;
+}
+
+function sideName(poly, i) {
+  if (poly.vertices.length !== 4) return `Lado ${i + 1}`;
+  const n = poly.vertices.length;
+  const a = poly.vertices[i], b = poly.vertices[(i + 1) % n];
+  const cx = poly.vertices.reduce((s, v) => s + v.x, 0) / n;
+  const cy = poly.vertices.reduce((s, v) => s + v.y, 0) / n;
+  const dx = (a.x + b.x) / 2 - cx, dy = (a.y + b.y) / 2 - cy;
+  const dir = Math.abs(dx) > Math.abs(dy)
+    ? (dx > 0 ? 'direito' : 'esquerdo')
+    : (dy > 0 ? 'inferior' : 'superior');
+  return `Lado ${i + 1} (${dir})`;
+}
+
+function darkenHex(hex, f) {
+  const m = /^#?([0-9a-fA-F]{6})$/.exec(hex || '');
+  if (!m) return '#4a4a4a';
+  const v = parseInt(m[1], 16);
+  const c = i => Math.round(((v >> i) & 255) * (1 - f));
+  return `rgb(${c(16)},${c(8)},${c(0)})`;
+}
+
+function wallColor(shape) {
+  return darkenHex(shape.color || CATEGORY_DEFAULTS[shape.category] || '#4a8a5a', 0.45);
+}
+
+// ── Alterações vindas da barra lateral ──
+function patchWall(patch) {
+  const sel = findSelected();
+  if (!sel || sel.type === 'ruler') return null;
+  const w = Object.assign(cloneWall(shapeWall(sel.shape)), patch);
+  updateSelected('wall', w);
+  return sel;
+}
+
+function toggleWall(on) {
+  const sel = findSelected();
+  if (!sel || sel.type === 'ruler') return;
+  const w = cloneWall(shapeWall(sel.shape));
+  w.enabled = !!on;
+  if (w.enabled && sel.type === 'polygon' && !w.sides) w.sides = sel.shape.vertices.map(() => 'full');
+  updateSelected('wall', w);
+  renderSidebar();
+}
+
+function updateWallThickness(metrosStr) {
+  const metros = parseFloat(metrosStr);
+  if (isNaN(metros) || metros < WALL_MIN_M) return;
+  patchWall({ thickness: metros / CELL_M });
+}
+
+function setWallSide(i, mode) {
+  const sel = findSelected();
+  if (!sel || sel.type !== 'polygon') return;
+  const sides = wallSidesFor(sel.shape);
+  sides[i] = mode;
+  patchWall({ sides });
+}
+
+function setAllWallSides(mode) {
+  const sel = findSelected();
+  if (!sel || sel.type !== 'polygon') return;
+  patchWall({ sides: sel.shape.vertices.map(() => mode) });
+  renderSidebar();
+}
+
+function renderWallControls(sel) {
+  const chk = document.getElementById('sb-wall-on');
+  const box = document.getElementById('sb-wall-box');
+  const w = shapeWall(sel.shape);
+  chk.checked = !!w.enabled;
+  box.style.display = w.enabled ? '' : 'none';
+  document.getElementById('sb-wall-thickness').value = (w.thickness * CELL_M).toFixed(2);
+
+  const sidesRow = document.getElementById('sb-wall-sides-row');
+  if (sel.type !== 'polygon') { sidesRow.style.display = 'none'; return; }
+  sidesRow.style.display = '';
+
+  const modes = wallSidesFor(sel.shape);
+  const meia = allowsHalfWall(sel.shape);
+  const opt = (v, m, txt) => `<option value="${v}"${m === v ? ' selected' : ''}>${txt}</option>`;
+  document.getElementById('sb-wall-sides').innerHTML = modes.map((m, i) => `
+    <div class="sb-row-inline" style="margin-bottom:3px">
+      <span style="font-size:11px;color:#6a8a6a;flex:1">${sideName(sel.shape, i)}</span>
+      <select class="sb-select" style="width:110px" onchange="setWallSide(${i}, this.value)">
+        ${opt('full', m, 'Parede')}
+        ${meia ? opt('half', m, 'Meia parede') : ''}
+        ${opt('none', m, 'Sem parede')}
+      </select>
+    </div>`).join('');
+  document.getElementById('sb-wall-half-hint').style.display = meia ? 'none' : '';
+}
+</script>
+<script>
+// ── RÉGUAS ──
+// Linha de medição em camada própria ("Réguas"), com nome e comprimento em metros.
+const RULER_COLOR = '#c2410c';
+
+function createRuler(a, b, overrides) {
+  return Object.assign({
+    id: newId(),
+    type: 'ruler',
+    a: { x: a.x, y: a.y },
+    b: { x: b.x, y: b.y },
+    label: '', description: '',
+    color: RULER_COLOR,
+    createdAt: Date.now()
+  }, overrides || {});
+}
+
+function addRuler(r) {
+  pushHistory(null);
+  state.rulers.push(r);
+  // A régua nasce visível mesmo que a camada esteja escondida
+  if (!state.activeLayers.reguas) toggleLayer('reguas');
+  state.dirty = true;
+  scheduleAutosave();
+  scheduleRender();
+  updateLegend();
+}
+
+function updateRuler(id, patch) {
+  const r = state.rulers.find(q => q.id === id);
+  if (!r) return;
+  pushHistory('edit:' + id);
+  Object.assign(r, patch);
+  state.dirty = true;
+  scheduleAutosave();
+  scheduleRender();
+}
+
+function deleteRuler(id) {
+  const idx = state.rulers.findIndex(r => r.id === id);
+  if (idx === -1) return;
+  pushHistory(null);
+  state.rulers.splice(idx, 1);
+  forgetSelection(id);
+  state.dirty = true;
+  scheduleAutosave();
+  scheduleRender();
+  updateLegend();
+}
+
+function rulerLengthM(r) {
+  return Math.hypot(r.b.x - r.a.x, r.b.y - r.a.y) * CELL_M;
+}
+
+function rulerHitTest(cx, cy) {
+  if (!state.activeLayers.reguas) return null;
+  const tol = cellTolerance(7);
+  for (let i = state.rulers.length - 1; i >= 0; i--) {
+    const r = state.rulers[i];
+    if (distPointToSegment(cx, cy, r.a.x, r.a.y, r.b.x, r.b.y) <= tol) return r;
+  }
+  return null;
+}
+
+function rulerEndpointHit(r, cx, cy) {
+  const tol = cellTolerance(9);
+  if (Math.hypot(cx - r.a.x, cy - r.a.y) <= tol) return 'a';
+  if (Math.hypot(cx - r.b.x, cy - r.b.y) <= tol) return 'b';
+  return null;
+}
+</script>
+<script>
+// ── PORTAS ──
+// Símbolo de duas linhas serifadas ("II"): cada batente é uma haste com
+// serifas nas pontas, e o vão entre elas é a largura da porta.
+const DOOR_COLOR = '#1f2937';
+const DOOR_DEFAULT_M = 1;
+
+function createDoor(a, b, overrides) {
+  return Object.assign({
+    id: newId(),
+    type: 'door',
+    a: { x: a.x, y: a.y },
+    b: { x: b.x, y: b.y },
+    description: '',
+    tab: 'atual',
+    hinge: 'a',   // ponta onde fica a dobradiça
+    swing: 1,     // lado para onde a folha abre
+    color: DOOR_COLOR,
+    createdAt: Date.now()
+  }, overrides || {});
+}
+
+// Pontas de uma porta de 1m centrada na célula, na orientação atual da
+// ferramenta (0°, 90°, 180° ou 270° — sempre em valores exatos na grade)
+function doorEndpointsAt(cell) {
+  const meio = (DOOR_DEFAULT_M / CELL_M) / 2;
+  const passos = ((Math.round((state.doorAngle || 0) / 90) % 4) + 4) % 4;
+  const [ux, uy] = [[1, 0], [0, 1], [-1, 0], [0, -1]][passos];
+  return {
+    a: { x: cell.x - ux * meio, y: cell.y - uy * meio },
+    b: { x: cell.x + ux * meio, y: cell.y + uy * meio }
+  };
+}
+
+function doorAtCell(cell) {
+  const e = doorEndpointsAt(cell);
+  return createDoor(e.a, e.b);
+}
+
+// Geometria da abertura: dobradiça, folha aberta a 90° e o arco entre as duas
+function doorSwingGeometry(d) {
+  const len = Math.hypot(d.b.x - d.a.x, d.b.y - d.a.y);
+  if (len < 1e-6) return null;
+  const dobradica = d.hinge === 'b' ? d.b : d.a;
+  const outra = d.hinge === 'b' ? d.a : d.b;
+  const ux = (outra.x - dobradica.x) / len, uy = (outra.y - dobradica.y) / len;
+  const lado = d.swing === -1 ? -1 : 1;
+  const nx = -uy * lado, ny = ux * lado;
+  return {
+    dobradica, raio: len, lado,
+    aberta: { x: dobradica.x + nx * len, y: dobradica.y + ny * len },
+    anguloFechada: Math.atan2(uy, ux),
+    anguloAberta: Math.atan2(ny, nx)
+  };
+}
+
+function toggleDoorHinge() {
+  const sel = findSelected();
+  if (!sel || sel.type !== 'door') return;
+  historyGroup(null, () => updateDoor(sel.shape.id, { hinge: sel.shape.hinge === 'b' ? 'a' : 'b' }));
+  renderSidebar();
+}
+
+function toggleDoorSwing() {
+  const sel = findSelected();
+  if (!sel || sel.type !== 'door') return;
+  historyGroup(null, () => updateDoor(sel.shape.id, { swing: sel.shape.swing === -1 ? 1 : -1 }));
+  renderSidebar();
+}
+
+// Gira a porta que ainda vai ser colocada
+function rotateDoorTool(dir) {
+  state.doorAngle = ((state.doorAngle + dir * 90) % 360 + 360) % 360;
+  scheduleRender();
+}
+
+function addDoor(d) {
+  pushHistory(null);
+  state.doors.push(d);
+  state.dirty = true;
+  scheduleAutosave();
+  scheduleRender();
+  updateLegend();
+}
+
+function updateDoor(id, patch) {
+  const d = state.doors.find(q => q.id === id);
+  if (!d) return;
+  pushHistory('edit:' + id);
+  Object.assign(d, patch);
+  state.dirty = true;
+  scheduleAutosave();
+  scheduleRender();
+}
+
+function deleteDoor(id) {
+  const idx = state.doors.findIndex(d => d.id === id);
+  if (idx === -1) return;
+  pushHistory(null);
+  state.doors.splice(idx, 1);
+  forgetSelection(id);
+  state.dirty = true;
+  scheduleAutosave();
+  scheduleRender();
+  updateLegend();
+}
+
+// A porta pertence à sua própria camada: Atual ou Futuro
+function doorIsVisible(d) {
+  return (d.tab || 'atual') === 'futuro' ? !!state.activeLayers.futuro : !!state.activeLayers.atual;
+}
+
+function getVisibleDoors() {
+  return state.doors.filter(doorIsVisible);
+}
+
+function doorWidthM(d) {
+  return Math.hypot(d.b.x - d.a.x, d.b.y - d.a.y) * CELL_M;
+}
+
+function doorAngleDeg(d) {
+  return Math.atan2(d.b.y - d.a.y, d.b.x - d.a.x) * 180 / Math.PI;
+}
+
+function doorCenter(d) {
+  return { x: (d.a.x + d.b.x) / 2, y: (d.a.y + d.b.y) / 2 };
+}
+
+// Reconstrói as pontas a partir do centro, mantendo o que não mudou
+function setDoorGeometry(id, larguraM, anguloGraus) {
+  const d = state.doors.find(q => q.id === id);
+  if (!d) return;
+  const c = doorCenter(d);
+  const meio = Math.max(0.1, larguraM / CELL_M) / 2;
+  const rad = anguloGraus * Math.PI / 180;
+  updateDoor(id, {
+    a: { x: c.x - Math.cos(rad) * meio, y: c.y - Math.sin(rad) * meio },
+    b: { x: c.x + Math.cos(rad) * meio, y: c.y + Math.sin(rad) * meio }
+  });
+}
+
+function updateDoorWidth(metrosStr) {
+  const m = parseFloat(metrosStr);
+  const sel = findSelected();
+  if (!sel || sel.type !== 'door' || isNaN(m) || m < 0.1) return;
+  setDoorGeometry(sel.shape.id, m, doorAngleDeg(sel.shape));
+}
+
+function updateDoorAngle(grausStr) {
+  const g = parseFloat(grausStr);
+  const sel = findSelected();
+  if (!sel || sel.type !== 'door' || isNaN(g)) return;
+  setDoorGeometry(sel.shape.id, doorWidthM(sel.shape), g);
+}
+
+function doorHitTest(cx, cy) {
+  const tol = cellTolerance(7);
+  const vis = getVisibleDoors();
+  for (let i = vis.length - 1; i >= 0; i--) {
+    const d = vis[i];
+    if (distPointToSegment(cx, cy, d.a.x, d.a.y, d.b.x, d.b.y) <= tol) return d;
+  }
+  return null;
+}
+
+function doorEndpointHit(d, cx, cy) {
+  const tol = cellTolerance(9);
+  if (Math.hypot(cx - d.a.x, cy - d.a.y) <= tol) return 'a';
+  if (Math.hypot(cx - d.b.x, cy - d.b.y) <= tol) return 'b';
+  return null;
+}
+
+function syncDoorFields(d) {
+  const t = document.getElementById('sb-door-tab');
+  if (t) t.value = d.tab || 'atual';
+  const w = document.getElementById('sb-door-width');
+  const a = document.getElementById('sb-door-angle');
+  if (w) w.value = doorWidthM(d).toFixed(2);
+  if (a) a.value = Math.round(doorAngleDeg(d));
+}
+</script>
+<script>
+// ── INSTALAÇÕES (cabos e tubulação) ──
+// Traçados de vários trechos para água, energia e ar comprimido.
+const UTILITY_KINDS = {
+  agua:    { label: 'Água',    color: '#0284c7', dash: [] },
+  energia: { label: 'Energia', color: '#ca8a04', dash: [7, 4] },
+  ar:      { label: 'Ar',      color: '#0d9488', dash: [10, 4, 2, 4] }
+};
+const UTILITY_ORDER = ['agua', 'energia', 'ar'];
+
+function utilityKindInfo(kind) {
+  return UTILITY_KINDS[kind] || UTILITY_KINDS.agua;
+}
+
+function createUtility(points, overrides) {
+  const kind = (overrides && overrides.kind) || 'agua';
+  return Object.assign({
+    id: newId(),
+    type: 'utility',
+    kind: kind,
+    points: points.map(p => ({ x: p.x, y: p.y })),
+    label: '', gauge: '', description: '',
+    color: utilityKindInfo(kind).color,
+    createdAt: Date.now()
+  }, overrides || {});
+}
+
+function addUtility(u) {
+  pushHistory(null);
+  state.utilities.push(u);
+  if (!state.activeLayers.instalacoes) toggleLayer('instalacoes');
+  state.dirty = true;
+  scheduleAutosave();
+  scheduleRender();
+  updateLegend();
+}
+
+function updateUtility(id, patch) {
+  const u = state.utilities.find(q => q.id === id);
+  if (!u) return;
+  pushHistory('edit:' + id);
+  Object.assign(u, patch);
+  state.dirty = true;
+  scheduleAutosave();
+  scheduleRender();
+  updateLegend();
+}
+
+function deleteUtility(id) {
+  const idx = state.utilities.findIndex(u => u.id === id);
+  if (idx === -1) return;
+  pushHistory(null);
+  state.utilities.splice(idx, 1);
+  forgetSelection(id);
+  state.dirty = true;
+  scheduleAutosave();
+  scheduleRender();
+  updateLegend();
+}
+
+function utilityLengthM(u) {
+  let s = 0;
+  for (let i = 1; i < u.points.length; i++) {
+    s += Math.hypot(u.points[i].x - u.points[i - 1].x, u.points[i].y - u.points[i - 1].y) * CELL_M;
+  }
+  return s;
+}
+
+function getVisibleUtilities() {
+  return state.activeLayers.instalacoes ? state.utilities : [];
+}
+
+function utilityHitTest(cx, cy) {
+  const vis = getVisibleUtilities();
+  const tol = cellTolerance(7);
+  for (let i = vis.length - 1; i >= 0; i--) {
+    const u = vis[i];
+    for (let j = 1; j < u.points.length; j++) {
+      const a = u.points[j - 1], b = u.points[j];
+      if (distPointToSegment(cx, cy, a.x, a.y, b.x, b.y) <= tol) return u;
+    }
+  }
+  return null;
+}
+
+function utilityVertexHit(u, cx, cy) {
+  const tol = cellTolerance(9);
+  for (let i = 0; i < u.points.length; i++) {
+    if (Math.hypot(cx - u.points[i].x, cy - u.points[i].y) <= tol) return i;
+  }
+  return null;
+}
+
+// Tipo escolhido na barra de ferramentas para os próximos traçados
+function setUtilityToolKind(kind) {
+  state.utilityKind = UTILITY_KINDS[kind] ? kind : 'agua';
+  scheduleRender();
+}
+
+// Trocar o tipo leva junto a cor padrão, a menos que o usuário tenha escolhido uma
+function setUtilityKind(kind) {
+  const sel = findSelected();
+  if (!sel || sel.type !== 'utility' || !UTILITY_KINDS[kind]) return;
+  const patch = { kind };
+  if (sel.shape.color === utilityKindInfo(sel.shape.kind).color) patch.color = utilityKindInfo(kind).color;
+  updateUtility(sel.shape.id, patch);
+  renderSidebar();
+}
+
+function utilitySummary(u) {
+  return `${utilityKindInfo(u.kind).label} · ${formatMeters(utilityLengthM(u))}`;
+}
+</script>
+<script>
+function shapeToVerts(shape) {
+  if (shape.type === 'circle') {
+    const n = 72;
+    return Array.from({length: n}, (_, i) => {
+      const a = (2 * Math.PI * i) / n;
+      return { x: shape.center.x + shape.radius * Math.cos(a), y: shape.center.y + shape.radius * Math.sin(a) };
+    });
+  }
+  return shape.vertices.map(v => ({x: v.x, y: v.y}));
+}
+
+function segIntersectU(ax, ay, bx, by, cx, cy, dx, dy) {
+  const dxAB = bx-ax, dyAB = by-ay, dxCD = dx-cx, dyCD = dy-cy;
+  const den = dxAB*dyCD - dyAB*dxCD;
+  if (Math.abs(den) < 1e-9) return null;
+  const t = ((cx-ax)*dyCD - (cy-ay)*dxCD) / den;
+  const u = ((cx-ax)*dyAB - (cy-ay)*dxAB) / den;
+  const E = 1e-9;
+  if (t > E && t < 1-E && u > E && u < 1-E)
+    return { x: ax+t*dxAB, y: ay+t*dyAB, t, u };
+  return null;
+}
+
+function signedArea2(v) {
+  let s = 0;
+  for (let i = 0; i < v.length; i++) { const j = (i+1)%v.length; s += v[i].x*v[j].y - v[j].x*v[i].y; }
+  return s;
+}
+
+function ensureSameWinding(v) {
+  return signedArea2(v) >= 0 ? v : v.slice().reverse();
+}
+
+function computePolygonUnion(polyA, polyB) {
+  polyA = ensureSameWinding(polyA);
+  polyB = ensureSameWinding(polyB);
+  const nA = polyA.length, nB = polyB.length;
+
+  // Collect all edge-edge intersections
+  const rawInts = [];
+  for (let i = 0; i < nA; i++) {
+    const a0 = polyA[i], a1 = polyA[(i+1)%nA];
+    for (let j = 0; j < nB; j++) {
+      const b0 = polyB[j], b1 = polyB[(j+1)%nB];
+      const h = segIntersectU(a0.x, a0.y, a1.x, a1.y, b0.x, b0.y, b1.x, b1.y);
+      if (h) rawInts.push({ x: h.x, y: h.y, iA: i, tA: h.t, iB: j, tB: h.u });
+    }
+  }
+
+  if (rawInts.length === 0) {
+    if (pointInPolygon(polyA[0].x, polyA[0].y, polyB)) return polyB;
+    if (pointInPolygon(polyB[0].x, polyB[0].y, polyA)) return polyA;
+    return null; // Disjoint
+  }
+
+  // Build augmented vertex list: original vertices + sorted intersection points per edge
+  function buildAug(poly, edgeFld, tFld) {
+    const aug = [];
+    for (let i = 0; i < poly.length; i++) {
+      aug.push({ x: poly[i].x, y: poly[i].y, isInter: false });
+      rawInts.filter(r => r[edgeFld] === i).sort((a,b) => a[tFld]-b[tFld])
+        .forEach(r => aug.push({ x: r.x, y: r.y, isInter: true, visited: false, entry: null, twin: -1, raw: r }));
+    }
+    return aug;
+  }
+  const augA = buildAug(polyA, 'iA', 'tA');
+  const augB = buildAug(polyB, 'iB', 'tB');
+
+  // Link twins
+  for (let ai = 0; ai < augA.length; ai++) {
+    if (!augA[ai].isInter) continue;
+    for (let bi = 0; bi < augB.length; bi++) {
+      if (augB[bi].isInter && augB[bi].raw === augA[ai].raw) {
+        augA[ai].twin = bi; augB[bi].twin = ai; break;
+      }
+    }
+  }
+
+  // Mark entry/exit on A (relative to B)
+  let inside = pointInPolygon(polyA[0].x, polyA[0].y, polyB);
+  for (const a of augA) { if (a.isInter) { a.entry = !inside; inside = !inside; } }
+
+  // Find start: first exit intersection on A (entry=false)
+  const startIdx = augA.findIndex(a => a.isInter && !a.entry);
+  if (startIdx === -1) return polyA;
+
+  // Greiner-Hormann union traversal
+  const result = [];
+  let onA = true, curList = augA, cur = startIdx;
+  const maxIt = (augA.length + augB.length) * 3 + 20;
+
+  for (let it = 0; it < maxIt; it++) {
+    if (it > 0 && onA && cur === startIdx) break;
+    const node = curList[cur];
+    result.push({ x: node.x, y: node.y });
+    if (node.isInter) node.visited = true;
+
+    const next = (cur+1) % curList.length;
+    const nxt = curList[next];
+
+    if (nxt.isInter && !nxt.visited) {
+      if (onA && nxt.entry) {
+        // A enters B → push intersection, switch to B
+        result.push({ x: nxt.x, y: nxt.y });
+        nxt.visited = true; augB[nxt.twin].visited = true;
+        cur = (nxt.twin+1) % augB.length;
+        curList = augB; onA = false; continue;
+      }
+      if (!onA) {
+        const twinA = augA[nxt.twin];
+        if (twinA && !twinA.entry) {
+          // B exits A → close or switch
+          if (nxt.twin === startIdx) break;
+          result.push({ x: nxt.x, y: nxt.y });
+          nxt.visited = true; twinA.visited = true;
+          cur = (nxt.twin+1) % augA.length;
+          curList = augA; onA = true; continue;
+        }
+      }
+    }
+    cur = next;
+  }
+
+  return result.length >= 3 ? result : null;
+}
+
+function enterMergeMode() {
+  if (!state.selectedId) return;
+  state.mergeMode = true;
+  canvas.style.cursor = 'crosshair';
+  const btn = document.getElementById('sb-merge-btn');
+  const hint = document.getElementById('sb-merge-hint');
+  if (btn) { btn.textContent = '✕ Cancelar fusão'; btn.onclick = cancelMergeMode; }
+  if (hint) hint.style.display = '';
+}
+
+function cancelMergeMode() {
+  state.mergeMode = false;
+  canvas.style.cursor = 'default';
+  renderSidebar();
+}
+
+function mergeSelectedWith(targetId) {
+  const selA = findShapeById(state.selectedId);
+  const selB = findShapeById(targetId);
+  if (!selA || !selB) { cancelMergeMode(); return; }
+
+  const union = computePolygonUnion(shapeToVerts(selA.shape), shapeToVerts(selB.shape));
+  if (!union) {
+    alert('As formas não se sobrepõem — impossível fundir.');
+    cancelMergeMode(); return;
+  }
+
+  const s = selA.shape;
+  const merged = createPolygon(union, {
+    label: s.label, description: s.description,
+    category: s.category, color: s.color, tab: s.tab,
+    showMeasures: !!s.showMeasures,
+    wall: Object.assign(cloneWall(shapeWall(s)), { sides: null }) // lados mudam na fusão
+  });
+
+  historyGroup(null, () => {
+    if (selA.type === 'polygon') deletePolygon(selA.shape.id); else deleteCircle(selA.shape.id);
+    if (selB.type === 'polygon') deletePolygon(selB.shape.id); else deleteCircle(selB.shape.id);
+    addPolygon(merged);
+  });
+  selectOnly(merged.id);
+  cancelMergeMode();
+  renderSidebar();
+}
+</script>
+<script>
+function setTool(t) {
+  if (algumArrasteAtivo()) finishPointerAction(); // nunca troca de ferramenta com arraste pendente
+  if (state.tool === 'draw' && t !== 'draw') {
+    state.drawing.active = false;
+    state.drawing.vertices = [];
+  }
+  if (state.tool === 'drawCircle' && t !== 'drawCircle') {
+    state.drawing.circleStart = null;
+  }
+  if (state.tool === 'ruler' && t !== 'ruler') {
+    state.drawing.rulerStart = null;
+  }
+  if (state.tool === 'utility' && t !== 'utility') {
+    state.drawing.utilityPoints = [];
+  }
+  state.vertexDrag = { active: false, vertexIndex: null, startCell: null, startVertex: null, pushed: false };
+  state.tool = t;
+  document.querySelectorAll('.tb-btn[id^="btn-"]').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('btn-' + t);
+  if (btn) btn.classList.add('active');
+  canvas.style.cursor = t === 'pan' ? 'grab' : (t === 'draw' || t === 'drawCircle' || t === 'ruler' || t === 'door' || t === 'utility') ? 'crosshair' : 'default';
+  scheduleRender();
+}
+
+function toggleLayer(v) {
+  state.activeLayers[v] = !state.activeLayers[v];
+  document.getElementById('tab-' + v).classList.toggle('active', state.activeLayers[v]);
+  scheduleRender();
+}
+</script>
+<script>
+function renderSidebar() {
+  // Com algo selecionado a lateral fica só com a edição (e a legenda)
+  const temSelecao = !!state.selectedId;
+  ['sb-section-satelite', 'sb-section-grade'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = temSelecao ? 'none' : '';
+  });
+
+  const form = document.getElementById('sb-form');
+  const rulerForm = document.getElementById('sb-ruler-form');
+  const doorForm = document.getElementById('sb-door-form');
+  const utilForm = document.getElementById('sb-utility-form');
+  const multiForm = document.getElementById('sb-multi-form');
+  const empty = document.getElementById('sb-empty');
+  const hideAll = () => {
+    form.style.display = 'none'; rulerForm.style.display = 'none';
+    doorForm.style.display = 'none'; utilForm.style.display = 'none';
+    multiForm.style.display = 'none'; empty.style.display = '';
+  };
+  if (!state.selectedId) { hideAll(); return; }
+
+  if (state.selectedIds.length > 1) { // várias formas: ações em lote
+    hideAll();
+    empty.style.display = 'none';
+    multiForm.style.display = '';
+    document.getElementById('sb-multi-count').textContent = selectionSummary();
+    return;
+  }
+
+  const sel = findSelected();
+  if (!sel) { hideAll(); return; }
+  multiForm.style.display = 'none';
+  const shape = sel.shape;
+
+  if (sel.type === 'utility') {
+    form.style.display = 'none'; rulerForm.style.display = 'none';
+    doorForm.style.display = 'none'; empty.style.display = 'none';
+    utilForm.style.display = '';
+    document.getElementById('sb-utility-kind').value = shape.kind || 'agua';
+    document.getElementById('sb-utility-label').value = shape.label || '';
+    document.getElementById('sb-utility-gauge').value = shape.gauge || '';
+    document.getElementById('sb-utility-color').value = shape.color || utilityKindInfo(shape.kind).color;
+    document.getElementById('sb-utility-description').value = shape.description || '';
+    document.getElementById('sb-utility-length').textContent = `Comprimento: ${formatMeters(utilityLengthM(shape))}`;
+    return;
+  }
+
+  utilForm.style.display = 'none';
+
+  if (sel.type === 'door') {
+    form.style.display = 'none'; rulerForm.style.display = 'none';
+    empty.style.display = 'none'; doorForm.style.display = '';
+    document.getElementById('sb-door-color').value = shape.color || DOOR_COLOR;
+    document.getElementById('sb-door-description').value = shape.description || '';
+    syncDoorFields(shape);
+    return;
+  }
+
+  doorForm.style.display = 'none';
+
+  if (sel.type === 'ruler') {
+    form.style.display = 'none'; empty.style.display = 'none'; rulerForm.style.display = '';
+    document.getElementById('sb-ruler-label').value = shape.label || '';
+    document.getElementById('sb-ruler-color').value = shape.color || RULER_COLOR;
+    document.getElementById('sb-ruler-description').value = shape.description || '';
+    document.getElementById('sb-ruler-length').textContent = `Comprimento: ${formatMeters(rulerLengthM(shape))}`;
+    return;
+  }
+
+  rulerForm.style.display = 'none';
+  form.style.display = ''; empty.style.display = 'none';
+  document.getElementById('sb-label').value = shape.label || '';
+  document.getElementById('sb-category').value = shape.category || 'plantio';
+  document.getElementById('sb-tab').value = shape.tab || 'atual';
+  document.getElementById('sb-color').value = shape.color || CATEGORY_DEFAULTS[shape.category] || '#4CAF50';
+  document.getElementById('sb-description').value = shape.description || '';
+  const measBtn = document.getElementById('btn-measures');
+  if (measBtn) {
+    const on = !!shape.showMeasures;
+    measBtn.classList.toggle('active', on);
+    measBtn.textContent = on ? '📏 Medidas: ligadas' : '📏 Medidas: desligadas';
+  }
+  const measHint = document.getElementById('sb-measure-hint');
+  if (measHint) measHint.textContent = measureSummary(sel);
+
+  renderWallControls(sel);
+
+  const mergeBtn = document.getElementById('sb-merge-btn');
+  const mergeHint = document.getElementById('sb-merge-hint');
+  if (mergeBtn) { mergeBtn.textContent = '⊕ Fundir com outra forma'; mergeBtn.onclick = enterMergeMode; }
+  if (mergeHint) mergeHint.style.display = state.mergeMode ? '' : 'none';
+
+  const radiusRow = document.getElementById('sb-circle-radius-row');
+  if (radiusRow) {
+    radiusRow.style.display = sel.type === 'circle' ? '' : 'none';
+    if (sel.type === 'circle') {
+      const meters = (shape.radius * CELL_M).toFixed(2);
+      document.getElementById('sb-radius').value = meters;
+      document.getElementById('sb-diameter-hint').textContent = `diâmetro: ${(shape.radius * 2 * CELL_M).toFixed(2)}m`;
+    }
+  }
+}
+
+function updateLegend() {
+  const allShapes = [...state.polygons, ...state.circles];
+  const cats = [...new Set(allShapes.map(p => p.category))];
+  const el = document.getElementById('legend-list');
+  let html = cats.map(c => {
+    const cnt = allShapes.filter(p => p.category === c).length;
+    return `<div class="sb-row-inline" style="margin-bottom:5px">
+      <div style="width:13px;height:13px;background:${CATEGORY_DEFAULTS[c]};border-radius:2px;flex-shrink:0"></div>
+      <span style="font-size:12px">${CATEGORY_LABELS[c]} <span style="color:#8aaa8a">(${cnt})</span></span>
+    </div>`;
+  }).join('');
+  UTILITY_ORDER.forEach(k => {
+    const lista = state.utilities.filter(u => u.kind === k);
+    if (!lista.length) return;
+    const total = lista.reduce((s, u) => s + utilityLengthM(u), 0);
+    const info = UTILITY_KINDS[k];
+    html += `<div class="sb-row-inline" style="margin-bottom:5px">
+      <div style="width:13px;height:0;border-top:3px ${info.dash.length ? 'dashed' : 'solid'} ${info.color};flex-shrink:0"></div>
+      <span style="font-size:12px">${info.label} <span style="color:#8aaa8a">(${lista.length} · ${formatMeters(total)})</span></span>
+    </div>`;
+  });
+  if (state.doors.length) {
+    html += `<div class="sb-row-inline" style="margin-bottom:5px">
+      <div style="width:13px;height:13px;border-left:3px solid ${DOOR_COLOR};border-right:3px solid ${DOOR_COLOR};flex-shrink:0"></div>
+      <span style="font-size:12px">Portas <span style="color:#8aaa8a">(${state.doors.length})</span></span>
+    </div>`;
+  }
+  if (state.rulers.length) {
+    const total = state.rulers.reduce((s, r) => s + rulerLengthM(r), 0);
+    html += `<div class="sb-row-inline" style="margin-bottom:5px">
+      <div style="width:13px;height:3px;background:${RULER_COLOR};flex-shrink:0"></div>
+      <span style="font-size:12px">Réguas <span style="color:#8aaa8a">(${state.rulers.length} · ${formatMeters(total)})</span></span>
+    </div>`;
+  }
+  el.innerHTML = html || '<div class="sb-empty">Nenhuma forma ainda</div>';
+}
+
+function updateGridHint() {
+  const cols = parseInt(document.getElementById('grid-cols').value) || DEFAULT_COLS;
+  const rows = parseInt(document.getElementById('grid-rows').value) || DEFAULT_ROWS;
+  const w = (cols * CELL_M).toFixed(1), h = (rows * CELL_M).toFixed(1), a = Math.round(cols * rows * CELL_M * CELL_M);
+  document.getElementById('grid-size-hint').textContent = `${w}m × ${h}m ≈ ${a}m²`;
+}
+
+function applyGridSize() {
+  pushHistory(null);
+  state.gridCols = parseInt(document.getElementById('grid-cols').value) || DEFAULT_COLS;
+  state.gridRows = parseInt(document.getElementById('grid-rows').value) || DEFAULT_ROWS;
+  updateGridHint();
+  scheduleRender();
+}
+</script>
+<script>
+function triggerSatellite() { document.getElementById('file-satellite').click(); }
+
+function loadSatelliteImage(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    state.satellite.dataUrl = e.target.result;
+    const img = new Image();
+    img.onload = () => {
+      state.satellite.image = img;
+      document.getElementById('sat-remove').style.display = '';
+      scheduleRender(); scheduleAutosave();
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+  input.value = '';
+}
+
+function removeSatellite() {
+  state.satellite.dataUrl = null; state.satellite.image = null;
+  document.getElementById('sat-remove').style.display = 'none';
+  scheduleRender(); scheduleAutosave();
+}
+</script>
+<script>
+function buildSaveData() {
+  return {
+    version: 2,
+    gridCols: state.gridCols,
+    gridRows: state.gridRows,
+    polygons: state.polygons,
+    circles: state.circles,
+    rulers: state.rulers,
+    doors: state.doors,
+    utilities: state.utilities,
+    satellite: { dataUrl: state.satellite.dataUrl, opacity: state.satellite.opacity, visible: state.satellite.visible },
+    savedAt: new Date().toISOString()
+  };
+}
+
+// File System Access API handle (Chrome/Edge) for true auto-save to file
+let _fileHandle = null;
+
+async function saveToJSON() {
+  const json = JSON.stringify(buildSaveData(), null, 2);
+  if (window.showSaveFilePicker && !_fileHandle) {
+    try {
+      _fileHandle = await window.showSaveFilePicker({
+        suggestedName: 'chacara.json',
+        types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }]
+      });
+    } catch (e) { _fileHandle = null; }
+  }
+  if (_fileHandle) {
+    try {
+      const w = await _fileHandle.createWritable();
+      await w.write(json); await w.close();
+      state.dirty = false; return;
+    } catch (e) { _fileHandle = null; }
+  }
+  // Fallback: blob download
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'chacara.json'; a.click();
+  URL.revokeObjectURL(url);
+  state.dirty = false;
+}
+
+function triggerLoad() { document.getElementById('file-load').click(); }
+
+async function loadFromJSON(input) {
+  const file = input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try { deserializeState(JSON.parse(e.target.result)); }
+    catch (err) { alert('Erro ao carregar: ' + err.message); }
+  };
+  reader.readAsText(file);
+  input.value = '';
+}
+
+// Mapas salvos na grade antiga (células de 30cm) são convertidos para 10cm.
+function migrateLegacyGrid(data) {
+  if (!data || data.version !== 1) return data;
+  const k = Math.round(0.3 / CELL_M); // 3 células de 10cm por célula antiga
+  (data.polygons || []).forEach(p => {
+    p.vertices = (p.vertices || []).map(v => ({ x: v.x * k, y: v.y * k }));
+  });
+  (data.circles || []).forEach(c => {
+    if (c.center) c.center = { x: c.center.x * k, y: c.center.y * k };
+    c.radius = c.radius * k;
+  });
+  [...(data.polygons || []), ...(data.circles || [])].forEach(s => {
+    if (s.wall && s.wall.thickness) s.wall.thickness *= k;
+  });
+  [...(data.rulers || []), ...(data.doors || [])].forEach(seg => {
+    if (seg.a) seg.a = { x: seg.a.x * k, y: seg.a.y * k };
+    if (seg.b) seg.b = { x: seg.b.x * k, y: seg.b.y * k };
+  });
+  (data.utilities || []).forEach(u => {
+    u.points = (u.points || []).map(p => ({ x: p.x * k, y: p.y * k }));
+  });
+  // A grade antiga de 30cm não fechava em metros redondos (133×167 = 39.9×50.1m);
+  // ao converter, arredonda para metros inteiros — o terreno padrão volta a ser 40×50m.
+  const emMetros = n => Math.max(CELLS_PER_M, Math.round(n * k / CELLS_PER_M) * CELLS_PER_M);
+  data.gridCols = emMetros(data.gridCols || 133);
+  data.gridRows = emMetros(data.gridRows || 167);
+  data.version = 2;
+  return data;
+}
+
+function deserializeState(data) {
+  if (!data || (data.version !== 1 && data.version !== 2)) { alert('Formato de arquivo inválido.'); return; }
+  migrateLegacyGrid(data);
+  state.polygons = (data.polygons || []).map(p => Object.assign(createPolygon(p.vertices, p), p));
+  state.circles = (data.circles || []).map(c => Object.assign({ showMeasures: false, wall: defaultWall() }, c));
+  state.rulers = (data.rulers || []).map(r => createRuler(r.a, r.b, r));
+  state.doors = (data.doors || []).map(d => createDoor(d.a, d.b, d));
+  state.utilities = (data.utilities || []).map(u => createUtility(u.points || [], u));
+  state.gridCols = data.gridCols || DEFAULT_COLS;
+  state.gridRows = data.gridRows || DEFAULT_ROWS;
+  document.getElementById('grid-cols').value = state.gridCols;
+  document.getElementById('grid-rows').value = state.gridRows;
+  updateGridHint();
+
+  if (data.satellite) {
+    state.satellite.opacity = data.satellite.opacity ?? 0.5;
+    state.satellite.visible = data.satellite.visible ?? false;
+    document.getElementById('sat-visible').checked = state.satellite.visible;
+    document.getElementById('sat-opacity').value = state.satellite.opacity;
+    if (data.satellite.dataUrl) {
+      state.satellite.dataUrl = data.satellite.dataUrl;
+      const img = new Image();
+      img.onload = () => {
+        state.satellite.image = img;
+        document.getElementById('sat-remove').style.display = '';
+        scheduleRender();
+      };
+      img.src = data.satellite.dataUrl;
+    } else {
+      state.satellite.dataUrl = null;
+      state.satellite.image = null;
+      document.getElementById('sat-remove').style.display = 'none';
+    }
+  }
+
+  clearSelection();
+  resetHistory();
+  renderSidebar(); updateLegend(); scheduleRender();
+}
+
+let _autosaveTimer = null;
+function scheduleAutosave() {
+  clearTimeout(_autosaveTimer);
+  _autosaveTimer = setTimeout(async () => {
+    // 1. Auto-save to file handle if available
+    if (_fileHandle) {
+      try {
+        const w = await _fileHandle.createWritable();
+        await w.write(JSON.stringify(buildSaveData(), null, 2));
+        await w.close();
+        state.dirty = false;
+      } catch (e) { _fileHandle = null; }
+    }
+    // 2. Save to localStorage — try with satellite image, fall back without if quota exceeded
+    try {
+      const data = buildSaveData();
+      localStorage.setItem('chacara_autosave', JSON.stringify(data));
+      localStorage.setItem('chacara_autosave_ts', new Date().toISOString());
+    } catch (e) {
+      try {
+        const data = buildSaveData();
+        const slim = { ...data, satellite: { ...data.satellite, dataUrl: null } };
+        localStorage.setItem('chacara_autosave', JSON.stringify(slim));
+        localStorage.setItem('chacara_autosave_ts', new Date().toISOString());
+      } catch (e2) { /* quota even without satellite */ }
+    }
+  }, 800);
+}
+
+function simpleHash(str) {
+  let h = 5381;
+  for (let i = 0; i < str.length; i++) h = (((h << 5) + h) ^ str.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(16);
+}
+
+// Stringify with sorted keys at every level — eliminates key-order differences
+// caused by createPolygon rebuilding objects with a different insertion order.
+function sortedStringify(obj) {
+  if (Array.isArray(obj)) return '[' + obj.map(sortedStringify).join(',') + ']';
+  if (obj !== null && typeof obj === 'object') {
+    return '{' + Object.keys(obj).sort().map(k => JSON.stringify(k) + ':' + sortedStringify(obj[k])).join(',') + '}';
+  }
+  return JSON.stringify(obj);
+}
+
+function normalizeForHash(data) {
+  const d = migrateLegacyGrid(JSON.parse(JSON.stringify(data)));
+  delete d.savedAt;
+  if (d.satellite) d.satellite.dataUrl = null;
+  if (d.polygons) d.polygons.sort((a, b) => a.id.localeCompare(b.id));
+  if (d.circles) d.circles.sort((a, b) => a.id.localeCompare(b.id));
+  if (d.rulers) d.rulers.sort((a, b) => a.id.localeCompare(b.id));
+  if (d.doors) d.doors.sort((a, b) => a.id.localeCompare(b.id));
+  if (d.utilities) d.utilities.sort((a, b) => a.id.localeCompare(b.id));
+  return sortedStringify(d);
+}
+
+function reloadFromJSONFile(input) {
+  const file = input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const jsonData = JSON.parse(e.target.result);
+
+      const lsRaw = localStorage.getItem('chacara_autosave');
+      if (lsRaw) {
+        const lsData = JSON.parse(lsRaw);
+        const lsNorm = normalizeForHash(lsData);
+        const jsonNorm = normalizeForHash(jsonData);
+        console.log('[hash] localStorage normalizado:', lsNorm);
+        console.log('[hash] JSON arquivo normalizado:', jsonNorm);
+        const lsHash = simpleHash(lsNorm);
+        const jsonHash = simpleHash(jsonNorm);
+
+        if (lsHash !== jsonHash) {
+          const ok = confirm(
+            'Diferença detectada entre o JSON selecionado e dados locais.\n\n' +
+            'Hash JSON:         ' + jsonHash + '\n' +
+            'Hash localStorage: ' + lsHash + '\n\n' +
+            'Carregar JSON e descartar alterações locais?'
+          );
+          if (!ok) { input.value = ''; return; }
+        }
+      }
+
+      deserializeState(jsonData);
+    } catch (err) {
+      alert('Erro ao carregar JSON: ' + err.message);
+    }
+    input.value = '';
+  };
+  reader.readAsText(file);
+}
+
+// Try to load chacara.json from same directory (works on HTTP servers; blocked on file:// in Chrome)
+async function tryLoadDefaultFile() {
+  try {
+    const res = await fetch('./chacara.json');
+    if (!res.ok) return false;
+    const data = await res.json();
+    if (data && (data.version === 1 || data.version === 2)) { deserializeState(data); return true; }
+  } catch (e) { /* file:// CORS block or file not found */ }
+  return false;
+}
+
+// Silently restore from localStorage if data exists and no default file loaded
+function restoreFromLocalStorage() {
+  try {
+    const raw = localStorage.getItem('chacara_autosave');
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    if (!data) return false;
+    const temConteudo = (data.polygons || []).length || (data.circles || []).length
+      || (data.rulers || []).length || (data.doors || []).length || (data.utilities || []).length;
+    if (!temConteudo) return false;
+    deserializeState(data);
+    return true;
+  } catch (e) { return false; }
+}
+</script>
+<script>
+let _justDblClicked = false;
+
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  const cp = canvasPos(e);
+  zoomAt(cp.x, cp.y, e.deltaY < 0 ? 1.15 : 1 / 1.15);
+}, { passive: false });
+
+canvas.addEventListener('mousemove', e => {
+  const cp = canvasPos(e);
+  _lastMouse = cp;
+  // Sem botão pressionado não existe arraste: se sobrou algum ligado
+  // (soltaram o botão fora da janela), encerra antes de mexer em qualquer coisa.
+  if (e.buttons === 0 && algumArrasteAtivo()) finishPointerAction();
+  const w = screenToWorld(cp.x, cp.y);
+  const cell = snapToGrid(w.x, w.y);
+
+  if (state.tool === 'draw' || state.tool === 'drawCircle' || state.tool === 'ruler'
+      || state.tool === 'door' || state.tool === 'utility' || state.drawing.active) {
+    state.drawing.mouseCell = cell;
+    scheduleRender();
+  }
+
+  if (state.pan.active) {
+    state.panX = state.pan.startPan.x + (cp.x - state.pan.startMouse.x) * dpr;
+    state.panY = state.pan.startPan.y + (cp.y - state.pan.startMouse.y) * dpr;
+    scheduleRender();
+    return;
+  }
+
+  if (state.radiusDrag.active) {
+    const c = state.circles.find(q => q.id === state.radiusDrag.circleId);
+    if (c) {
+      const wRaw = screenToWorld(cp.x, cp.y);
+      const newRadius = Math.hypot(wRaw.x / CELL_PX - c.center.x, wRaw.y / CELL_PX - c.center.y);
+      if (newRadius >= MIN_RADIUS_CELLS) {
+        if (!state.radiusDrag.pushed) { pushHistory(null); state.radiusDrag.pushed = true; }
+        c.radius = newRadius;
+        const ri = document.getElementById('sb-radius');
+        const dh = document.getElementById('sb-diameter-hint');
+        if (ri) ri.value = (newRadius * CELL_M).toFixed(2);
+        if (dh) dh.textContent = `diâmetro: ${(newRadius * 2 * CELL_M).toFixed(2)}m`;
+        scheduleRender();
+      }
+    }
+    updateCoordDisplay();
+    return;
+  }
+
+  if (state.groupDrag.active) {
+    const gd = state.groupDrag;
+    const dx = cell.x - gd.startCell.x, dy = cell.y - gd.startCell.y;
+    if ((dx || dy) && !gd.pushed) { pushHistory(null); gd.pushed = true; }
+    applyGroupDelta(gd.snap, dx, dy);
+    scheduleRender();
+    updateCoordDisplay();
+    return;
+  }
+
+  if (state.marquee.active) {
+    const wm = screenToWorld(cp.x, cp.y);
+    state.marquee.x1 = wm.x / CELL_PX;
+    state.marquee.y1 = wm.y / CELL_PX;
+    scheduleRender();
+    updateCoordDisplay();
+    return;
+  }
+
+  if (state.utilDrag.active) {
+    const ud = state.utilDrag;
+    const u = state.utilities.find(q => q.id === ud.id);
+    if (u) {
+      const moveu = cell.x !== ud.startCell.x || cell.y !== ud.startCell.y;
+      if (moveu && !ud.pushed) { pushHistory(null); ud.pushed = true; }
+      if (ud.vertexIndex !== null) {
+        u.points[ud.vertexIndex] = { x: cell.x, y: cell.y };
+      } else {
+        const dx = cell.x - ud.startCell.x, dy = cell.y - ud.startCell.y;
+        u.points = ud.startPoints.map(p => ({ x: p.x + dx, y: p.y + dy }));
+      }
+      const el = document.getElementById('sb-utility-length');
+      if (el && state.selectedId === u.id) el.textContent = `Comprimento: ${formatMeters(utilityLengthM(u))}`;
+      scheduleRender();
+    }
+    updateCoordDisplay();
+    return;
+  }
+
+  if (state.segDrag.active) {
+    const sd = state.segDrag;
+    const seg = sd.kind === 'door'
+      ? state.doors.find(q => q.id === sd.id)
+      : state.rulers.find(q => q.id === sd.id);
+    if (seg) {
+      const moveu = cell.x !== sd.startCell.x || cell.y !== sd.startCell.y;
+      if (moveu && !sd.pushed) { pushHistory(null); sd.pushed = true; }
+      if (sd.endpoint === 'a') seg.a = { x: cell.x, y: cell.y };
+      else if (sd.endpoint === 'b') seg.b = { x: cell.x, y: cell.y };
+      else {
+        const dx = cell.x - sd.startCell.x, dy = cell.y - sd.startCell.y;
+        seg.a = { x: sd.startA.x + dx, y: sd.startA.y + dy };
+        seg.b = { x: sd.startB.x + dx, y: sd.startB.y + dy };
+      }
+      if (state.selectedId === seg.id) {
+        if (sd.kind === 'door') syncDoorFields(seg);
+        else {
+          const lenEl = document.getElementById('sb-ruler-length');
+          if (lenEl) lenEl.textContent = `Comprimento: ${formatMeters(rulerLengthM(seg))}`;
+        }
+      }
+      scheduleRender();
+    }
+    updateCoordDisplay();
+    return;
+  }
+
+  if (state.vertexDrag.active && state.selectedId) {
+    const p = state.polygons.find(q => q.id === state.selectedId);
+    if (p && state.vertexDrag.vertexIndex !== null) {
+      const atual = p.vertices[state.vertexDrag.vertexIndex];
+      if ((atual.x !== cell.x || atual.y !== cell.y) && !state.vertexDrag.pushed) {
+        pushHistory(null); state.vertexDrag.pushed = true;
+      }
+      p.vertices[state.vertexDrag.vertexIndex] = { x: cell.x, y: cell.y };
+      scheduleRender();
+    }
+    updateCoordDisplay();
+    return;
+  }
+
+  if (state.drag.active && state.selectedId) {
+    const dx = cell.x - state.drag.startCell.x;
+    const dy = cell.y - state.drag.startCell.y;
+    if ((dx || dy) && !state.drag.pushed) { pushHistory(null); state.drag.pushed = true; }
+    const p = state.polygons.find(q => q.id === state.selectedId);
+    if (p) {
+      p.vertices = state.drag.startVertices.map(v => ({ x: v.x + dx, y: v.y + dy }));
+      scheduleRender();
+    } else {
+      const c = state.circles.find(q => q.id === state.selectedId);
+      if (c && state.drag.startCenter) {
+        c.center = { x: state.drag.startCenter.x + dx, y: state.drag.startCenter.y + dy };
+        scheduleRender();
+      }
+    }
+  }
+
+  updateCoordDisplay();
+});
+
+canvas.addEventListener('mousedown', e => {
+  _justDblClicked = false;
+  // Clicar no mapa devolve o teclado para o mapa: se o foco tinha ficado num
+  // campo da barra lateral ou no seletor do topo, as setas e os atalhos
+  // (M, Del, Ctrl+Z...) iam para lá em vez de agir sobre a seleção.
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  const cp = canvasPos(e);
+  _lastMouse = cp;
+
+  if (e.button === 1 || state.tool === 'pan') {
+    e.preventDefault();
+    state.pan.active = true;
+    state.pan.startMouse = cp;
+    state.pan.startPan = { x: state.panX, y: state.panY };
+    canvas.style.cursor = 'grabbing';
+    return;
+  }
+
+  if (e.button !== 0) return;
+
+  const w = screenToWorld(cp.x, cp.y);
+  const cell = snapToGrid(w.x, w.y);
+
+  if (state.tool === 'draw') {
+    if (!state.drawing.active) state.drawing.active = true;
+    if (state.drawing.vertices.length >= 3) {
+      const f = state.drawing.vertices[0];
+      if (Math.hypot(cell.x - f.x, cell.y - f.y) <= PICK_CELLS) { finalizePolygon(); return; }
+    }
+    state.drawing.vertices.push({ x: cell.x, y: cell.y });
+    scheduleRender();
+    return;
+  }
+
+  if (state.tool === 'utility') {
+    const pts = state.drawing.utilityPoints;
+    if (pts.length) {
+      const ult = pts[pts.length - 1];
+      if (Math.hypot(cell.x - ult.x, cell.y - ult.y) <= PICK_CELLS) { finalizeUtility(); return; }
+    }
+    pts.push({ x: cell.x, y: cell.y });
+    scheduleRender();
+    return;
+  }
+
+  if (state.tool === 'door') {
+    const porta = doorAtCell(cell);
+    addDoor(porta);
+    selectOnly(porta.id);
+    setTool('select');
+    renderSidebar();
+    scheduleRender();
+    return;
+  }
+
+  if (state.tool === 'ruler') {
+    if (!state.drawing.rulerStart) {
+      state.drawing.rulerStart = { x: cell.x, y: cell.y };
+    } else {
+      const A = state.drawing.rulerStart, B = { x: cell.x, y: cell.y };
+      state.drawing.rulerStart = null;
+      if (Math.hypot(B.x - A.x, B.y - A.y) >= MIN_RULER_CELLS) {
+        const r = createRuler(A, B);
+        addRuler(r);
+        selectOnly(r.id);
+        setTool('select');
+        renderSidebar();
+      }
+    }
+    scheduleRender();
+    return;
+  }
+
+  if (state.tool === 'drawCircle') {
+    if (!state.drawing.circleStart) {
+      state.drawing.circleStart = { x: cell.x, y: cell.y };
+    } else {
+      const A = state.drawing.circleStart;
+      const B = { x: cell.x, y: cell.y };
+      const center = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
+      const radius = Math.hypot(B.x - A.x, B.y - A.y) / 2;
+      if (radius >= MIN_RADIUS_CELLS) {
+        const tabDefault = (state.activeLayers.futuro && !state.activeLayers.atual) ? 'futuro' : 'atual';
+        const c = createCircle(center, radius, { tab: tabDefault });
+        addCircle(c);
+        selectOnly(c.id);
+        state.drawing.circleStart = null;
+        setTool('select');
+        renderSidebar();
+      } else {
+        state.drawing.circleStart = null;
+      }
+    }
+    scheduleRender();
+    return;
+  }
+
+  if (state.tool === 'select' && state.mergeMode) {
+    const hit = polygonHitTest(w.x / CELL_PX, w.y / CELL_PX) || circleHitTest(w.x / CELL_PX, w.y / CELL_PX);
+    if (hit && hit.id !== state.selectedId) {
+      mergeSelectedWith(hit.id);
+    } else if (!hit) {
+      cancelMergeMode();
+    }
+    return;
+  }
+
+  if (state.tool === 'select') {
+    const fx = w.x / CELL_PX, fy = w.y / CELL_PX; // célula fracionária, sem snap
+
+    const qualquerAlvo = () => rulerHitTest(fx, fy) || utilityHitTest(fx, fy)
+      || doorHitTest(fx, fy) || polygonHitTest(fx, fy) || circleHitTest(fx, fy);
+
+    // Shift: soma/tira uma forma da seleção, ou abre o laço a partir do vazio
+    if (e.shiftKey) {
+      const alvo = qualquerAlvo();
+      if (alvo) {
+        toggleSelection(alvo.id);
+      } else {
+        state.marquee = { active: true, x0: fx, y0: fy, x1: fx, y1: fy, adicionando: true };
+        canvas.style.cursor = 'crosshair';
+      }
+      renderSidebar();
+      scheduleRender();
+      return;
+    }
+
+    // Com vários selecionados, arrastar qualquer um move o conjunto inteiro
+    if (state.selectedIds.length > 1) {
+      const alvo = qualquerAlvo();
+      if (alvo && isSelected(alvo.id)) {
+        state.groupDrag = { active: true, startCell: cell, snap: selectionSnapshot(), pushed: false };
+        canvas.style.cursor = 'move';
+        return;
+      }
+    }
+
+    const iniciaSegDrag = (kind, seg, endpoint) => {
+      state.segDrag = {
+        active: true, kind, id: seg.id, endpoint, startCell: cell,
+        startA: { ...seg.a }, startB: { ...seg.b }, pushed: false
+      };
+    };
+
+    // Pontas do segmento selecionado (régua ou porta) têm prioridade
+    const selSeg = findShapeById(state.selectedId);
+    if (selSeg && (selSeg.type === 'ruler' || selSeg.type === 'door')) {
+      const visivel = selSeg.type === 'door' ? doorIsVisible(selSeg.shape) : state.activeLayers.reguas;
+      const ep = visivel && (selSeg.type === 'door'
+        ? doorEndpointHit(selSeg.shape, fx, fy)
+        : rulerEndpointHit(selSeg.shape, fx, fy));
+      if (ep) {
+        iniciaSegDrag(selSeg.type, selSeg.shape, ep);
+        canvas.style.cursor = 'grabbing';
+        return;
+      }
+    }
+
+    const hitR = rulerHitTest(fx, fy);
+    if (hitR) {
+      selectOnly(hitR.id);
+      iniciaSegDrag('ruler', hitR, null);
+      canvas.style.cursor = 'move';
+      renderSidebar();
+      scheduleRender();
+      return;
+    }
+
+    const selU = state.utilities.find(u => u.id === state.selectedId);
+    if (selU && state.activeLayers.instalacoes) {
+      const vi = utilityVertexHit(selU, fx, fy);
+      if (vi !== null) {
+        state.utilDrag = { active: true, id: selU.id, vertexIndex: vi, startCell: cell, startPoints: selU.points.map(p => ({ ...p })), pushed: false };
+        canvas.style.cursor = 'grabbing';
+        return;
+      }
+    }
+
+    const hitU = utilityHitTest(fx, fy);
+    if (hitU) {
+      selectOnly(hitU.id);
+      state.utilDrag = { active: true, id: hitU.id, vertexIndex: null, startCell: cell, startPoints: hitU.points.map(p => ({ ...p })), pushed: false };
+      canvas.style.cursor = 'move';
+      renderSidebar();
+      scheduleRender();
+      return;
+    }
+
+    const hitD = doorHitTest(fx, fy);
+    if (hitD) {
+      selectOnly(hitD.id);
+      iniciaSegDrag('door', hitD, null);
+      canvas.style.cursor = 'move';
+      renderSidebar();
+      scheduleRender();
+      return;
+    }
+
+    // Vértices do polígono selecionado ficam sempre disponíveis
+    const selP = state.polygons.find(p => p.id === state.selectedId);
+    if (selP) {
+      const vi = selP.vertices.findIndex(v => Math.hypot(v.x - fx, v.y - fy) <= cellTolerance(9));
+      if (vi !== -1) {
+        state.vertexDrag.active = true;
+        state.vertexDrag.vertexIndex = vi;
+        state.vertexDrag.pushed = false;
+        state.vertexDrag.startCell = cell;
+        state.vertexDrag.startVertex = { ...selP.vertices[vi] };
+        canvas.style.cursor = 'grabbing';
+        return;
+      }
+    }
+
+    // Check resize handle on selected circle first
+    if (state.selectedId) {
+      const selC = state.circles.find(c => c.id === state.selectedId);
+      if (selC) {
+        const wRaw = screenToWorld(cp.x, cp.y);
+        const distFromCenter = Math.hypot(wRaw.x / CELL_PX - selC.center.x, wRaw.y / CELL_PX - selC.center.y);
+        const threshold = Math.max(PICK_CELLS, selC.radius * 0.12);
+        if (Math.abs(distFromCenter - selC.radius) <= threshold) {
+          state.radiusDrag.active = true;
+          state.radiusDrag.circleId = selC.id;
+          state.radiusDrag.pushed = false;
+          canvas.style.cursor = 'crosshair';
+          return;
+        }
+      }
+    }
+
+    const hit = polygonHitTest(fx, fy);
+    if (hit) {
+      selectOnly(hit.id);
+      state.drag.active = true;
+      state.drag.pushed = false;
+      state.drag.startCell = cell;
+      state.drag.startVertices = hit.vertices.map(v => ({ ...v }));
+      state.drag.startCenter = null;
+      canvas.style.cursor = 'move';
+    } else {
+      const hitC = circleHitTest(fx, fy);
+      if (hitC) {
+        selectOnly(hitC.id);
+        state.drag.active = true;
+        state.drag.pushed = false;
+        state.drag.startCell = cell;
+        state.drag.startVertices = null;
+        state.drag.startCenter = { ...hitC.center };
+        canvas.style.cursor = 'move';
+      } else {
+        // Nada sob o cursor: o clique no fundo arrasta o mapa, como a ferramenta Mover
+        clearSelection();
+        state.pan.active = true;
+        state.pan.startMouse = cp;
+        state.pan.startPan = { x: state.panX, y: state.panY };
+        canvas.style.cursor = 'grabbing';
+      }
+    }
+    renderSidebar();
+    scheduleRender();
+  }
+});
+
+// Encerra qualquer arraste em andamento. Fica no window (e não no canvas) para
+// que soltar o botão fora da área do mapa também termine o arraste.
+function finishPointerAction() {
+  if (state.marquee.active) {
+    const m = state.marquee;
+    selectInRect(m.x0, m.y0, m.x1, m.y1, m.adicionando);
+    state.marquee = { active: false, x0: 0, y0: 0, x1: 0, y1: 0, adicionando: false };
+    canvas.style.cursor = 'default';
+    renderSidebar();
+    scheduleRender();
+    return;
+  }
+  if (state.groupDrag.active) {
+    state.groupDrag = { active: false, startCell: null, snap: null, pushed: false };
+    canvas.style.cursor = 'default';
+    state.dirty = true;
+    scheduleAutosave();
+    renderSidebar();
+    updateLegend();
+    return;
+  }
+  if (state.pan.active) {
+    state.pan.active = false;
+    canvas.style.cursor = state.tool === 'pan' ? 'grab' : state.tool === 'draw' ? 'crosshair' : 'default';
+    return;
+  }
+  if (state.radiusDrag.active) {
+    state.radiusDrag.active = false;
+    state.radiusDrag.circleId = null;
+    canvas.style.cursor = 'default';
+    state.dirty = true;
+    scheduleAutosave();
+    renderSidebar(); // atualiza resumo de medidas
+    return;
+  }
+  if (state.utilDrag.active) {
+    state.utilDrag = { active: false, id: null, vertexIndex: null, startCell: null, startPoints: null, pushed: false };
+    canvas.style.cursor = 'default';
+    state.dirty = true;
+    scheduleAutosave();
+    renderSidebar();
+    updateLegend();
+    return;
+  }
+  if (state.segDrag.active) {
+    state.segDrag = { active: false, kind: null, id: null, endpoint: null, startCell: null, startA: null, startB: null, pushed: false };
+    canvas.style.cursor = 'default';
+    state.dirty = true;
+    scheduleAutosave();
+    renderSidebar();
+    updateLegend();
+    return;
+  }
+  if (state.vertexDrag.active) {
+    state.vertexDrag.active = false;
+    state.vertexDrag.vertexIndex = null;
+    canvas.style.cursor = 'default';
+    if (state.selectedId) { state.dirty = true; scheduleAutosave(); renderSidebar(); }
+    return;
+  }
+  if (state.drag.active) {
+    state.drag.active = false;
+    canvas.style.cursor = 'default';
+    if (state.selectedId) { state.dirty = true; scheduleAutosave(); }
+  }
+}
+
+function algumArrasteAtivo() {
+  return state.pan.active || state.drag.active || state.vertexDrag.active
+    || state.groupDrag.active || state.marquee.active
+    || state.radiusDrag.active || state.segDrag.active || state.utilDrag.active;
+}
+
+window.addEventListener('mouseup', finishPointerAction);
+window.addEventListener('blur', () => { if (algumArrasteAtivo()) finishPointerAction(); });
+
+canvas.addEventListener('dblclick', e => {
+  if (state.tool === 'utility') {
+    _justDblClicked = true;
+    if (state.drawing.utilityPoints.length > 2) state.drawing.utilityPoints.pop();
+    finalizeUtility();
+    return;
+  }
+  if (state.tool !== 'draw') return;
+  _justDblClicked = true;
+  // Remove the last vertex added by the second click of dblclick
+  if (state.drawing.vertices.length > 3) state.drawing.vertices.pop();
+  finalizePolygon();
+});
+
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+document.addEventListener('keydown', e => {
+  const tag = e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return; // em campos de texto, o navegador cuida
+
+  if (e.ctrlKey || e.metaKey) {
+    const k = e.key.toLowerCase();
+    if (k === 'z') { e.preventDefault(); if (e.shiftKey) redoEdit(); else undoEdit(); }
+    else if (k === 'y') { e.preventDefault(); redoEdit(); }
+    else if (k === 'c') { e.preventDefault(); duplicateSelected(); }
+    else if (k === 's') { e.preventDefault(); saveToJSON(); }
+    return;
+  }
+
+  if (e.key === 's' || e.key === 'S') setTool('select');
+  if (e.key === 'd' || e.key === 'D') setTool('draw');
+  if (e.key === 'c' || e.key === 'C') setTool('drawCircle');
+  if (e.key === 'p' || e.key === 'P') setTool('pan');
+  if (e.key === 'r' || e.key === 'R') setTool('ruler');
+  if (e.key === 'o' || e.key === 'O') setTool('door');
+  if (e.key === 't' || e.key === 'T') setTool('utility');
+  if ((e.key === 'm' || e.key === 'M') && state.selectedId) toggleMeasures();
+  if (e.key === ' ') {
+    e.preventDefault();
+    if (!state.pan.active) {
+      state.pan.prevTool = state.tool;
+      state.tool = 'pan';
+      canvas.style.cursor = 'grab';
+    }
+  }
+  if (e.key === 'Escape') {
+    if (state.mergeMode) { cancelMergeMode(); return; }
+    const emAndamento = state.drawing.active || state.drawing.vertices.length
+      || state.drawing.circleStart || state.drawing.rulerStart
+      || state.drawing.utilityPoints.length
+      || algumArrasteAtivo() || state.selectedId;
+
+    if (algumArrasteAtivo()) finishPointerAction();
+    state.drawing.active = false; state.drawing.vertices = [];
+    state.drawing.circleStart = null;
+    state.drawing.rulerStart = null;
+    state.drawing.utilityPoints = [];
+    state.vertexDrag = { active: false, vertexIndex: null, startCell: null, startVertex: null, pushed: false };
+    clearSelection();
+
+    if (!emAndamento) setTool('pan'); // nada para cancelar: passa para a ferramenta Mover
+    renderSidebar(); scheduleRender();
+  }
+  if (e.key === 'Enter' && state.tool === 'utility') finalizeUtility();
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    const dir = e.key === 'ArrowRight' ? 1 : -1;
+    if (state.tool === 'door') { e.preventDefault(); rotateDoorTool(dir); }
+    else if (state.selectedId) { e.preventDefault(); rotateSelected(dir); }
+  }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && state.selectedId) deleteSelected();
+});
+
+document.addEventListener('keyup', e => {
+  if (e.key === ' ') {
+    state.tool = state.pan.prevTool || 'select';
+    canvas.style.cursor = state.tool === 'draw' ? 'crosshair' : 'default';
+    state.pan.active = false;
+    scheduleRender();
+  }
+});
+
+function finalizeUtility() {
+  const pts = state.drawing.utilityPoints;
+  if (pts.length < 2) { state.drawing.utilityPoints = []; scheduleRender(); return; }
+  const u = createUtility(pts, { kind: state.utilityKind });
+  state.drawing.utilityPoints = [];
+  addUtility(u);
+  selectOnly(u.id);
+  setTool('select');
+  renderSidebar();
+}
+
+function finalizePolygon() {
+  const d = state.drawing;
+  if (d.vertices.length < 3) { d.active = false; d.vertices = []; scheduleRender(); return; }
+  const tabDefault = (state.activeLayers.futuro && !state.activeLayers.atual) ? 'futuro' : 'atual';
+  const poly = createPolygon(d.vertices, { tab: tabDefault });
+  d.active = false; d.vertices = [];
+  addPolygon(poly);
+  selectOnly(poly.id);
+  setTool('select');
+  renderSidebar();
+}
+</script>
+<script>
+resizeCanvas();
+fitView();
+updateLegend();
+updateGridHint();
+scheduleRender();
+
+// Startup: try default file → fallback to localStorage (silent, no prompt)
+tryLoadDefaultFile().then(loaded => {
+  if (!loaded) restoreFromLocalStorage();
+});
+</script>
+</body>
+</html>

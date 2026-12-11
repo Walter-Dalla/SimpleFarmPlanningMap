@@ -36,8 +36,12 @@ const state = {
   utilities: [],
   tool: 'select',
   utilityKind: 'agua',
+  doorAngle: 0,              // orientação da próxima porta, girada com as setas
   drawing: { active: false, vertices: [], mouseCell: { x: 0, y: 0 }, circleStart: null, rulerStart: null, utilityPoints: [] },
-  selectedId: null,
+  selectedId: null,          // principal (o que a barra lateral edita)
+  selectedIds: [],           // tudo que está selecionado
+  marquee: { active: false, x0: 0, y0: 0, x1: 0, y1: 0, adicionando: false },
+  groupDrag: { active: false, startCell: null, snap: null, pushed: false },
   drag: { active: false, startCell: null, startVertices: null, startCenter: null, pushed: false },
   vertexDrag: { active: false, vertexIndex: null, startCell: null, startVertex: null, pushed: false },
   radiusDrag: { active: false, circleId: null, pushed: false },

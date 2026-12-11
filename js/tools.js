@@ -13,21 +13,13 @@ function setTool(t) {
   if (state.tool === 'utility' && t !== 'utility') {
     state.drawing.utilityPoints = [];
   }
-  if (state.tool === 'editVertices' && t !== 'editVertices') {
-    state.vertexDrag = { active: false, vertexIndex: null, startCell: null, startVertex: null };
-  }
+  state.vertexDrag = { active: false, vertexIndex: null, startCell: null, startVertex: null, pushed: false };
   state.tool = t;
   document.querySelectorAll('.tb-btn[id^="btn-"]').forEach(b => b.classList.remove('active'));
   const btn = document.getElementById('btn-' + t);
   if (btn) btn.classList.add('active');
-  canvas.style.cursor = t === 'pan' ? 'grab' : (t === 'draw' || t === 'drawCircle' || t === 'ruler' || t === 'door' || t === 'utility') ? 'crosshair' : t === 'editVertices' ? 'crosshair' : 'default';
+  canvas.style.cursor = t === 'pan' ? 'grab' : (t === 'draw' || t === 'drawCircle' || t === 'ruler' || t === 'door' || t === 'utility') ? 'crosshair' : 'default';
   scheduleRender();
-}
-
-function enterVertexEdit() {
-  if (!state.selectedId) return;
-  setTool('editVertices');
-  renderSidebar();
 }
 
 function toggleLayer(v) {

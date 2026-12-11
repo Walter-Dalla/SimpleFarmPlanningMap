@@ -11,7 +11,6 @@ function createPolygon(vertices, overrides) {
     vertices: vertices.map(v => ({ x: v.x, y: v.y })),
     label: '', description: '',
     category: cat,
-    status: 'existe',
     color: CATEGORY_DEFAULTS[cat],
     tab: 'atual',
     showMeasures: false,
@@ -44,7 +43,7 @@ function deletePolygon(id) {
   if (idx === -1) return;
   pushHistory(null);
   state.polygons.splice(idx, 1);
-  if (state.selectedId === id) { state.selectedId = null; renderSidebar(); }
+  forgetSelection(id);
   state.dirty = true;
   scheduleAutosave();
   scheduleRender();
@@ -60,7 +59,6 @@ function createCircle(center, radius, overrides) {
     radius: radius,
     label: '', description: '',
     category: cat,
-    status: 'existe',
     color: CATEGORY_DEFAULTS[cat],
     tab: 'atual',
     showMeasures: false,
@@ -93,7 +91,7 @@ function deleteCircle(id) {
   if (idx === -1) return;
   pushHistory(null);
   state.circles.splice(idx, 1);
-  if (state.selectedId === id) { state.selectedId = null; renderSidebar(); }
+  forgetSelection(id);
   state.dirty = true;
   scheduleAutosave();
   scheduleRender();
@@ -101,13 +99,7 @@ function deleteCircle(id) {
 }
 
 function deleteSelected() {
-  const sel = findSelected();
-  if (!sel) return;
-  if (sel.type === 'polygon') deletePolygon(sel.shape.id);
-  else if (sel.type === 'circle') deleteCircle(sel.shape.id);
-  else if (sel.type === 'door') deleteDoor(sel.shape.id);
-  else if (sel.type === 'utility') deleteUtility(sel.shape.id);
-  else deleteRuler(sel.shape.id);
+  deleteSelection(); // vale para uma ou várias formas
 }
 
 function updateSelected(field, value) {
@@ -119,6 +111,36 @@ function updateSelected(field, value) {
   else if (sel.type === 'door') updateDoor(sel.shape.id, patch);
   else if (sel.type === 'utility') updateUtility(sel.shape.id, patch);
   else updateRuler(sel.shape.id, patch);
+}
+
+// Gira a seleção em 90° (dir = 1 para a direita, -1 para a esquerda), em volta
+// do centro do conjunto. O giro é exato e o grupo é deslocado de volta para a
+// grade, então nada se deforma nem muda de tamanho.
+function rotateSelected(dir) {
+  const alvos = selectedShapes();
+  if (!alvos.length) return;
+  const bbs = alvos.map(shapeBBox);
+  const cx = (Math.min(...bbs.map(b => b.x0)) + Math.max(...bbs.map(b => b.x1))) / 2;
+  const cy = (Math.min(...bbs.map(b => b.y0)) + Math.max(...bbs.map(b => b.y1))) / 2;
+  const gira = p => {
+    const dx = p.x - cx, dy = p.y - cy;
+    return dir > 0 ? { x: cx - dy, y: cy + dx } : { x: cx + dy, y: cy - dx };
+  };
+  const girados = alvos.map(sel => shapePoints(sel).map(gira));
+  const ref = girados[0][0];
+  const ax = Math.round(ref.x) - ref.x, ay = Math.round(ref.y) - ref.y;
+
+  historyGroup(null, () => { // um passo de desfazer por giro
+    alvos.forEach((sel, i) => {
+      const pts = girados[i].map(p => ({ x: p.x + ax, y: p.y + ay }));
+      if (sel.type === 'polygon') updatePolygon(sel.shape.id, { vertices: pts });
+      else if (sel.type === 'utility') updateUtility(sel.shape.id, { points: pts });
+      else if (sel.type === 'circle') updateCircle(sel.shape.id, { center: pts[0] });
+      else if (sel.type === 'door') updateDoor(sel.shape.id, { a: pts[0], b: pts[1] });
+      else updateRuler(sel.shape.id, { a: pts[0], b: pts[1] });
+    });
+  });
+  renderSidebar();
 }
 
 function updateCircleRadius(metersStr) {

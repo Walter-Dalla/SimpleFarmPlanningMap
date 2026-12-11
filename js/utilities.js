@@ -50,7 +50,7 @@ function deleteUtility(id) {
   if (idx === -1) return;
   pushHistory(null);
   state.utilities.splice(idx, 1);
-  if (state.selectedId === id) { state.selectedId = null; renderSidebar(); }
+  forgetSelection(id);
   state.dirty = true;
   scheduleAutosave();
   scheduleRender();

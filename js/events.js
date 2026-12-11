@@ -47,6 +47,25 @@ canvas.addEventListener('mousemove', e => {
     return;
   }
 
+  if (state.groupDrag.active) {
+    const gd = state.groupDrag;
+    const dx = cell.x - gd.startCell.x, dy = cell.y - gd.startCell.y;
+    if ((dx || dy) && !gd.pushed) { pushHistory(null); gd.pushed = true; }
+    applyGroupDelta(gd.snap, dx, dy);
+    scheduleRender();
+    updateCoordDisplay();
+    return;
+  }
+
+  if (state.marquee.active) {
+    const wm = screenToWorld(cp.x, cp.y);
+    state.marquee.x1 = wm.x / CELL_PX;
+    state.marquee.y1 = wm.y / CELL_PX;
+    scheduleRender();
+    updateCoordDisplay();
+    return;
+  }
+
   if (state.utilDrag.active) {
     const ud = state.utilDrag;
     const u = state.utilities.find(q => q.id === ud.id);
@@ -131,6 +150,10 @@ canvas.addEventListener('mousemove', e => {
 
 canvas.addEventListener('mousedown', e => {
   _justDblClicked = false;
+  // Clicar no mapa devolve o teclado para o mapa: se o foco tinha ficado num
+  // campo da barra lateral ou no seletor do topo, as setas e os atalhos
+  // (M, Del, Ctrl+Z...) iam para lá em vez de agir sobre a seleção.
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
   const cp = canvasPos(e);
   _lastMouse = cp;
 
@@ -173,7 +196,7 @@ canvas.addEventListener('mousedown', e => {
   if (state.tool === 'door') {
     const porta = doorAtCell(cell);
     addDoor(porta);
-    state.selectedId = porta.id;
+    selectOnly(porta.id);
     setTool('select');
     renderSidebar();
     scheduleRender();
@@ -189,7 +212,7 @@ canvas.addEventListener('mousedown', e => {
       if (Math.hypot(B.x - A.x, B.y - A.y) >= MIN_RULER_CELLS) {
         const r = createRuler(A, B);
         addRuler(r);
-        state.selectedId = r.id;
+        selectOnly(r.id);
         setTool('select');
         renderSidebar();
       }
@@ -210,7 +233,7 @@ canvas.addEventListener('mousedown', e => {
         const tabDefault = (state.activeLayers.futuro && !state.activeLayers.atual) ? 'futuro' : 'atual';
         const c = createCircle(center, radius, { tab: tabDefault });
         addCircle(c);
-        state.selectedId = c.id;
+        selectOnly(c.id);
         state.drawing.circleStart = null;
         setTool('select');
         renderSidebar();
@@ -219,22 +242,6 @@ canvas.addEventListener('mousedown', e => {
       }
     }
     scheduleRender();
-    return;
-  }
-
-  if (state.tool === 'editVertices' && state.selectedId) {
-    const p = state.polygons.find(q => q.id === state.selectedId);
-    if (p) {
-      const hitIdx = p.vertices.findIndex(v => Math.hypot(v.x - cell.x, v.y - cell.y) <= PICK_CELLS);
-      if (hitIdx !== -1) {
-        state.vertexDrag.active = true;
-        state.vertexDrag.vertexIndex = hitIdx;
-        state.vertexDrag.pushed = false;
-        state.vertexDrag.startCell = cell;
-        state.vertexDrag.startVertex = { ...p.vertices[hitIdx] };
-        canvas.style.cursor = 'grabbing';
-      }
-    }
     return;
   }
 
@@ -251,6 +258,33 @@ canvas.addEventListener('mousedown', e => {
   if (state.tool === 'select') {
     const fx = w.x / CELL_PX, fy = w.y / CELL_PX; // célula fracionária, sem snap
 
+    const qualquerAlvo = () => rulerHitTest(fx, fy) || utilityHitTest(fx, fy)
+      || doorHitTest(fx, fy) || polygonHitTest(fx, fy) || circleHitTest(fx, fy);
+
+    // Shift: soma/tira uma forma da seleção, ou abre o laço a partir do vazio
+    if (e.shiftKey) {
+      const alvo = qualquerAlvo();
+      if (alvo) {
+        toggleSelection(alvo.id);
+      } else {
+        state.marquee = { active: true, x0: fx, y0: fy, x1: fx, y1: fy, adicionando: true };
+        canvas.style.cursor = 'crosshair';
+      }
+      renderSidebar();
+      scheduleRender();
+      return;
+    }
+
+    // Com vários selecionados, arrastar qualquer um move o conjunto inteiro
+    if (state.selectedIds.length > 1) {
+      const alvo = qualquerAlvo();
+      if (alvo && isSelected(alvo.id)) {
+        state.groupDrag = { active: true, startCell: cell, snap: selectionSnapshot(), pushed: false };
+        canvas.style.cursor = 'move';
+        return;
+      }
+    }
+
     const iniciaSegDrag = (kind, seg, endpoint) => {
       state.segDrag = {
         active: true, kind, id: seg.id, endpoint, startCell: cell,
@@ -261,7 +295,7 @@ canvas.addEventListener('mousedown', e => {
     // Pontas do segmento selecionado (régua ou porta) têm prioridade
     const selSeg = findShapeById(state.selectedId);
     if (selSeg && (selSeg.type === 'ruler' || selSeg.type === 'door')) {
-      const visivel = selSeg.type === 'door' || state.activeLayers.reguas;
+      const visivel = selSeg.type === 'door' ? doorIsVisible(selSeg.shape) : state.activeLayers.reguas;
       const ep = visivel && (selSeg.type === 'door'
         ? doorEndpointHit(selSeg.shape, fx, fy)
         : rulerEndpointHit(selSeg.shape, fx, fy));
@@ -274,7 +308,7 @@ canvas.addEventListener('mousedown', e => {
 
     const hitR = rulerHitTest(fx, fy);
     if (hitR) {
-      state.selectedId = hitR.id;
+      selectOnly(hitR.id);
       iniciaSegDrag('ruler', hitR, null);
       canvas.style.cursor = 'move';
       renderSidebar();
@@ -294,7 +328,7 @@ canvas.addEventListener('mousedown', e => {
 
     const hitU = utilityHitTest(fx, fy);
     if (hitU) {
-      state.selectedId = hitU.id;
+      selectOnly(hitU.id);
       state.utilDrag = { active: true, id: hitU.id, vertexIndex: null, startCell: cell, startPoints: hitU.points.map(p => ({ ...p })), pushed: false };
       canvas.style.cursor = 'move';
       renderSidebar();
@@ -304,12 +338,27 @@ canvas.addEventListener('mousedown', e => {
 
     const hitD = doorHitTest(fx, fy);
     if (hitD) {
-      state.selectedId = hitD.id;
+      selectOnly(hitD.id);
       iniciaSegDrag('door', hitD, null);
       canvas.style.cursor = 'move';
       renderSidebar();
       scheduleRender();
       return;
+    }
+
+    // Vértices do polígono selecionado ficam sempre disponíveis
+    const selP = state.polygons.find(p => p.id === state.selectedId);
+    if (selP) {
+      const vi = selP.vertices.findIndex(v => Math.hypot(v.x - fx, v.y - fy) <= cellTolerance(9));
+      if (vi !== -1) {
+        state.vertexDrag.active = true;
+        state.vertexDrag.vertexIndex = vi;
+        state.vertexDrag.pushed = false;
+        state.vertexDrag.startCell = cell;
+        state.vertexDrag.startVertex = { ...selP.vertices[vi] };
+        canvas.style.cursor = 'grabbing';
+        return;
+      }
     }
 
     // Check resize handle on selected circle first
@@ -331,7 +380,7 @@ canvas.addEventListener('mousedown', e => {
 
     const hit = polygonHitTest(fx, fy);
     if (hit) {
-      state.selectedId = hit.id;
+      selectOnly(hit.id);
       state.drag.active = true;
       state.drag.pushed = false;
       state.drag.startCell = cell;
@@ -341,7 +390,7 @@ canvas.addEventListener('mousedown', e => {
     } else {
       const hitC = circleHitTest(fx, fy);
       if (hitC) {
-        state.selectedId = hitC.id;
+        selectOnly(hitC.id);
         state.drag.active = true;
         state.drag.pushed = false;
         state.drag.startCell = cell;
@@ -349,7 +398,12 @@ canvas.addEventListener('mousedown', e => {
         state.drag.startCenter = { ...hitC.center };
         canvas.style.cursor = 'move';
       } else {
-        state.selectedId = null;
+        // Nada sob o cursor: o clique no fundo arrasta o mapa, como a ferramenta Mover
+        clearSelection();
+        state.pan.active = true;
+        state.pan.startMouse = cp;
+        state.pan.startPan = { x: state.panX, y: state.panY };
+        canvas.style.cursor = 'grabbing';
       }
     }
     renderSidebar();
@@ -360,9 +414,27 @@ canvas.addEventListener('mousedown', e => {
 // Encerra qualquer arraste em andamento. Fica no window (e não no canvas) para
 // que soltar o botão fora da área do mapa também termine o arraste.
 function finishPointerAction() {
+  if (state.marquee.active) {
+    const m = state.marquee;
+    selectInRect(m.x0, m.y0, m.x1, m.y1, m.adicionando);
+    state.marquee = { active: false, x0: 0, y0: 0, x1: 0, y1: 0, adicionando: false };
+    canvas.style.cursor = 'default';
+    renderSidebar();
+    scheduleRender();
+    return;
+  }
+  if (state.groupDrag.active) {
+    state.groupDrag = { active: false, startCell: null, snap: null, pushed: false };
+    canvas.style.cursor = 'default';
+    state.dirty = true;
+    scheduleAutosave();
+    renderSidebar();
+    updateLegend();
+    return;
+  }
   if (state.pan.active) {
     state.pan.active = false;
-    canvas.style.cursor = state.tool === 'pan' ? 'grab' : state.tool === 'draw' ? 'crosshair' : state.tool === 'editVertices' ? 'crosshair' : 'default';
+    canvas.style.cursor = state.tool === 'pan' ? 'grab' : state.tool === 'draw' ? 'crosshair' : 'default';
     return;
   }
   if (state.radiusDrag.active) {
@@ -395,7 +467,7 @@ function finishPointerAction() {
   if (state.vertexDrag.active) {
     state.vertexDrag.active = false;
     state.vertexDrag.vertexIndex = null;
-    canvas.style.cursor = 'crosshair';
+    canvas.style.cursor = 'default';
     if (state.selectedId) { state.dirty = true; scheduleAutosave(); renderSidebar(); }
     return;
   }
@@ -408,6 +480,7 @@ function finishPointerAction() {
 
 function algumArrasteAtivo() {
   return state.pan.active || state.drag.active || state.vertexDrag.active
+    || state.groupDrag.active || state.marquee.active
     || state.radiusDrag.active || state.segDrag.active || state.utilDrag.active;
 }
 
@@ -461,16 +534,28 @@ document.addEventListener('keydown', e => {
   }
   if (e.key === 'Escape') {
     if (state.mergeMode) { cancelMergeMode(); return; }
+    const emAndamento = state.drawing.active || state.drawing.vertices.length
+      || state.drawing.circleStart || state.drawing.rulerStart
+      || state.drawing.utilityPoints.length
+      || algumArrasteAtivo() || state.selectedId;
+
+    if (algumArrasteAtivo()) finishPointerAction();
     state.drawing.active = false; state.drawing.vertices = [];
     state.drawing.circleStart = null;
     state.drawing.rulerStart = null;
     state.drawing.utilityPoints = [];
-    state.vertexDrag = { active: false, vertexIndex: null, startCell: null, startVertex: null };
-    if (state.tool === 'editVertices') { setTool('select'); }
-    state.selectedId = null;
+    state.vertexDrag = { active: false, vertexIndex: null, startCell: null, startVertex: null, pushed: false };
+    clearSelection();
+
+    if (!emAndamento) setTool('pan'); // nada para cancelar: passa para a ferramenta Mover
     renderSidebar(); scheduleRender();
   }
   if (e.key === 'Enter' && state.tool === 'utility') finalizeUtility();
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    const dir = e.key === 'ArrowRight' ? 1 : -1;
+    if (state.tool === 'door') { e.preventDefault(); rotateDoorTool(dir); }
+    else if (state.selectedId) { e.preventDefault(); rotateSelected(dir); }
+  }
   if ((e.key === 'Delete' || e.key === 'Backspace') && state.selectedId) deleteSelected();
 });
 
@@ -489,7 +574,7 @@ function finalizeUtility() {
   const u = createUtility(pts, { kind: state.utilityKind });
   state.drawing.utilityPoints = [];
   addUtility(u);
-  state.selectedId = u.id;
+  selectOnly(u.id);
   setTool('select');
   renderSidebar();
 }
@@ -501,7 +586,7 @@ function finalizePolygon() {
   const poly = createPolygon(d.vertices, { tab: tabDefault });
   d.active = false; d.vertices = [];
   addPolygon(poly);
-  state.selectedId = poly.id;
+  selectOnly(poly.id);
   setTool('select');
   renderSidebar();
 }

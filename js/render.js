@@ -15,6 +15,7 @@ function render() {
   drawDoors();
   drawRulers();
   drawDrawingPreview();
+  drawMarquee();
 
   ctx.restore();
   drawScaleIndicator();
@@ -133,9 +134,8 @@ function getVisiblePolygons() {
 
 function drawPolygons() {
   const vis = getVisiblePolygons();
-  vis.filter(p => p.id !== state.selectedId).forEach(p => drawPolygon(p, false));
-  const sel = state.polygons.find(p => p.id === state.selectedId);
-  if (sel) drawPolygon(sel, true);
+  vis.filter(p => !isSelected(p.id)).forEach(p => drawPolygon(p, false));
+  vis.filter(p => isSelected(p.id)).forEach(p => drawPolygon(p, true));
 }
 
 function drawPolygon(poly, isSelected) {
@@ -157,18 +157,10 @@ function drawPolygon(poly, isSelected) {
   ctx.fill();
   ctx.globalAlpha = 1;
 
-  // Stroke style by status + tab
+  // Traço cheio no que existe hoje, tracejado no que é da camada Futuro
   ctx.lineWidth = (isSelected ? 2.5 : 1.5) / state.zoom;
   ctx.strokeStyle = isSelected ? '#FFD700' : color;
-  if (isFuturo) {
-    ctx.setLineDash([8 / state.zoom, 4 / state.zoom]);
-  } else if (poly.status === 'projeto') {
-    ctx.setLineDash([6 / state.zoom, 3 / state.zoom]);
-  } else if (poly.status === 'em_construcao') {
-    ctx.setLineDash([3 / state.zoom, 3 / state.zoom]);
-  } else {
-    ctx.setLineDash([]);
-  }
+  ctx.setLineDash(isFuturo ? [8 / state.zoom, 4 / state.zoom] : []);
   ctx.stroke();
   ctx.setLineDash([]);
 
@@ -199,9 +191,9 @@ function drawPolygon(poly, isSelected) {
 
   if (poly.showMeasures) drawPolygonMeasures(poly);
 
-  if (isSelected && poly.wall && poly.wall.enabled) drawSideNumbers(poly);
+  if (isSelected && selecaoUnica() && poly.wall && poly.wall.enabled) drawSideNumbers(poly);
 
-  if (isSelected && state.tool === 'editVertices') {
+  if (isSelected && selecaoUnica()) {
     const HANDLE_R = 5 / state.zoom;
     poly.vertices.forEach((v, i) => {
       const w = cellToWorld(v.x, v.y);
@@ -217,18 +209,21 @@ function drawPolygon(poly, isSelected) {
   }
 }
 
-function drawCircles() {
+function getVisibleCircles() {
   const L = state.activeLayers;
-  const vis = state.circles.filter(c => {
+  return state.circles.filter(c => {
     if (L.atual && c.tab === 'atual') return true;
     if (L.futuro && c.tab === 'futuro') return true;
     if (L.construcao && c.category === 'construcao') return true;
     if (L.arvores && (c.category === 'arvore' || c.category === 'arvore_frutifera')) return true;
     return false;
   });
-  vis.filter(c => c.id !== state.selectedId).forEach(c => drawCircle(c, false));
-  const sel = state.circles.find(c => c.id === state.selectedId);
-  if (sel) drawCircle(sel, true);
+}
+
+function drawCircles() {
+  const vis = getVisibleCircles();
+  vis.filter(c => !isSelected(c.id)).forEach(c => drawCircle(c, false));
+  vis.filter(c => isSelected(c.id)).forEach(c => drawCircle(c, true));
 }
 
 function drawCircle(circle, isSelected) {
@@ -247,15 +242,7 @@ function drawCircle(circle, isSelected) {
 
   ctx.lineWidth = (isSelected ? 2.5 : 1.5) / state.zoom;
   ctx.strokeStyle = isSelected ? '#FFD700' : color;
-  if (isFuturo) {
-    ctx.setLineDash([8 / state.zoom, 4 / state.zoom]);
-  } else if (circle.status === 'projeto') {
-    ctx.setLineDash([6 / state.zoom, 3 / state.zoom]);
-  } else if (circle.status === 'em_construcao') {
-    ctx.setLineDash([3 / state.zoom, 3 / state.zoom]);
-  } else {
-    ctx.setLineDash([]);
-  }
+  ctx.setLineDash(isFuturo ? [8 / state.zoom, 4 / state.zoom] : []);
   ctx.beginPath();
   ctx.arc(cw.x, cw.y, r, 0, Math.PI * 2);
   ctx.stroke();
@@ -269,7 +256,7 @@ function drawCircle(circle, isSelected) {
     ctx.stroke();
 
     const HANDLE_R = 5 / state.zoom;
-    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx, dy]) => {
+    if (selecaoUnica()) [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx, dy]) => {
       ctx.beginPath();
       ctx.arc(cw.x + dx * r, cw.y + dy * r, HANDLE_R, 0, Math.PI * 2);
       ctx.fillStyle = state.radiusDrag.active && state.radiusDrag.circleId === circle.id ? '#FF4500' : '#FFD700';
@@ -445,9 +432,38 @@ function drawSideNumbers(poly) {
 // ── INSTALAÇÕES ──
 function drawUtilities() {
   const vis = getVisibleUtilities();
-  vis.filter(u => u.id !== state.selectedId).forEach(u => drawUtility(u, false));
-  const sel = vis.find(u => u.id === state.selectedId);
-  if (sel) drawUtility(sel, true);
+  vis.filter(u => !isSelected(u.id)).forEach(u => drawUtility(u, false));
+  vis.filter(u => isSelected(u.id)).forEach(u => drawUtility(u, true));
+}
+
+// Copia a polilinha deslocada para um dos lados; nos cantos usa a bissetriz
+// para a borda acompanhar a curva sem se estreitar.
+function offsetPolyline(pts, d) {
+  const n = pts.length;
+  const normais = [];
+  for (let i = 1; i < n; i++) {
+    const dx = pts[i].x - pts[i - 1].x, dy = pts[i].y - pts[i - 1].y;
+    const l = Math.hypot(dx, dy) || 1;
+    normais.push({ x: -dy / l, y: dx / l });
+  }
+  if (!normais.length) return pts.map(p => ({ x: p.x, y: p.y }));
+  return pts.map((p, i) => {
+    let nx, ny, escala = 1;
+    if (i === 0) { nx = normais[0].x; ny = normais[0].y; }
+    else if (i === n - 1) { nx = normais[n - 2].x; ny = normais[n - 2].y; }
+    else {
+      const a = normais[i - 1], b = normais[i];
+      nx = a.x + b.x; ny = a.y + b.y;
+      const l = Math.hypot(nx, ny);
+      if (l < 1e-6) { nx = b.x; ny = b.y; }
+      else {
+        nx /= l; ny /= l;
+        const cos = Math.sqrt(Math.max(0.16, (1 + (a.x * b.x + a.y * b.y)) / 2));
+        escala = Math.min(2.5, 1 / cos);
+      }
+    }
+    return { x: p.x + nx * d * escala, y: p.y + ny * d * escala };
+  });
 }
 
 function drawUtility(util, isSelected) {
@@ -461,15 +477,19 @@ function drawUtility(util, isSelected) {
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
 
-  // realce da seleção por baixo do traçado
+  // Seleção: borda dos dois lados do conduíte, deixando o traço (cor e tipo) à mostra
   if (isSelected) {
-    ctx.beginPath();
-    ctx.moveTo(w[0].x, w[0].y);
-    for (let i = 1; i < w.length; i++) ctx.lineTo(w[i].x, w[i].y);
+    const afast = 3.2 / state.zoom;
     ctx.setLineDash([]);
-    ctx.strokeStyle = 'rgba(255,215,0,0.55)';
-    ctx.lineWidth = 6 / state.zoom;
-    ctx.stroke();
+    ctx.strokeStyle = '#2a7a3a';
+    ctx.lineWidth = 1.2 / state.zoom;
+    [afast, -afast].forEach(off => {
+      const lado = offsetPolyline(w, off);
+      ctx.beginPath();
+      ctx.moveTo(lado[0].x, lado[0].y);
+      for (let i = 1; i < lado.length; i++) ctx.lineTo(lado[i].x, lado[i].y);
+      ctx.stroke();
+    });
   }
 
   ctx.beginPath();
@@ -489,7 +509,7 @@ function drawUtility(util, isSelected) {
     ctx.fill();
   });
 
-  if (isSelected) {
+  if (isSelected && selecaoUnica()) {
     const HANDLE_R = 4.5 / state.zoom;
     w.forEach((p, i) => {
       ctx.beginPath();
@@ -530,9 +550,9 @@ function drawUtility(util, isSelected) {
 // Duas linhas serifadas ("II"): uma haste em cada batente, com serifas nas
 // pontas; o vão entre as hastes é a largura da porta.
 function drawDoors() {
-  state.doors.filter(d => d.id !== state.selectedId).forEach(d => drawDoor(d, false));
-  const sel = state.doors.find(d => d.id === state.selectedId);
-  if (sel) drawDoor(sel, true);
+  const vis = getVisibleDoors();
+  vis.filter(d => !isSelected(d.id)).forEach(d => drawDoor(d, false));
+  vis.filter(d => isSelected(d.id)).forEach(d => drawDoor(d, true));
 }
 
 function drawDoor(door, isSelected) {
@@ -570,7 +590,25 @@ function drawDoor(door, isSelected) {
   });
   ctx.stroke();
 
-  if (isSelected) {
+  // Arco de abertura: folha a 90° e o quarto de círculo do vão
+  const sw = doorSwingGeometry({ a: door.a, b: door.b, hinge: door.hinge, swing: door.swing });
+  if (sw) {
+    const H = cellToWorld(sw.dobradica.x, sw.dobradica.y);
+    const F = cellToWorld(sw.aberta.x, sw.aberta.y);
+    const raio = sw.raio * CELL_PX;
+    ctx.globalAlpha = 0.6;
+    ctx.lineWidth = 1.2 / state.zoom;
+    ctx.beginPath();
+    ctx.arc(H.x, H.y, raio, sw.anguloFechada, sw.anguloAberta, sw.lado < 0);
+    ctx.stroke();
+    ctx.beginPath();          // a folha da porta
+    ctx.moveTo(H.x, H.y);
+    ctx.lineTo(F.x, F.y);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  if (isSelected && selecaoUnica()) {
     const HANDLE_R = 5 / state.zoom;
     [A, B].forEach(P => {
       ctx.beginPath();
@@ -588,9 +626,8 @@ function drawDoor(door, isSelected) {
 // ── RÉGUAS ──
 function drawRulers() {
   if (!state.activeLayers.reguas) return;
-  state.rulers.filter(r => r.id !== state.selectedId).forEach(r => drawRuler(r, false));
-  const sel = state.rulers.find(r => r.id === state.selectedId);
-  if (sel) drawRuler(sel, true);
+  state.rulers.filter(r => !isSelected(r.id)).forEach(r => drawRuler(r, false));
+  state.rulers.filter(r => isSelected(r.id)).forEach(r => drawRuler(r, true));
 }
 
 function drawRuler(r, isSelected) {
@@ -628,7 +665,7 @@ function drawRuler(r, isSelected) {
     ctx.stroke();
   }
 
-  if (isSelected) {
+  if (isSelected && selecaoUnica()) {
     const HANDLE_R = 5 / state.zoom;
     [A, B].forEach(p => {
       ctx.beginPath();
@@ -700,9 +737,8 @@ function drawDrawingPreview() {
   }
 
   if (state.tool === 'door') {
-    const meio = (DOOR_DEFAULT_M / CELL_M) / 2;
     ctx.globalAlpha = 0.55;
-    drawDoor({ a: { x: d.mouseCell.x - meio, y: d.mouseCell.y }, b: { x: d.mouseCell.x + meio, y: d.mouseCell.y } }, false);
+    drawDoor(doorEndpointsAt(d.mouseCell), false);
     ctx.globalAlpha = 1;
     return;
   }
@@ -792,6 +828,20 @@ function drawDrawingPreview() {
   }
 
   snapDot(d.mouseCell.x, d.mouseCell.y, 'rgba(42,122,58,0.85)');
+}
+
+function drawMarquee() {
+  const m = state.marquee;
+  if (!m.active) return;
+  const A = cellToWorld(m.x0, m.y0), B = cellToWorld(m.x1, m.y1);
+  ctx.save();
+  ctx.fillStyle = 'rgba(42,122,58,0.12)';
+  ctx.fillRect(A.x, A.y, B.x - A.x, B.y - A.y);
+  ctx.strokeStyle = '#2a7a3a';
+  ctx.lineWidth = 1.2 / state.zoom;
+  ctx.setLineDash([5 / state.zoom, 4 / state.zoom]);
+  ctx.strokeRect(A.x, A.y, B.x - A.x, B.y - A.y);
+  ctx.restore();
 }
 
 function drawScaleIndicator() {

@@ -51,7 +51,10 @@ function applySnapshot(snap) {
   document.getElementById('grid-cols').value = state.gridCols;
   document.getElementById('grid-rows').value = state.gridRows;
   updateGridHint();
-  if (state.selectedId && !findShapeById(state.selectedId)) state.selectedId = null;
+  state.selectedIds = state.selectedIds.filter(id => findShapeById(id));
+  if (state.selectedId && !findShapeById(state.selectedId)) {
+    state.selectedId = state.selectedIds[state.selectedIds.length - 1] || null;
+  }
   state.mergeMode = false;
   state.dirty = true;
   scheduleAutosave();
@@ -82,22 +85,34 @@ function resetHistory() {
 
 // ── DUPLICAR (Ctrl+C) ──
 function duplicateSelected() {
-  const sel = findSelected();
-  if (!sel) return;
+  const alvos = selectedShapes();
+  if (!alvos.length) return;
+  if (alvos.length > 1) { // duplica o conjunto inteiro num passo só
+    const copias = [];
+    historyGroup(null, () => alvos.forEach(sel => { duplicateShape(sel); copias.push(state.selectedId); }));
+    state.selectedIds = copias.filter(Boolean);
+    state.selectedId = state.selectedIds[state.selectedIds.length - 1] || null;
+    renderSidebar();
+    return;
+  }
+  duplicateShape(alvos[0]);
+}
+
+function duplicateShape(sel) {
   const s = sel.shape;
   const off = Math.round(0.5 / CELL_M); // 50cm, para a cópia não ficar escondida embaixo
   let copia;
   if (sel.type === 'polygon') {
     copia = createPolygon(s.vertices.map(v => ({ x: v.x + off, y: v.y + off })), {
       label: s.label, description: s.description, category: s.category,
-      status: s.status, color: s.color, tab: s.tab, showMeasures: !!s.showMeasures,
+      color: s.color, tab: s.tab, showMeasures: !!s.showMeasures,
       wall: cloneWall(shapeWall(s))
     });
     addPolygon(copia);
   } else if (sel.type === 'circle') {
     copia = createCircle({ x: s.center.x + off, y: s.center.y + off }, s.radius, {
       label: s.label, description: s.description, category: s.category,
-      status: s.status, color: s.color, tab: s.tab, showMeasures: !!s.showMeasures,
+      color: s.color, tab: s.tab, showMeasures: !!s.showMeasures,
       wall: cloneWall(shapeWall(s))
     });
     addCircle(copia);
@@ -110,7 +125,7 @@ function duplicateSelected() {
     copia = createDoor(
       { x: s.a.x + off, y: s.a.y + off },
       { x: s.b.x + off, y: s.b.y + off },
-      { description: s.description, color: s.color }
+      { description: s.description, color: s.color, tab: s.tab, hinge: s.hinge, swing: s.swing }
     );
     addDoor(copia);
   } else {
@@ -121,6 +136,6 @@ function duplicateSelected() {
     );
     addRuler(copia);
   }
-  state.selectedId = copia.id;
+  selectOnly(copia.id);
   renderSidebar();
 }
