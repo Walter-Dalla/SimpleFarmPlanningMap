@@ -99,7 +99,8 @@ function renderWallControls(sel) {
   const chk = document.getElementById('sb-wall-on');
   const box = document.getElementById('sb-wall-box');
   const w = shapeWall(sel.shape);
-  chk.checked = !!w.enabled;
+  chk.setAttribute('aria-checked', w.enabled ? 'true' : 'false');
+  chk.classList.toggle('is-on', !!w.enabled);
   box.style.display = w.enabled ? '' : 'none';
   document.getElementById('sb-wall-thickness').value = (w.thickness * CELL_M).toFixed(2);
 
@@ -111,9 +112,9 @@ function renderWallControls(sel) {
   const meia = allowsHalfWall(sel.shape);
   const opt = (v, m, txt) => `<option value="${v}"${m === v ? ' selected' : ''}>${txt}</option>`;
   document.getElementById('sb-wall-sides').innerHTML = modes.map((m, i) => `
-    <div class="sb-row-inline" style="margin-bottom:3px">
-      <span style="font-size:11px;color:#6a8a6a;flex:1">${sideName(sel.shape, i)}</span>
-      <select class="sb-select" style="width:110px" onchange="setWallSide(${i}, this.value)">
+    <div class="row wall-side">
+      <span class="muted small">${sideName(sel.shape, i)}</span>
+      <select class="input" onchange="setWallSide(${i}, this.value)">
         ${opt('full', m, 'Parede')}
         ${meia ? opt('half', m, 'Meia parede') : ''}
         ${opt('none', m, 'Sem parede')}

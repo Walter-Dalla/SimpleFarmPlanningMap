@@ -1,11 +1,13 @@
-function renderSidebar() {
-  // Com algo selecionado a lateral fica só com a edição (e a legenda)
-  const temSelecao = !!state.selectedId;
-  ['sb-section-satelite', 'sb-section-grade'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.style.display = temSelecao ? 'none' : '';
+// Marca a pílula do grupo cujo data-value é value e desmarca as outras (null desmarca todas)
+function markPills(groupId, value) {
+  document.querySelectorAll('#' + groupId + ' .pill').forEach(b => {
+    const on = value != null && b.dataset.value === value;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
+}
 
+function renderSidebar() {
   const form = document.getElementById('sb-form');
   const rulerForm = document.getElementById('sb-ruler-form');
   const doorForm = document.getElementById('sb-door-form');
@@ -17,13 +19,19 @@ function renderSidebar() {
     doorForm.style.display = 'none'; utilForm.style.display = 'none';
     multiForm.style.display = 'none'; empty.style.display = '';
   };
+  const title = document.getElementById('sb-title');
+  title.textContent = 'Elemento selecionado';
   if (!state.selectedId) { hideAll(); return; }
 
   if (state.selectedIds.length > 1) { // várias formas: ações em lote
     hideAll();
     empty.style.display = 'none';
     multiForm.style.display = '';
-    document.getElementById('sb-multi-count').textContent = selectionSummary();
+    title.textContent = selectionSummary() + ' selecionadas';
+    // a camada só aparece marcada quando todos os elementos com camada estão nela
+    const comCamada = selectedShapes().filter(s => s.type === 'polygon' || s.type === 'circle' || s.type === 'door');
+    const camadas = [...new Set(comCamada.map(s => s.shape.tab || 'atual'))];
+    markPills('sb-multi-tab', camadas.length === 1 ? camadas[0] : null);
     return;
   }
 
@@ -71,14 +79,14 @@ function renderSidebar() {
   form.style.display = ''; empty.style.display = 'none';
   document.getElementById('sb-label').value = shape.label || '';
   document.getElementById('sb-category').value = shape.category || 'plantio';
-  document.getElementById('sb-tab').value = shape.tab || 'atual';
+  markPills('sb-tab', shape.tab || 'atual');
   document.getElementById('sb-color').value = shape.color || CATEGORY_DEFAULTS[shape.category] || '#4CAF50';
   document.getElementById('sb-description').value = shape.description || '';
   const measBtn = document.getElementById('btn-measures');
   if (measBtn) {
     const on = !!shape.showMeasures;
-    measBtn.classList.toggle('active', on);
-    measBtn.textContent = on ? '📏 Medidas: ligadas' : '📏 Medidas: desligadas';
+    measBtn.classList.toggle('is-on', on);
+    measBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
   }
   const measHint = document.getElementById('sb-measure-hint');
   if (measHint) measHint.textContent = measureSummary(sel);
@@ -87,7 +95,7 @@ function renderSidebar() {
 
   const mergeBtn = document.getElementById('sb-merge-btn');
   const mergeHint = document.getElementById('sb-merge-hint');
-  if (mergeBtn) { mergeBtn.textContent = '⊕ Fundir com outra forma'; mergeBtn.onclick = enterMergeMode; }
+  if (mergeBtn) { mergeBtn.textContent = 'Fundir'; mergeBtn.onclick = enterMergeMode; }
   if (mergeHint) mergeHint.style.display = state.mergeMode ? '' : 'none';
 
   const radiusRow = document.getElementById('sb-circle-radius-row');
@@ -105,37 +113,34 @@ function updateLegend() {
   const allShapes = [...state.polygons, ...state.circles];
   const cats = [...new Set(allShapes.map(p => p.category))];
   const el = document.getElementById('legend-list');
+  // Uma linha por item; a cor da amostra é dado, por isso fica inline
+  const linha = (amostra, nome, qtd) => `<div class="cat"><span class="cat-swatch" style="${amostra}"></span><span class="cat-name">${nome}</span><span class="muted small">${qtd}</span></div>`;
   let html = cats.map(c => {
     const cnt = allShapes.filter(p => p.category === c).length;
-    return `<div class="sb-row-inline" style="margin-bottom:5px">
-      <div style="width:13px;height:13px;background:${CATEGORY_DEFAULTS[c]};border-radius:2px;flex-shrink:0"></div>
-      <span style="font-size:12px">${CATEGORY_LABELS[c]} <span style="color:#8aaa8a">(${cnt})</span></span>
-    </div>`;
+    return linha(`background:${CATEGORY_DEFAULTS[c]}`, CATEGORY_LABELS[c], `(${cnt})`);
   }).join('');
   UTILITY_ORDER.forEach(k => {
     const lista = state.utilities.filter(u => u.kind === k);
     if (!lista.length) return;
     const total = lista.reduce((s, u) => s + utilityLengthM(u), 0);
     const info = UTILITY_KINDS[k];
-    html += `<div class="sb-row-inline" style="margin-bottom:5px">
-      <div style="width:13px;height:0;border-top:3px ${info.dash.length ? 'dashed' : 'solid'} ${info.color};flex-shrink:0"></div>
-      <span style="font-size:12px">${info.label} <span style="color:#8aaa8a">(${lista.length} · ${formatMeters(total)})</span></span>
-    </div>`;
+    html += linha(`height:0;border-radius:0;border-top:3px ${info.dash.length ? 'dashed' : 'solid'} ${info.color}`, info.label, `(${lista.length} · ${formatMeters(total)})`);
   });
   if (state.doors.length) {
-    html += `<div class="sb-row-inline" style="margin-bottom:5px">
-      <div style="width:13px;height:13px;border-left:3px solid ${DOOR_COLOR};border-right:3px solid ${DOOR_COLOR};flex-shrink:0"></div>
-      <span style="font-size:12px">Portas <span style="color:#8aaa8a">(${state.doors.length})</span></span>
-    </div>`;
+    html += linha(`border-radius:0;border-left:3px solid ${DOOR_COLOR};border-right:3px solid ${DOOR_COLOR}`, 'Portas', `(${state.doors.length})`);
   }
   if (state.rulers.length) {
     const total = state.rulers.reduce((s, r) => s + rulerLengthM(r), 0);
-    html += `<div class="sb-row-inline" style="margin-bottom:5px">
-      <div style="width:13px;height:3px;background:${RULER_COLOR};flex-shrink:0"></div>
-      <span style="font-size:12px">Réguas <span style="color:#8aaa8a">(${state.rulers.length} · ${formatMeters(total)})</span></span>
-    </div>`;
+    html += linha(`height:3px;background:${RULER_COLOR}`, 'Réguas', `(${state.rulers.length} · ${formatMeters(total)})`);
   }
-  el.innerHTML = html || '<div class="sb-empty">Nenhuma forma ainda</div>';
+  el.innerHTML = html || '<span class="muted small">Nenhuma forma ainda</span>';
+
+  // Contagens de Mostrar no mapa
+  const porCategoria = (...cs) => allShapes.filter(p => cs.includes(p.category)).length;
+  document.getElementById('count-construcao').textContent = porCategoria('construcao');
+  document.getElementById('count-arvores').textContent = porCategoria('arvore', 'arvore_frutifera');
+  document.getElementById('count-reguas').textContent = state.rulers.length;
+  document.getElementById('count-instalacoes').textContent = state.utilities.length;
 }
 
 function updateGridHint() {

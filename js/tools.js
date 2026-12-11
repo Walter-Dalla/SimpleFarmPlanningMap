@@ -15,15 +15,46 @@ function setTool(t) {
   }
   state.vertexDrag = { active: false, vertexIndex: null, startCell: null, startVertex: null, pushed: false };
   state.tool = t;
-  document.querySelectorAll('.tb-btn[id^="btn-"]').forEach(b => b.classList.remove('active'));
-  const btn = document.getElementById('btn-' + t);
-  if (btn) btn.classList.add('active');
+  document.querySelectorAll('.tool').forEach(b => {
+    const on = b.id === 'btn-' + t;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  document.getElementById('utility-kind-card').style.display = t === 'utility' ? '' : 'none';
   canvas.style.cursor = t === 'pan' ? 'grab' : (t === 'draw' || t === 'drawCircle' || t === 'ruler' || t === 'door' || t === 'utility') ? 'crosshair' : 'default';
   scheduleRender();
 }
 
 function toggleLayer(v) {
   state.activeLayers[v] = !state.activeLayers[v];
-  document.getElementById('tab-' + v).classList.toggle('active', state.activeLayers[v]);
+  const btn = document.getElementById('tab-' + v);
+  btn.classList.toggle('is-off', !state.activeLayers[v]);
+  btn.setAttribute('aria-pressed', state.activeLayers[v] ? 'true' : 'false');
   scheduleRender();
+}
+
+// Modo das camadas: 'ambos', 'atual' ou 'futuro'
+function setLayerMode(m) {
+  state.activeLayers.atual = m !== 'futuro';
+  state.activeLayers.futuro = m !== 'atual';
+  [['seg-ambos', 'ambos'], ['tab-atual', 'atual'], ['tab-futuro', 'futuro']].forEach(([id, modo]) => {
+    const b = document.getElementById(id);
+    b.classList.toggle('is-on', modo === m);
+    b.setAttribute('aria-pressed', modo === m ? 'true' : 'false');
+  });
+  scheduleRender();
+}
+
+// Diálogo "Todos os atalhos"
+function openShortcuts() {
+  document.getElementById('shortcuts').style.display = '';
+  document.getElementById('btn-shortcuts-close').focus();
+}
+
+function closeShortcuts() {
+  document.getElementById('shortcuts').style.display = 'none';
+}
+
+function shortcutsOpen() {
+  return document.getElementById('shortcuts').style.display !== 'none';
 }

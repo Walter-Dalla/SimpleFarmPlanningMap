@@ -23,12 +23,22 @@ Abra `mapa_chacara.html` no Chrome ou Firefox. Nenhum servidor necessário.
 
 ---
 
+## Interface
+
+- **Barra superior**: **Ambos / Atual / Futuro**, desfazer, refazer, **Recarregar JSON**, **Carregar** e **Salvar**.
+- **Painel esquerdo**: **Mostrar no mapa** (Construção, Árvores, Réguas, Instalações, com a contagem de cada grupo), **Satélite**, **Grade** e **Legenda**.
+- **Mapa**: ferramentas no trilho à esquerda; zoom e **Ajustar** no canto inferior direito.
+- **Painel direito**: **Elemento selecionado**, com as propriedades do que está selecionado.
+- **Rodapé**: atalhos das ferramentas, **Todos os atalhos**, coordenadas do cursor e tamanho do terreno.
+
+---
+
 ## Grade
 
 - Cada célula = **30cm × 30cm** (real)
 - Tamanho padrão: **167 × 133 células** = 50,1m × 39,9m
 - Bordas rotuladas: Rua Adolfo Germano Rogge (frente), Vizinho Campo de Futebol (fundo), Rua Nalim Sobrinho (esq.), Vizinho Chiquinho (dir.)
-- Altere colunas/linhas no painel lateral → **Aplicar**
+- Altere colunas/linhas na seção **Grade** do painel esquerdo → **Aplicar**
 
 ---
 
@@ -51,7 +61,7 @@ Abra `mapa_chacara.html` no Chrome ou Firefox. Nenhum servidor necessário.
 1. Pressione `D` ou clique **Desenhar**
 2. Clique para adicionar vértices (snappado na grade)
 3. Feche com **duplo-clique** ou clicando perto do primeiro vértice (círculo laranja aparece)
-4. Polígono criado → painel lateral abre para editar
+4. Polígono criado → painel direito abre para editar
 
 ---
 
@@ -72,11 +82,13 @@ Cada polígono possui:
 
 ## Camadas Atual / Futuro
 
-Botões na barra superior:
+O seletor da barra superior escolhe a camada visível:
 
 - **Ambos** — mostra tudo
 - **Atual** — oculta polígonos futuros
 - **Futuro** — oculta polígonos atuais
+
+Uma forma aparece quando a camada dela está ligada **e** o grupo dela em **Mostrar no mapa** também (Plantio só depende da camada).
 
 Polígonos marcados como **Futuro** renderizam com preenchimento transparente e borda tracejada.
 
@@ -84,10 +96,10 @@ Polígonos marcados como **Futuro** renderizam com preenchimento transparente e 
 
 ## Foto de satélite
 
-1. Clique **Satélite** (barra ou painel)
+1. Clique **Carregar imagem** na seção **Satélite** do painel esquerdo
 2. Selecione PNG, JPG, WEBP ou qualquer formato de imagem
 3. A imagem é esticada sobre toda a grade
-4. Ajuste a **opacidade** no painel lateral
+4. Ajuste a **opacidade** na mesma seção
 5. Marque/desmarque **Visível** para toggle rápido
 
 A imagem é salva em base64 dentro do `chacara.json`.
