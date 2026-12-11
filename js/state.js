@@ -37,6 +37,8 @@ const state = {
   projects: [],              // projetos: { id, name, visible }
   activeProjectId: null,     // projeto onde os objetos novos entram (null = mapa base)
   species: [],               // espécies: { id, popular, scientific, family, kind, notes }
+  photos: [],                // marcadores de foto: { id, x, y, label, photos: [{ imageId, caption, date }] }
+  images: {},                // imagens das fotos: id → data URL (fora do desfazer)
   plantTab: false,           // painel direito numa planta: aba Planta (true) ou Elemento
   baseVisible: true,         // olho do mapa base (vista: não é salvo nem desfeito)
   tool: 'select',
