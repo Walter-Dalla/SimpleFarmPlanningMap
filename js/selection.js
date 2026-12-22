@@ -74,9 +74,9 @@ function shapeBBox(sel) {
 function shapeIsVisible(sel) {
   if (sel.type === 'polygon') return getVisiblePolygons().indexOf(sel.shape) !== -1;
   if (sel.type === 'circle') return getVisibleCircles().indexOf(sel.shape) !== -1;
-  if (sel.type === 'ruler') return state.activeLayers.reguas;
+  if (sel.type === 'ruler') return !!state.activeLayers.reguas && !objectHiddenByProject(sel.shape);
   if (sel.type === 'door') return doorIsVisible(sel.shape);
-  return state.activeLayers.instalacoes;
+  return !!state.activeLayers.instalacoes && !objectHiddenByProject(sel.shape);
 }
 
 function todasAsFormas() {
@@ -117,9 +117,12 @@ function applyLayerToSelection(tab) {
   const alvos = selectedShapes().filter(s => s.type === 'polygon' || s.type === 'circle' || s.type === 'door');
   if (!alvos.length) return;
   historyGroup(null, () => alvos.forEach(sel => {
-    if (sel.type === 'polygon') updatePolygon(sel.shape.id, { tab });
-    else if (sel.type === 'circle') updateCircle(sel.shape.id, { tab });
-    else updateDoor(sel.shape.id, { tab });
+    const patch = { tab };
+    // Virar Futuro sem projeto: ganha um; virar Atual mantém o projeto
+    if (tab === 'futuro' && !projectById(sel.shape.projectId)) patch.projectId = ensureProjectFor('futuro');
+    if (sel.type === 'polygon') updatePolygon(sel.shape.id, patch);
+    else if (sel.type === 'circle') updateCircle(sel.shape.id, patch);
+    else updateDoor(sel.shape.id, patch);
   }));
   renderSidebar();
 }

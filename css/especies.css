@@ -1,0 +1,36 @@
+/* =====================================================================
+   Mapa da Chácara — espécies (abas da planta, seletor, catálogo, cartão)
+   Regras copiadas da seção 5 de design/novo.css; .alert já está em style.css.
+   ===================================================================== */
+.seg.full .seg-btn{flex:1}
+.combo{display:flex;align-items:center;justify-content:space-between;text-align:left}
+.combo.is-open{border-color:var(--accent)}
+.combo.is-placeholder{color:var(--muted)}
+.combo-pop{display:flex;flex-direction:column;gap:2px;padding:8px}
+.combo-item{display:flex;flex-direction:column;min-height:44px;justify-content:center;padding:4px 10px;border:0;border-radius:6px;background:none;text-align:left}
+.combo-item:hover,.combo-item.is-current{background:var(--accent-soft)}
+.combo-new{flex-direction:row;align-items:center;justify-content:flex-start;gap:6px;margin-top:4px;border-top:1px solid var(--line);border-radius:0;color:var(--accent);font-weight:600}
+.sci{font-style:italic}
+/* cartão que aparece após ~400 ms com o mouse parado sobre a planta */
+.sp-card{display:flex;flex-direction:column;gap:8px;width:230px;padding:12px 14px;pointer-events:none}
+.sp-card-name{font-weight:600}
+.sp-card dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px}
+.sp-card dt{color:var(--muted)}
+.table{width:100%;border-collapse:separate;border-spacing:0}
+.table th{padding:8px;border-bottom:1px solid var(--line-strong);text-align:left;font-size:12px;font-weight:600;color:var(--ink-2)}
+.table td,.table tbody th{padding:10px 8px;border-bottom:1px solid var(--line);font-weight:400;vertical-align:middle}
+.table .num{width:80px;text-align:right}
+.table .kind{width:150px}
+.table .acts{width:140px}
+.table tr.is-target td,.table tr.is-target th{background:var(--danger-soft)}
+.acts-row{display:flex;justify-content:flex-end;gap:14px}
+.dialog.wide{max-width:none}
+
+/* ── Só do app ── */
+/* seletor de espécie: flutua sob o botão que o abriu, acima dos diálogos */
+#species-pop{position:fixed;z-index:20;max-height:320px;overflow-y:auto}
+#species-items{display:flex;flex-direction:column;gap:2px}
+/* cartão da planta: sobre o mapa, ao lado do ponteiro */
+#hover-card{position:absolute;z-index:5}
+/* catálogo: largo, mas sem ocupar a tela inteira */
+#species-catalog .dialog.wide{width:min(760px,100%);max-height:calc(100vh - 40px);overflow-y:auto}

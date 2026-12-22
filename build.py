@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Gera um arquivo único e autossuficiente a partir dos fontes.
 
-Lê index.html, embute css/style.css e todos os js/*.js na mesma ordem em que
-aparecem lá, e grava mapa-chacara.html — um HTML só, que abre com dois cliques
-e pode ser copiado ou enviado sozinho.
+Lê index.html, embute os css/*.css, os js/*.js e os fragmentos de interface
+js/ui/*.js na mesma ordem em que aparecem lá, e grava mapa-chacara.html — um
+HTML só, que abre com dois cliques e pode ser copiado ou enviado sozinho.
 
 Uso:  python3 build.py
 """

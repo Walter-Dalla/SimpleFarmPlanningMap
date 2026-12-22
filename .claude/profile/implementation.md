@@ -3,7 +3,7 @@
 ## Commands
 build: —
 suite: —
-typecheck: `for f in js/*.js; do node --check "$f" || exit 1; done` [owner]
+typecheck: `for f in js/*.js js/ui/*.js; do node --check "$f" || exit 1; done` [owner; js/ui added by pending-001-006 retro]
 service: `python3 -m http.server <port>` [README]
 health: `curl -fsS -o /dev/null http://127.0.0.1:<port>/index.html` [index.html]
 
@@ -24,7 +24,7 @@ The `service` key serves the worktree root; stop it with `kill <pid>`. [README]
 No server state. The app state is the browser's `localStorage` per origin, so each port starts empty; a worktree has no `./chacara.json` (gitignored), so nothing auto-loads. [js/persistence.js]
 
 ## Contract
-The saved file, `version: 1`: written by `buildSaveData`, read by `deserializeState`; the owner's existing `./chacara.json` and `localStorage` must keep loading. [js/persistence.js]
+The saved file, `version: 2` (base `chacara.json` with a `projects` manifest, plus one `projeto-<nome>.json` per project, `kind: 'project'`; old version-1 files still load): written by `buildSaveData`, read by `deserializeState`; the owner's existing `./chacara.json` and `localStorage` must keep loading. [js/persistence.js]
 Documented in `README.md` (section "Formato chacara.json"); that block omits `circles`, which the code saves. [README]
 `localStorage` keys `chacara_autosave` and `chacara_autosave_ts`. [js/persistence.js]
 No contract fixture and no producer/consumer test. [git ls-files]
@@ -42,6 +42,7 @@ Code index before any grep: the feature file's "Símbolos de entrada" (no CodeGr
 
 ## Visual or e2e QA
 `node <PLUGIN_ROOT>/skills/qa-visual/scripts/cdp.mjs <steps.json> --console show` against `file://<worktree>/index.html` (headless Chromium from `~/.cache/ms-playwright`); run the layout scenarios of the touched areas. [sync-mockup-v2 retro]
+Persistence touched: also run save → reload (Carregar / Recarregar JSON) → restart over HTTP with a changed project and a missing project file; no unsaved project work may be lost. [pending-001-006 retro]
 
 ## Closing docs
 Changelog: —. Feature status: —. Conventions: —.

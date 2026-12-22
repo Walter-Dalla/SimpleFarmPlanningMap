@@ -20,8 +20,8 @@ Range for the `/wh:implementation` agents (6 ports): `8100–8105`. [owner]
 Visual/e2e QA: from `8108` up (first free one). [owner]
 
 ## Navigation
-`.codegraph/` absent: `grep`/`Read` over `js/*.js` (12 files, about 1450 lines) and `index.html`. [check.py]
-Every function is a global; callers also live in the inline `onclick`/`oninput` handlers of `index.html`, so grep there too. [index.html]
+`.codegraph/` absent: `grep`/`Read` over `js/*.js`, `js/ui/*.js` and `index.html`. [ls]
+Every function is a global in one shared scope (a duplicate name silently replaces the earlier one); callers also live in the inline `onclick`/`oninput` handlers of the `js/ui/` fragments, so grep there too. [pending-001-006]
 Entry symbols per area: `docs/features/README.md`. [docs/features]
 
 ## Docs

@@ -34,6 +34,13 @@ const state = {
   rulers: [],
   doors: [],
   utilities: [],
+  projects: [],              // projetos: { id, name, visible }
+  activeProjectId: null,     // projeto onde os objetos novos entram (null = mapa base)
+  species: [],               // espécies: { id, popular, scientific, family, kind, notes }
+  photos: [],                // marcadores de foto: { id, x, y, label, photos: [{ imageId, caption, date }] }
+  images: {},                // imagens das fotos: id → data URL (fora do desfazer)
+  plantTab: false,           // painel direito numa planta: aba Planta (true) ou Elemento
+  baseVisible: true,         // olho do mapa base (vista: não é salvo nem desfeito)
   tool: 'select',
   utilityKind: 'agua',
   doorAngle: 0,              // orientação da próxima porta, girada com as setas
@@ -48,9 +55,11 @@ const state = {
   utilDrag: { active: false, id: null, vertexIndex: null, startCell: null, startPoints: null, pushed: false },
   // arraste de segmento: vale para régua e porta
   segDrag: { active: false, kind: null, id: null, endpoint: null, startCell: null, startA: null, startB: null, pushed: false },
+  // marcador de foto pressionado: soltar sem mover abre; mover (Selecionar) arrasta
+  photoDrag: { active: false, id: null, startMouse: null, moved: false, pushed: false, pan: false },
   mergeMode: false,
   pan: { active: false, startMouse: null, startPan: null, prevTool: 'select' },
-  activeLayers: { atual: true, futuro: true, construcao: true, arvores: true, reguas: true, instalacoes: true },
+  activeLayers: { atual: true, futuro: true, construcao: true, arvores: true, reguas: true, instalacoes: true, fotos: true },
   satellite: { dataUrl: null, image: null, opacity: 0.5, visible: false },
   dirty: false
 };

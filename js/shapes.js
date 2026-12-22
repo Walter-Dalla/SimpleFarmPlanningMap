@@ -106,11 +106,31 @@ function updateSelected(field, value) {
   const sel = findSelected();
   if (!sel) return;
   const patch = { [field]: value };
-  if (sel.type === 'polygon') updatePolygon(sel.shape.id, patch);
-  else if (sel.type === 'circle') updateCircle(sel.shape.id, patch);
-  else if (sel.type === 'door') updateDoor(sel.shape.id, patch);
-  else if (sel.type === 'utility') updateUtility(sel.shape.id, patch);
-  else updateRuler(sel.shape.id, patch);
+  const aplica = () => {
+    if (sel.type === 'polygon') updatePolygon(sel.shape.id, patch);
+    else if (sel.type === 'circle') updateCircle(sel.shape.id, patch);
+    else if (sel.type === 'door') updateDoor(sel.shape.id, patch);
+    else if (sel.type === 'utility') updateUtility(sel.shape.id, patch);
+    else updateRuler(sel.shape.id, patch);
+  };
+  // Virar Futuro sem projeto: ganha um projeto no mesmo passo de desfazer
+  if (field === 'tab' && value === 'futuro' && !projectById(sel.shape.projectId)) {
+    historyGroup(null, () => {
+      patch.projectId = ensureProjectFor('futuro');
+      aplica();
+    });
+    return;
+  }
+  aplica();
+}
+
+// Campos extras que acompanham a forma ao duplicar e ao fundir
+const SHAPE_EXTRA_FIELDS = ['projectId'];
+
+function copyShapeExtras(shape) {
+  const extras = {};
+  SHAPE_EXTRA_FIELDS.forEach(k => { if (shape[k] !== undefined) extras[k] = shape[k]; });
+  return extras;
 }
 
 // Gira a seleção em 90° (dir = 1 para a direita, -1 para a esquerda), em volta
