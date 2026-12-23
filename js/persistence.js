@@ -478,7 +478,7 @@ async function askLocalOrFolder(local, data) {
   if (!(Date.parse(local.ts) > Date.parse(data.savedAt))) return null;
   const files = await fetchProjectFilesData(data);
   const changed = locallyChangedProjects(local.data, files);
-  if (!changed.length && normalizeForHash(local.data) === normalizeForHash(data)) return null;
+  if (!changed.length && sameBaseMap(local.data, data)) return null;
   const quando = d => new Date(d).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
   const usarLocal = await askConfirm({
     title: 'Usar as alterações locais?',
@@ -488,6 +488,12 @@ async function askLocalOrFolder(local, data) {
     cancel: 'Usar arquivos da pasta'
   });
   return usarLocal ? { files, changed } : null;
+}
+
+// Comparação que falha (arquivo escrito à mão, formas sem id) conta como diferente: o dono decide
+function sameBaseMap(a, b) {
+  try { return normalizeForHash(a) === normalizeForHash(b); }
+  catch (e) { return false; }
 }
 
 // Arquivos dos projetos listados no mapa base, só lidos (id → dado); o que não abre fica de fora
