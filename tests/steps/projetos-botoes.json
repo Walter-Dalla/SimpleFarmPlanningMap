@@ -1,0 +1,63 @@
+[
+ {
+  "goto": "file://@ROOT@/index.html"
+ },
+ {
+  "wait": "typeof state === 'object' && typeof render === 'function' && document.getElementById('canvas')"
+ },
+ {
+  "eval": "(window.qaFit = () => { const r = document.querySelector('.pj-actions').getBoundingClientRect(); return ['pj-new-btn', 'pj-load-btn'].map(id => { const b = document.getElementById(id).getBoundingClientRect(); return b.width > 0 && b.left >= r.left - 0.5 && b.right <= r.right + 0.5; }); }, 1)"
+ },
+ {
+  "eval": "({projects: state.projects.length, fit: qaFit(), oneRow: document.getElementById('pj-new-btn').getBoundingClientRect().top === document.getElementById('pj-load-btn').getBoundingClientRect().top})",
+  "expect": {
+   "projects": 0,
+   "fit": [
+    true,
+    true
+   ],
+   "oneRow": true
+  },
+  "name": "1280x800, no project: inside the row, side by side"
+ },
+ {
+  "size": "1024x700"
+ },
+ {
+  "eval": "({width: innerWidth, fit: qaFit()})",
+  "expect": {
+   "width": 1024,
+   "fit": [
+    true,
+    true
+   ]
+  },
+  "name": "1024x700, no project"
+ },
+ {
+  "eval": "(createProject('Projeto com um nome de quarenta letras a'), renderSidebar(), {len: state.projects[0].name.length, listed: document.getElementById('pj-list').textContent.includes(state.projects[0].name), fit: qaFit()})",
+  "expect": {
+   "len": 40,
+   "listed": true,
+   "fit": [
+    true,
+    true
+   ]
+  },
+  "name": "1024x700, a project with a 40-character name"
+ },
+ {
+  "size": "1280x800"
+ },
+ {
+  "eval": "({width: innerWidth, fit: qaFit()})",
+  "expect": {
+   "width": 1280,
+   "fit": [
+    true,
+    true
+   ]
+  },
+  "name": "1280x800, a project with a 40-character name"
+ }
+]

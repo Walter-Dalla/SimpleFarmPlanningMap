@@ -441,7 +441,7 @@ function drawSideNumbers(poly) {
 }
 
 // Opacidade das portas e instalações da camada Futuro
-const FUTURE_OBJECT_ALPHA = 0.5;
+const FUTURE_OBJECT_ALPHA = 0.7;
 
 // ── INSTALAÇÕES ──
 function drawUtilities() {
@@ -538,7 +538,8 @@ function drawUtility(util, isSelected) {
     });
   }
 
-  // nome/bitola sobre o trecho mais longo
+  // nome/bitola sobre o trecho mais longo, opaco também em Futuro
+  ctx.globalAlpha = 1;
   const texto = [util.label, util.gauge].filter(Boolean).join(' · ');
   if (texto && pixelsPerMeter() >= 7) {
     let melhor = 0, melhorLen = -1;

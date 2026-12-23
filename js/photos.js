@@ -66,7 +66,6 @@ function photoMarkerById(id) {
 
 // Depois de cada mudança nos marcadores: autosave, mapa e painéis
 function photosChanged() {
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   renderSidebar();

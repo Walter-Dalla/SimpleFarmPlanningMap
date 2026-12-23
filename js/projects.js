@@ -26,7 +26,6 @@ function projectObjects(id) {
 
 // Toda mudança de projeto termina aqui: as telas seguintes dependem disso
 function projectsChanged() {
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   updateLegend();
@@ -310,7 +309,6 @@ function adoptOrphanObjects() {
   }
   orfaos.forEach(o => { o.shape.projectId = destino.id; });
   // grava a migração, senão ela (e o aviso) voltam a cada carga
-  state.dirty = true;
   scheduleAutosave();
   const ids = orfaos.map(o => o.shape.id);
   const n = orfaos.length;
@@ -498,7 +496,7 @@ function sanitizeActiveProjectId(value) {
 // ── CARREGAR PROJETO ──
 // Lê o arquivo de um projeto por cima do mapa. Devolve 'invalid', 'duplicate'
 // ou 'loaded'. opts.replace troca os objetos de um projeto já carregado;
-// opts.silent não avisa nem suja o documento (carga automática: partida, autosave).
+// opts.silent não avisa nem agenda o autosave (carga automática: partida, autosave).
 function applyProjectData(data, opts) {
   const o = opts || {};
   const valido = data && typeof data === 'object' && data.version === 2 && data.kind === 'project'
@@ -537,9 +535,8 @@ function applyProjectData(data, opts) {
   resetHistory();
   // sem desfazer, nada mais traz de volta o que a guarda tinha
   galleryImageStash.clear();
-  // carga automática (partida, volta do autosave) não suja o documento
+  // carga automática (partida, volta do autosave) não agenda o autosave
   if (!o.silent) {
-    state.dirty = true;
     scheduleAutosave();
   }
   scheduleRender();

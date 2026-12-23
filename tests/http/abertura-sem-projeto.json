@@ -1,0 +1,117 @@
+{
+ "files": {
+  "chacara.json": {
+   "version": 2,
+   "gridCols": 400,
+   "gridRows": 500,
+   "polygons": [
+    {
+     "id": "a",
+     "vertices": [
+      {
+       "x": 10,
+       "y": 10
+      },
+      {
+       "x": 30,
+       "y": 10
+      },
+      {
+       "x": 30,
+       "y": 30
+      },
+      {
+       "x": 10,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "id": "o",
+     "vertices": [
+      {
+       "x": 150,
+       "y": 10
+      },
+      {
+       "x": 170,
+       "y": 10
+      },
+      {
+       "x": 170,
+       "y": 30
+      },
+      {
+       "x": 150,
+       "y": 30
+      }
+     ],
+     "tab": "futuro"
+    }
+   ],
+   "circles": [],
+   "rulers": [],
+   "doors": [],
+   "utilities": [],
+   "satellite": {
+    "dataUrl": null,
+    "opacity": 0.5,
+    "visible": false
+   },
+   "projects": [],
+   "activeProjectId": null,
+   "species": [],
+   "photos": [],
+   "images": {},
+   "savedAt": "2026-01-01T10:00:00.000Z"
+  }
+ },
+ "steps": [
+  {
+   "goto": "@URL@/index.html"
+  },
+  {
+   "wait": "typeof state === 'object' && typeof render === 'function'"
+  },
+  {
+   "eval": "new Promise(r => setTimeout(() => r(1), 1500))"
+  },
+  {
+   "eval": "(() => { const d = document.getElementById('dialog'); return d.style.display !== 'none' && document.getElementById('dialog-cancel').textContent === 'Usar arquivos da pasta'; })()",
+   "expect": false,
+   "name": "first open: no question"
+  },
+  {
+   "eval": "({ts: localStorage.getItem('chacara_autosave_ts'), projects: state.projects.map(p => p.name), toast: !!document.getElementById('toast-orphans')})",
+   "expect": {
+    "ts": null,
+    "projects": [
+     "Sem projeto"
+    ],
+    "toast": true
+   },
+   "name": "migrated on screen, autosave not written"
+  },
+  {
+   "goto": "@URL@/index.html"
+  },
+  {
+   "wait": "typeof state === 'object' && typeof render === 'function'"
+  },
+  {
+   "eval": "new Promise(r => setTimeout(() => r(1), 1500))"
+  },
+  {
+   "eval": "(() => { const d = document.getElementById('dialog'); return d.style.display !== 'none' && document.getElementById('dialog-cancel').textContent === 'Usar arquivos da pasta'; })()",
+   "expect": false,
+   "name": "second open: no question"
+  },
+  {
+   "eval": "state.projects.map(p => p.name)",
+   "expect": [
+    "Sem projeto"
+   ],
+   "name": "second open: same project"
+  }
+ ]
+}

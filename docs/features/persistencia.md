@@ -12,8 +12,9 @@ Exporta e importa o mapa base como `chacara.json` (`version: 2`, lê também `ve
 - `triggerLoad`, `loadFromJSON`, `deserializeState`
 - `replaceBaseMap`, `baseMapError`, `loadListedProjectFiles`, `autosaveProjectFiles`
 - `reloadFromJSONFile`, `normalizeForHash`, `sortedStringify`, `simpleHash`
-- `scheduleAutosave`, `tryLoadDefaultFile`, `restoreFromLocalStorage`
-- `askLocalOrFolder`, `locallyChangedProjects`, `applyLocalAutosave`
+- `scheduleAutosave`, `tryLoadDefaultFile`, `loadDefaultFile`, `blockEditing`, `restoreFromLocalStorage`
+- `askLocalOrFolder`, `locallyChangedProjects`, `sameSatelliteImage`, `applyLocalAutosave`, `applyLocalView`
+- `allImagesPresent`, `_satelliteUnknown`
 
 ## Invariantes
 
@@ -23,6 +24,10 @@ Exporta e importa o mapa base como `chacara.json` (`version: 2`, lê também `ve
 - Por HTTP, um projeto listado cujo arquivo não abre volta do autosave, marcado como alterado.
 - Na abertura por HTTP, autosave mais novo que a pasta e diferente dela abre a pergunta "alterações locais ou arquivos da pasta"; até a resposta nada é aplicado e o autosave fica parado (`_autosaveHeld`).
 - Um campo novo com valor padrão precisa contar como igual ao ausente em `normalizeForHash` e em `locallyChangedProjects`; senão um arquivo antigo abre a pergunta sem motivo.
+- Na abertura por HTTP a edição fica bloqueada (`blockEditing`) até a leitura da pasta terminar, com ou sem erro: a carga troca o documento, e o que fosse desenhado se perderia.
+- Projeto ativo e olho dos projetos são vista, não conteúdo: sozinhos não abrem a pergunta, e a vista do navegador fica por cima dos arquivos da pasta (`applyLocalView`).
+- O autosave leva `reduced`, que nunca vai para arquivo: só `false` garante o satélite e todas as imagens citadas; em qualquer outro valor, "Usar alterações locais" completa o que falta com a pasta.
+- A migração para "Sem projeto" feita pela carga da pasta não é gravada no autosave.
 
 ## Interações
 

@@ -1,4 +1,6 @@
 function setTool(t) {
+  // Com o Espaço segurado, o Mover temporário acaba aqui e a ferramenta escolhida fica
+  if (_spacePan) { _spacePan = false; state.tool = state.pan.prevTool || 'select'; }
   if (algumArrasteAtivo()) finishPointerAction(); // nunca troca de ferramenta com arraste pendente
   if (state.tool === 'draw' && t !== 'draw') {
     state.drawing.active = false;

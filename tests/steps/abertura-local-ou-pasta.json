@@ -1,0 +1,556 @@
+[
+ {
+  "goto": "file://@ROOT@/index.html"
+ },
+ {
+  "wait": "typeof state === 'object' && typeof render === 'function' && document.getElementById('canvas')"
+ },
+ {
+  "eval": "@HELPER@"
+ },
+ {
+  "eval": "(window.qaClone = o => JSON.parse(JSON.stringify(o)), window.fetch = async u => { const d = String(u).indexOf('chacara.json') !== -1 ? window.qaFile : window.qaProj; return d ? { ok: true, json: async () => qaClone(d) } : { ok: false, json: async () => null }; }, 1)",
+  "name": "fetch stub (file:// has no server)"
+ },
+ {
+  "eval": "(deserializeState({version: 2, gridCols: 400, gridRows: 500, polygons: [{id: 'f1', vertices: [{x:10,y:10},{x:60,y:10},{x:60,y:60},{x:10,y:60}]}]}), window.qaFileA = qaClone(buildSaveData()), qaFileA.savedAt = '2026-12-01T10:00:00.000Z', addPolygon(createPolygon([{x:100,y:10},{x:150,y:10},{x:150,y:60},{x:100,y:60}], {id: 'l2'})), window.qaAutoA = qaClone(buildAutosaveData()), window.qaSameA = Object.assign(qaClone(qaFileA), {projectFiles: []}), {file: qaFileA.polygons.length, auto: qaAutoA.polygons.length})",
+  "expect": {
+   "file": 1,
+   "auto": 2
+  },
+  "name": "fixtures A: base file and a newer autosave with one more polygon"
+ },
+ {
+  "eval": "(deserializeState(qaClone(qaFileA)), applyProjectData({version: 2, kind: 'project', project: {id: 'p1', name: 'Pomar', gallery: []}, polygons: [{id: 'a1', vertices: [{x:200,y:10},{x:250,y:10},{x:250,y:60},{x:200,y:60}], tab: 'futuro'}]}, {silent: true}), window.qaFileB = qaClone(buildSaveData()), qaFileB.savedAt = '2026-12-01T10:00:00.000Z', window.qaProjB = qaClone(buildProjectData('p1')), qaProjB.savedAt = '2026-12-01T10:00:00.000Z', addPolygon(createPolygon([{x:300,y:10},{x:350,y:10},{x:350,y:60},{x:300,y:60}], {id: 'a2', tab: 'futuro', projectId: 'p1'})), markProjectSaved('p1'), window.qaAutoB = qaClone(buildAutosaveData()), {files: qaAutoB.projectFiles.length, unsaved: qaAutoB.projectFiles[0].unsaved === true, manifest: qaFileB.projects.length, proj: qaProjB.polygons.length, autoProj: qaAutoB.projectFiles[0].polygons.length})",
+  "expect": {
+   "files": 1,
+   "unsaved": false,
+   "manifest": 1,
+   "proj": 1,
+   "autoProj": 2
+  },
+  "name": "fixtures B: only the project differs (saved by download, folder stale)"
+ },
+ {
+  "eval": "new Promise(r => setTimeout(() => r(1), 1100))",
+  "name": "let the fixture's own autosave timer fire",
+  "timeout": 4000
+ },
+ {
+  "eval": "(deserializeState({version: 2, gridCols: 400, gridRows: 500, polygons: []}), {polys: state.polygons.length, projects: state.projects.length})",
+  "expect": {
+   "polys": 0,
+   "projects": 0
+  },
+  "name": "empty map, as at page load"
+ },
+ {
+  "eval": "(window.qaFile = qaFileA, window.qaProj = null, window.qaRaw = JSON.stringify(qaAutoA), window.qaTs = '2026-12-02T10:00:00.000Z', localStorage.setItem('chacara_autosave', qaRaw), localStorage.setItem('chacara_autosave_ts', qaTs), window.qaDone = null, tryLoadDefaultFile().then(v => { window.qaDone = v; }), 1)",
+  "name": "A: folder file older than a different autosave"
+ },
+ {
+  "wait": "dialogOpen()",
+  "name": "the question opens",
+  "timeout": 4000
+ },
+ {
+  "eval": "({title: document.getElementById('dialog-title').textContent, same: document.getElementById('dialog-text').textContent === 'O navegador guardou alterações de ' + new Date('2026-12-02T10:00:00.000Z').toLocaleString('pt-BR', {dateStyle: 'short', timeStyle: 'short'}) + ' que não estão nos arquivos da pasta (chacara.json salvo em ' + new Date('2026-12-01T10:00:00.000Z').toLocaleString('pt-BR', {dateStyle: 'short', timeStyle: 'short'}) + ').', ok: document.getElementById('dialog-ok').textContent, cancel: document.getElementById('dialog-cancel').textContent})",
+  "expect": {
+   "title": "Usar as alterações locais?",
+   "same": true,
+   "ok": "Usar alterações locais",
+   "cancel": "Usar arquivos da pasta"
+  },
+  "name": "texts"
+ },
+ {
+  "eval": "({polys: state.polygons.length, projects: state.projects.length, kept: (localStorage.getItem('chacara_autosave') === qaRaw && localStorage.getItem('chacara_autosave_ts') === qaTs)})",
+  "expect": {
+   "polys": 0,
+   "projects": 0,
+   "kept": true
+  },
+  "name": "nothing applied behind the question, autosave untouched"
+ },
+ {
+  "eval": "(scheduleAutosave(), new Promise(r => setTimeout(() => r({polys: state.polygons.length, kept: (localStorage.getItem('chacara_autosave') === qaRaw && localStorage.getItem('chacara_autosave_ts') === qaTs), open: dialogOpen()}), 1300)))",
+  "expect": {
+   "polys": 0,
+   "kept": true,
+   "open": true
+  },
+  "name": "an autosave asked for while the question is open writes nothing, 1.3 s later",
+  "timeout": 5000
+ },
+ {
+  "click": "#dialog-cancel"
+ },
+ {
+  "wait": "window.qaDone === true",
+  "timeout": 4000
+ },
+ {
+  "eval": "new Promise(r => setTimeout(() => r({polys: state.polygons.map(p => p.id).sort(), kept: (localStorage.getItem('chacara_autosave') === qaRaw && localStorage.getItem('chacara_autosave_ts') === qaTs)}), 1300))",
+  "expect": {
+   "polys": [
+    "f1"
+   ],
+   "kept": true
+  },
+  "name": "Usar arquivos da pasta: folder map, and the local autosave is still there 1.3 s later",
+  "timeout": 5000
+ },
+ {
+  "eval": "(deserializeState({version: 2, gridCols: 400, gridRows: 500, polygons: []}), {polys: state.polygons.length, projects: state.projects.length})",
+  "expect": {
+   "polys": 0,
+   "projects": 0
+  },
+  "name": "empty map, as at page load"
+ },
+ {
+  "eval": "(window.qaFile = qaFileA, window.qaProj = null, window.qaRaw = JSON.stringify(qaAutoA), window.qaTs = '2026-12-02T10:00:00.000Z', localStorage.setItem('chacara_autosave', qaRaw), localStorage.setItem('chacara_autosave_ts', qaTs), window.qaDone = null, tryLoadDefaultFile().then(v => { window.qaDone = v; }), 1)",
+  "name": "A again, answered with Esc"
+ },
+ {
+  "wait": "dialogOpen()",
+  "name": "the question opens",
+  "timeout": 4000
+ },
+ {
+  "eval": "({polys: state.polygons.length, projects: state.projects.length, kept: (localStorage.getItem('chacara_autosave') === qaRaw && localStorage.getItem('chacara_autosave_ts') === qaTs)})",
+  "expect": {
+   "polys": 0,
+   "projects": 0,
+   "kept": true
+  },
+  "name": "nothing applied behind the question, autosave untouched"
+ },
+ {
+  "eval": "(document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true})), 1)",
+  "name": "Esc"
+ },
+ {
+  "wait": "window.qaDone === true",
+  "timeout": 4000
+ },
+ {
+  "eval": "({polys: state.polygons.map(p => p.id).sort(), kept: (localStorage.getItem('chacara_autosave') === qaRaw && localStorage.getItem('chacara_autosave_ts') === qaTs)})",
+  "expect": {
+   "polys": [
+    "f1"
+   ],
+   "kept": true
+  },
+  "name": "Esc = folder files, autosave kept"
+ },
+ {
+  "eval": "(deserializeState({version: 2, gridCols: 400, gridRows: 500, polygons: []}), {polys: state.polygons.length, projects: state.projects.length})",
+  "expect": {
+   "polys": 0,
+   "projects": 0
+  },
+  "name": "empty map, as at page load"
+ },
+ {
+  "eval": "(window.qaFile = qaFileA, window.qaProj = null, window.qaRaw = JSON.stringify(qaAutoA), window.qaTs = '2026-12-02T10:00:00.000Z', localStorage.setItem('chacara_autosave', qaRaw), localStorage.setItem('chacara_autosave_ts', qaTs), window.qaDone = null, tryLoadDefaultFile().then(v => { window.qaDone = v; }), 1)",
+  "name": "A again, local changes"
+ },
+ {
+  "wait": "dialogOpen()",
+  "name": "the question opens",
+  "timeout": 4000
+ },
+ {
+  "click": "#dialog-ok"
+ },
+ {
+  "wait": "window.qaDone === true",
+  "timeout": 4000
+ },
+ {
+  "eval": "({polys: state.polygons.map(p => p.id).sort(), open: dialogOpen()})",
+  "expect": {
+   "polys": [
+    "f1",
+    "l2"
+   ],
+   "open": false
+  },
+  "name": "local changes loaded"
+ },
+ {
+  "eval": "(deserializeState({version: 2, gridCols: 400, gridRows: 500, polygons: []}), {polys: state.polygons.length, projects: state.projects.length})",
+  "expect": {
+   "polys": 0,
+   "projects": 0
+  },
+  "name": "empty map, as at page load"
+ },
+ {
+  "eval": "(window.qaFile = qaFileA, window.qaProj = null, window.qaRaw = JSON.stringify(qaAutoA), window.qaTs = '2026-11-30T10:00:00.000Z', localStorage.setItem('chacara_autosave', qaRaw), localStorage.setItem('chacara_autosave_ts', qaTs), window.qaDone = null, tryLoadDefaultFile().then(v => { window.qaDone = v; }), 1)",
+  "name": "A: autosave older than the file"
+ },
+ {
+  "wait": "window.qaDone === true",
+  "timeout": 4000
+ },
+ {
+  "eval": "({open: dialogOpen(), polys: state.polygons.map(p => p.id).sort()})",
+  "expect": {
+   "open": false,
+   "polys": [
+    "f1"
+   ]
+  },
+  "name": "no question, file wins"
+ },
+ {
+  "eval": "(deserializeState({version: 2, gridCols: 400, gridRows: 500, polygons: []}), {polys: state.polygons.length, projects: state.projects.length})",
+  "expect": {
+   "polys": 0,
+   "projects": 0
+  },
+  "name": "empty map, as at page load"
+ },
+ {
+  "eval": "(window.qaFile = qaFileA, window.qaProj = null, window.qaRaw = JSON.stringify(qaSameA), window.qaTs = '2026-12-02T10:00:00.000Z', localStorage.setItem('chacara_autosave', qaRaw), localStorage.setItem('chacara_autosave_ts', qaTs), window.qaDone = null, tryLoadDefaultFile().then(v => { window.qaDone = v; }), 1)",
+  "name": "A: autosave newer but equal"
+ },
+ {
+  "wait": "window.qaDone === true",
+  "timeout": 4000
+ },
+ {
+  "eval": "({open: dialogOpen(), polys: state.polygons.map(p => p.id).sort()})",
+  "expect": {
+   "open": false,
+   "polys": [
+    "f1"
+   ]
+  },
+  "name": "no question when nothing differs"
+ },
+ {
+  "eval": "(deserializeState({version: 2, gridCols: 400, gridRows: 500, polygons: []}), {polys: state.polygons.length, projects: state.projects.length})",
+  "expect": {
+   "polys": 0,
+   "projects": 0
+  },
+  "name": "empty map, as at page load"
+ },
+ {
+  "eval": "(window.qaFile = qaFileB, window.qaProj = qaProjB, window.qaRaw = JSON.stringify(qaAutoB), window.qaTs = '2026-12-02T10:00:00.000Z', localStorage.setItem('chacara_autosave', qaRaw), localStorage.setItem('chacara_autosave_ts', qaTs), window.qaDone = null, tryLoadDefaultFile().then(v => { window.qaDone = v; }), 1)",
+  "name": "B: stale project file in the folder"
+ },
+ {
+  "wait": "dialogOpen()",
+  "name": "the question opens",
+  "timeout": 4000
+ },
+ {
+  "eval": "({polys: state.polygons.length, projects: state.projects.length, kept: (localStorage.getItem('chacara_autosave') === qaRaw && localStorage.getItem('chacara_autosave_ts') === qaTs)})",
+  "expect": {
+   "polys": 0,
+   "projects": 0,
+   "kept": true
+  },
+  "name": "nothing applied behind the question, autosave untouched"
+ },
+ {
+  "click": "#dialog-cancel"
+ },
+ {
+  "wait": "window.qaDone === true",
+  "timeout": 4000
+ },
+ {
+  "eval": "({polys: state.polygons.map(p => p.id).sort(), changed: projectChanged('p1'), loaded: isProjectLoaded(projectById('p1'))})",
+  "expect": {
+   "polys": [
+    "a1",
+    "f1"
+   ],
+   "changed": false,
+   "loaded": true
+  },
+  "name": "folder files: the folder project, saved"
+ },
+ {
+  "eval": "(deserializeState({version: 2, gridCols: 400, gridRows: 500, polygons: []}), {polys: state.polygons.length, projects: state.projects.length})",
+  "expect": {
+   "polys": 0,
+   "projects": 0
+  },
+  "name": "empty map, as at page load"
+ },
+ {
+  "eval": "(window.qaFile = qaFileB, window.qaProj = qaProjB, window.qaRaw = JSON.stringify(qaAutoB), window.qaTs = '2026-12-02T10:00:00.000Z', localStorage.setItem('chacara_autosave', qaRaw), localStorage.setItem('chacara_autosave_ts', qaTs), window.qaDone = null, tryLoadDefaultFile().then(v => { window.qaDone = v; }), 1)",
+  "name": "B again, local changes"
+ },
+ {
+  "wait": "dialogOpen()",
+  "name": "the question opens",
+  "timeout": 4000
+ },
+ {
+  "click": "#dialog-ok"
+ },
+ {
+  "wait": "window.qaDone === true",
+  "timeout": 4000
+ },
+ {
+  "eval": "({polys: state.polygons.map(p => p.id).sort(), changed: projectChanged('p1'), loaded: isProjectLoaded(projectById('p1'))})",
+  "expect": {
+   "polys": [
+    "a1",
+    "a2",
+    "f1"
+   ],
+   "changed": true,
+   "loaded": true
+  },
+  "name": "the local project wins and is marked changed"
+ },
+ {
+  "eval": "(deserializeState({version: 2, gridCols: 400, gridRows: 500, polygons: []}), {polys: state.polygons.length, projects: state.projects.length})",
+  "expect": {
+   "polys": 0,
+   "projects": 0
+  },
+  "name": "empty map, as at page load"
+ },
+ {
+  "eval": "(window.qaFile = qaFileB, window.qaProj = qaProjB, window.qaRaw = JSON.stringify(qaAutoB), window.qaTs = '2026-11-30T10:00:00.000Z', localStorage.setItem('chacara_autosave', qaRaw), localStorage.setItem('chacara_autosave_ts', qaTs), window.qaDone = null, tryLoadDefaultFile().then(v => { window.qaDone = v; }), 1)",
+  "name": "B: autosave older"
+ },
+ {
+  "wait": "window.qaDone === true",
+  "timeout": 4000
+ },
+ {
+  "eval": "({open: dialogOpen(), polys: state.polygons.map(p => p.id).sort(), changed: projectChanged('p1')})",
+  "expect": {
+   "open": false,
+   "polys": [
+    "a1",
+    "f1"
+   ],
+   "changed": false
+  },
+  "name": "no question, folder project loads as today"
+ },
+ {
+  "eval": "(deserializeState(qaClone(qaFileA)), state.utilities.push(createUtility([{x:10,y:100},{x:60,y:100}], {id:'u1', kind:'agua'})), applyProjectData({version: 2, kind: 'project', project: {id: 'p1', name: 'Pomar', gallery: []}, utilities: [{id: 'u2', kind: 'agua', points: [{x:200,y:100},{x:250,y:100}]}]}, {silent: true}), window.qaFileC = qaClone(buildSaveData()), qaFileC.savedAt = '2026-12-01T10:00:00.000Z', window.qaProjC = qaClone(buildProjectData('p1')), qaProjC.savedAt = '2026-12-01T10:00:00.000Z', markProjectSaved('p1'), window.qaAutoC = qaClone(buildAutosaveData()), qaFileC.utilities.concat(qaProjC.utilities).forEach(u => { delete u.tab; }), {base: qaFileC.utilities.map(u => u.id + ':' + u.tab), proj: qaProjC.utilities.map(u => u.id + ':' + u.tab), autoBase: qaAutoC.utilities.map(u => u.tab), autoProj: qaAutoC.projectFiles[0].utilities.map(u => u.tab), unsaved: qaAutoC.projectFiles[0].unsaved === true})",
+  "expect": {
+   "base": [
+    "u1:undefined"
+   ],
+   "proj": [
+    "u2:undefined"
+   ],
+   "autoBase": [
+    "atual"
+   ],
+   "autoProj": [
+    "atual"
+   ],
+   "unsaved": false
+  },
+  "name": "fixtures: files saved before utilities had a layer"
+ },
+ {
+  "eval": "(window.qaFile = qaFileC, window.qaProj = qaProjC, localStorage.setItem('chacara_autosave', JSON.stringify(qaAutoC)), localStorage.setItem('chacara_autosave_ts', '2026-12-02T10:00:00.000Z'), window.qaDone = null, tryLoadDefaultFile().then(v => { window.qaDone = v; }), 1)",
+  "name": "old files, autosave newer, no real edit"
+ },
+ {
+  "wait": "window.qaDone === true || dialogOpen()",
+  "timeout": 4000
+ },
+ {
+  "eval": "({open: dialogOpen(), utils: state.utilities.map(u => u.id + ':' + u.tab).sort()})",
+  "expect": {
+   "open": false,
+   "utils": [
+    "u1:atual",
+    "u2:atual"
+   ]
+  },
+  "name": "no question for the missing layer field"
+ },
+ {
+  "eval": "(deserializeState({version: 2, gridCols: 400, gridRows: 500, polygons: []}), {polys: state.polygons.length, projects: state.projects.length})",
+  "expect": {
+   "polys": 0,
+   "projects": 0
+  },
+  "name": "empty map, as at page load"
+ },
+ {
+  "eval": "(window.qaStrip = v => Array.isArray(v) ? v.map(qaStrip) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([k, x]) => x !== null && x !== '' && !(Array.isArray(x) && !x.length)).map(([k, x]) => [k, qaStrip(x)])) : v, window.qaFileD = qaStrip(qaFileA), {keys: ['projects','species','photos','rulers','doors','utilities'].filter(k => k in qaFileD), polys: qaFileD.polygons.length})",
+  "expect": {
+   "keys": [],
+   "polys": 1
+  },
+  "name": "fixture: a file saved before projects, species and photos existed"
+ },
+ {
+  "eval": "(window.qaFile = qaFileD, window.qaProj = null, localStorage.setItem('chacara_autosave', JSON.stringify(qaSameA)), localStorage.setItem('chacara_autosave_ts', '2026-12-02T10:00:00.000Z'), window.qaDone = null, tryLoadDefaultFile().then(v => { window.qaDone = v; }), 1)",
+  "name": "older-format file, autosave newer, no real edit"
+ },
+ {
+  "wait": "window.qaDone === true || dialogOpen()",
+  "timeout": 4000
+ },
+ {
+  "eval": "({open: dialogOpen(), polys: state.polygons.map(p => p.id)})",
+  "expect": {
+   "open": false,
+   "polys": [
+    "f1"
+   ]
+  },
+  "name": "no question for absent or empty fields"
+ },
+ {
+  "eval": "(deserializeState({version: 2, gridCols: 400, gridRows: 500, polygons: []}), {polys: state.polygons.length, projects: state.projects.length})",
+  "expect": {
+   "polys": 0,
+   "projects": 0
+  },
+  "name": "empty map, as at page load"
+ },
+ {
+  "eval": "(window.qaAutoE = qaClone(qaAutoB), qaAutoE.projectFiles[0].unsaved = true, window.qaProjE = qaClone(qaAutoB.projectFiles[0]), delete qaProjE.unsaved, window.qaFile = qaFileB, window.qaProj = qaProjE, localStorage.setItem('chacara_autosave', JSON.stringify(qaAutoE)), localStorage.setItem('chacara_autosave_ts', '2026-12-02T10:00:00.000Z'), window.qaDone = null, tryLoadDefaultFile().then(v => { window.qaDone = v; }), 1)",
+  "name": "project saved alone to the folder, autosave still marks it unsaved"
+ },
+ {
+  "wait": "window.qaDone === true || dialogOpen()",
+  "timeout": 4000
+ },
+ {
+  "eval": "({open: dialogOpen(), polys: state.polygons.map(p => p.id).sort(), changed: state.projects.map(p => projectChanged(p.id))})",
+  "expect": {
+   "open": false,
+   "polys": [
+    "a1",
+    "a2",
+    "f1"
+   ],
+   "changed": [
+    false
+   ]
+  },
+  "name": "no question: the folder already has the project"
+ },
+ {
+  "eval": "(deserializeState({version: 2, gridCols: 400, gridRows: 500, polygons: []}), {polys: state.polygons.length, projects: state.projects.length})",
+  "expect": {
+   "polys": 0,
+   "projects": 0
+  },
+  "name": "empty map, as at page load"
+ },
+ {
+  "eval": "(window.qaProj = null, localStorage.setItem('chacara_autosave', JSON.stringify(qaAutoE)), localStorage.setItem('chacara_autosave_ts', '2026-12-02T10:00:00.000Z'), window.qaDone = null, tryLoadDefaultFile().then(v => { window.qaDone = v; }), 1)",
+  "name": "unsaved project with no file in the folder"
+ },
+ {
+  "wait": "dialogOpen()",
+  "timeout": 4000,
+  "name": "the question opens"
+ },
+ {
+  "click": "#dialog-cancel"
+ },
+ {
+  "wait": "window.qaDone === true",
+  "timeout": 4000
+ },
+ {
+  "eval": "(deserializeState({version: 2, gridCols: 400, gridRows: 500, polygons: []}), {polys: state.polygons.length, projects: state.projects.length})",
+  "expect": {
+   "polys": 0,
+   "projects": 0
+  },
+  "name": "empty map, as at page load"
+ },
+ {
+  "eval": "(window.qaPx = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', window.qaFileF = qaClone(qaFileA), qaFileF.satellite = {dataUrl: qaPx, opacity: 0.5, visible: true}, qaFileF.photos = [{id: 'm1', x: 30, y: 30, label: '', photos: [{imageId: 'i1', caption: '', date: ''}]}], deserializeState(Object.assign(qaClone(qaFileF), {images: {}})), state.images = {}, 1)",
+  "name": "slim autosave: load the folder map to learn its image shape"
+ },
+ {
+  "eval": "(window.qaImg = {i1: qaPx}, qaFileF.images = qaImg, window.qaAutoF = Object.assign(qaClone(qaAutoA), {photos: qaClone(qaFileF.photos), images: {}, satellite: {dataUrl: null, opacity: 0.5, visible: true}, reduced: true}), deserializeState(qaClone(qaFileF)), window.qaImgKeys = Object.keys(state.images), qaImgKeys)",
+  "expect": [
+   "i1"
+  ],
+  "name": "fixture: the folder has the satellite and one image"
+ },
+ {
+  "eval": "(deserializeState({version: 2, gridCols: 400, gridRows: 500, polygons: []}), {polys: state.polygons.length, projects: state.projects.length})",
+  "expect": {
+   "polys": 0,
+   "projects": 0
+  },
+  "name": "empty map, as at page load"
+ },
+ {
+  "eval": "(window.qaFile = qaFileF, window.qaProj = null, localStorage.setItem('chacara_autosave', JSON.stringify(qaAutoF)), localStorage.setItem('chacara_autosave_ts', '2026-12-02T10:00:00.000Z'), window.qaDone = null, tryLoadDefaultFile().then(v => { window.qaDone = v; }), 1)",
+  "name": "slim autosave newer than the folder"
+ },
+ {
+  "wait": "dialogOpen()",
+  "timeout": 4000
+ },
+ {
+  "click": "#dialog-ok"
+ },
+ {
+  "wait": "window.qaDone === true",
+  "timeout": 4000
+ },
+ {
+  "eval": "({polys: state.polygons.map(p => p.id).sort(), sat: state.satellite.dataUrl === qaPx, images: Object.keys(state.images)})",
+  "expect": {
+   "polys": [
+    "f1",
+    "l2"
+   ],
+   "sat": true,
+   "images": [
+    "i1"
+   ]
+  },
+  "name": "local changes keep the folder's satellite and images"
+ },
+ {
+  "eval": "(deserializeState({version: 2, gridCols: 400, gridRows: 500, polygons: []}), {polys: state.polygons.length, projects: state.projects.length})",
+  "expect": {
+   "polys": 0,
+   "projects": 0
+  },
+  "name": "empty map, as at page load"
+ },
+ {
+  "eval": "(window.qaFileG = qaClone(qaFileA), qaFileG.polygons = [0, 100].map(o => ({vertices: [{x:10+o,y:10},{x:60+o,y:10},{x:60+o,y:60}]})), window.qaFile = qaFileG, localStorage.setItem('chacara_autosave', JSON.stringify(qaAutoA)), localStorage.setItem('chacara_autosave_ts', '2026-12-02T10:00:00.000Z'), window.qaDone = null, tryLoadDefaultFile().then(v => { window.qaDone = v; }), 1)",
+  "name": "hand-written folder file whose shapes have no id"
+ },
+ {
+  "wait": "dialogOpen()",
+  "timeout": 4000,
+  "name": "a comparison that fails still asks"
+ },
+ {
+  "click": "#dialog-cancel"
+ },
+ {
+  "wait": "window.qaDone === true",
+  "timeout": 4000
+ },
+ {
+  "eval": "state.polygons.length",
+  "expect": 2,
+  "name": "folder file loaded"
+ }
+]

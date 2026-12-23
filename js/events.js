@@ -1,5 +1,5 @@
 let _justDblClicked = false;
-let _pressAddedVertex = false; // o último clique acrescentou um vértice ao desenho
+let _pressAddedVertex = false; // o último clique acrescentou um vértice ou ponto ao desenho
 let _spacePan = false; // Espaço segurado: Mover temporário ligado
 
 canvas.addEventListener('wheel', e => {
@@ -215,6 +215,7 @@ canvas.addEventListener('mousedown', e => {
       if (Math.hypot(cell.x - ult.x, cell.y - ult.y) <= PICK_CELLS) { finalizeUtility(); return; }
     }
     pts.push({ x: cell.x, y: cell.y });
+    _pressAddedVertex = true;
     scheduleRender();
     return;
   }
@@ -466,7 +467,6 @@ function finishPointerAction(e) {
   if (state.groupDrag.active) {
     state.groupDrag = { active: false, startCell: null, snap: null, pushed: false };
     canvas.style.cursor = 'default';
-    state.dirty = true;
     scheduleAutosave();
     renderSidebar();
     updateLegend();
@@ -481,7 +481,6 @@ function finishPointerAction(e) {
     state.radiusDrag.active = false;
     state.radiusDrag.circleId = null;
     canvas.style.cursor = 'default';
-    state.dirty = true;
     scheduleAutosave();
     renderSidebar(); // atualiza resumo de medidas
     return;
@@ -489,7 +488,6 @@ function finishPointerAction(e) {
   if (state.utilDrag.active) {
     state.utilDrag = { active: false, id: null, vertexIndex: null, startCell: null, startPoints: null, pushed: false };
     canvas.style.cursor = 'default';
-    state.dirty = true;
     scheduleAutosave();
     renderSidebar();
     updateLegend();
@@ -498,7 +496,6 @@ function finishPointerAction(e) {
   if (state.segDrag.active) {
     state.segDrag = { active: false, kind: null, id: null, endpoint: null, startCell: null, startA: null, startB: null, pushed: false };
     canvas.style.cursor = 'default';
-    state.dirty = true;
     scheduleAutosave();
     renderSidebar();
     updateLegend();
@@ -508,13 +505,13 @@ function finishPointerAction(e) {
     state.vertexDrag.active = false;
     state.vertexDrag.vertexIndex = null;
     canvas.style.cursor = 'default';
-    if (state.selectedId) { state.dirty = true; scheduleAutosave(); renderSidebar(); }
+    if (state.selectedId) { scheduleAutosave(); renderSidebar(); }
     return;
   }
   if (state.drag.active) {
     state.drag.active = false;
     canvas.style.cursor = 'default';
-    if (state.selectedId) { state.dirty = true; scheduleAutosave(); }
+    if (state.selectedId) { scheduleAutosave(); }
   }
 }
 
@@ -534,7 +531,9 @@ window.addEventListener('blur', () => {
 canvas.addEventListener('dblclick', e => {
   if (state.tool === 'utility') {
     _justDblClicked = true;
-    if (state.drawing.utilityPoints.length > 2) state.drawing.utilityPoints.pop();
+    // O ponto do segundo clique sobra, como no polígono, mesmo sendo só o segundo
+    if (_pressAddedVertex) state.drawing.utilityPoints.pop();
+    _pressAddedVertex = false;
     finalizeUtility();
     return;
   }
@@ -584,8 +583,8 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     // botão em foco seria clicado pelo navegador no Espaço: tira o foco antes do pan
     if (tag === 'BUTTON') e.target.blur();
-    // a repetição da tecla segurada não troca a ferramenta a restaurar
-    if (!_spacePan && !state.pan.active) {
+    // a repetição da tecla segurada não troca a ferramenta a restaurar nem religa o Mover
+    if (!e.repeat && !_spacePan && !state.pan.active) {
       _spacePan = true;
       state.pan.prevTool = state.tool;
       state.tool = 'pan';

@@ -32,6 +32,18 @@ function buildSaveData() {
   return data;
 }
 
+// Falta saber se o dono tem satélite: o mapa voltou sem ele de um autosave reduzido
+// (ou sem a marca) sem a pasta para completar. Acaba quando um mapa base é carregado
+// de arquivo ou quando há um satélite na memória.
+let _satelliteUnknown = false;
+
+// Toda imagem citada (fotos dos marcadores, galerias dos projetos carregados) está na memória
+function allImagesPresent() {
+  const tem = e => typeof state.images[e.imageId] === 'string';
+  return state.photos.every(m => m.photos.every(tem))
+    && state.projects.every(p => !isProjectLoaded(p) || projectGallery(p).every(tem));
+}
+
 // O que o autosave grava no localStorage: o base e, em projectFiles, o arquivo
 // de cada projeto carregado (unsaved: true no que tem alteração não salva)
 function buildAutosaveData() {
@@ -41,6 +53,9 @@ function buildAutosaveData() {
     if (projectChanged(p.id)) arq.unsaved = true;
     return arq;
   });
+  // só no localStorage; false = tem o satélite do dono e toda imagem citada. O que voltou
+  // incompleto de um autosave reduzido continua marcado como reduzido
+  data.reduced = _satelliteUnknown || !allImagesPresent();
   return data;
 }
 
@@ -57,7 +72,7 @@ function applyAutosaveProjectFiles(list) {
 
 // Versão menor para quando o localStorage não comporta tudo
 function slimAutosaveData(data) {
-  const slim = { ...data };
+  const slim = { ...data, reduced: true };
   if (data.satellite) slim.satellite = { ...data.satellite, dataUrl: null };
   // as fotos das galerias também ficam de fora
   if (Array.isArray(data.projectFiles)) slim.projectFiles = data.projectFiles.map(f => ({ ...f, images: {} }));
@@ -83,10 +98,9 @@ function downloadJSON(name, data) {
   URL.revokeObjectURL(url);
 }
 
-// Depois de gravar um alvo: projeto marcado como salvo; o base limpa o "sujo"
+// Depois de gravar um alvo: o projeto fica marcado como salvo; o base não tem marca
 function saveTargetWritten(target) {
   if (target.projectId) projectWritten(target.projectId, target.name);
-  else state.dirty = false;
 }
 
 // Grava um alvo { name, data, projectId }. Devolve 'written' (pelo handle),
@@ -257,6 +271,7 @@ function deserializeState(data) {
   const erro = baseMapError(data);
   if (erro) { alert(erro); return; }
   migrateLegacyGrid(data);
+  _satelliteUnknown = false;
   state.baseVisible = true;
   state.polygons = (data.polygons || []).map(p => Object.assign(createPolygon(p.vertices, p), p));
   state.circles = (data.circles || []).map(c => Object.assign({ showMeasures: false, wall: defaultWall() }, c));
@@ -304,6 +319,7 @@ let _autosaveTimer = null;
 // pasta: nada é gravado, senão o autosave guardado se perderia
 let _autosaveHeld = false;
 function scheduleAutosave() {
+  if (state.satellite.dataUrl) _satelliteUnknown = false;
   docChangeListeners.forEach(fn => {
     try { fn(); } catch (e) { console.error(e); }
   });
@@ -374,6 +390,10 @@ function normalizeForHash(data) {
   const d = migrateLegacyGrid(JSON.parse(JSON.stringify(data)));
   delete d.savedAt;
   delete d.projectFiles; // compara só o base com o base
+  delete d.reduced;
+  // vista, não conteúdo: o projeto ativo e o olho de cada projeto
+  delete d.activeProjectId;
+  if (Array.isArray(d.projects)) d.projects.forEach(p => { if (p) delete p.visible; });
   if (d.satellite) d.satellite.dataUrl = null;
   if (d.polygons) d.polygons.sort((a, b) => a.id.localeCompare(b.id));
   if (d.circles) d.circles.sort((a, b) => a.id.localeCompare(b.id));
@@ -423,10 +443,31 @@ function reloadFromJSONFile(input) {
   reader.readAsText(file);
 }
 
+// Enquanto a pasta é lida na partida nada pode ser editado: a carga troca o documento
+// e o que fosse desenhado nesse meio se perderia. O cartão só aparece se a leitura demora.
+let _blockTimer = null;
+function blockEditing(on) {
+  const el = document.getElementById('loading');
+  const card = document.getElementById('loading-card');
+  clearTimeout(_blockTimer);
+  card.style.display = 'none';
+  el.classList.add('is-quiet');
+  el.style.display = on ? '' : 'none';
+  document.querySelector('.shell').inert = on;
+  if (on) _blockTimer = setTimeout(() => { el.classList.remove('is-quiet'); card.style.display = ''; }, 1000);
+}
+
+// Partida: lê a pasta com a edição bloqueada. Lida, com falha ou sem arquivo, o mapa é liberado.
+async function tryLoadDefaultFile() {
+  blockEditing(true);
+  try { return await loadDefaultFile(); }
+  finally { blockEditing(false); }
+}
+
 // Try to load chacara.json from same directory (works on HTTP servers; blocked on file:// in Chrome)
 // Depois do base, abre ao lado dele o arquivo de cada projeto da lista, em ordem.
 // Se o navegador guardou alterações mais novas que a pasta, pergunta antes de aplicar.
-async function tryLoadDefaultFile() {
+async function loadDefaultFile() {
   const local = readStoredAutosave();
   _autosaveHeld = true;
   clearTimeout(_autosaveTimer);
@@ -440,14 +481,17 @@ async function tryLoadDefaultFile() {
   } catch (e) { /* file:// CORS block or file not found */
     return false;
   } finally {
-    // antes de aplicar: a carga da pasta precisa poder gravar a própria migração
+    // já escolhido (ou sem pasta): as edições do dono voltam a ser gravadas
     _autosaveHeld = false;
   }
   try {
-    if (escolha) await applyLocalAutosave(local.data, data, escolha);
+    if (escolha && !escolha.viewOnly) await applyLocalAutosave(local.data, data, escolha);
     else {
-      deserializeState(data);
+      // a migração feita pela carga da pasta (Sem projeto) não é alteração do dono: fica fora do autosave
+      _autosaveHeld = true;
+      try { deserializeState(data); } finally { _autosaveHeld = false; }
       await loadListedProjectFiles();
+      if (escolha) applyLocalView(local.data);
     }
     return true;
   } catch (e) { return false; }
@@ -470,24 +514,18 @@ function autosaveHasContent(data) {
 }
 
 // Compara o autosave com os arquivos da pasta, sem aplicar nada, e pergunta qual
-// usar quando ele é mais novo e diferente. null = arquivos da pasta; senão
+// usar quando ele é mais novo e diferente. null = arquivos da pasta; { viewOnly: true }
+// = arquivos da pasta com a vista do navegador (mais novo e sem diferença); senão
 // { files, changed }: os arquivos de projeto lidos e os ids que diferem deles.
 async function askLocalOrFolder(local, data) {
   if (!local || !autosaveHasContent(local.data)) return null;
   // data ausente ou inválida vira NaN e a comparação dá false
   if (!(Date.parse(local.ts) > Date.parse(data.savedAt))) return null;
-  // Leitura demorada: avisa, porque a carga troca o que for desenhado enquanto isso
-  const aviso = setTimeout(() => showToast({
-    id: 'lendo-pasta', warn: true,
-    title: 'Lendo os arquivos da pasta…',
-    text: 'Espere terminar antes de desenhar: o que for feito agora se perde.'
-  }), 1000);
-  let files;
-  try { files = await fetchProjectFilesData(data); }
-  finally { clearTimeout(aviso); closeToast('lendo-pasta'); }
+  const files = await fetchProjectFilesData(data);
   const changed = locallyChangedProjects(local.data, files);
-  if (!changed.length && sameBaseMap(local.data, data)) return null;
+  if (!changed.length && sameBaseMap(local.data, data) && sameSatelliteImage(local.data, data)) return { viewOnly: true };
   const quando = d => new Date(d).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+  blockEditing(false); // a pergunta já é modal
   const usarLocal = await askConfirm({
     title: 'Usar as alterações locais?',
     text: 'O navegador guardou alterações de ' + quando(local.ts)
@@ -495,6 +533,7 @@ async function askLocalOrFolder(local, data) {
     ok: 'Usar alterações locais',
     cancel: 'Usar arquivos da pasta'
   });
+  blockEditing(true);
   return usarLocal ? { files, changed } : null;
 }
 
@@ -502,6 +541,13 @@ async function askLocalOrFolder(local, data) {
 function sameBaseMap(a, b) {
   try { return normalizeForHash(a) === normalizeForHash(b); }
   catch (e) { return false; }
+}
+
+// Autosave completo: a foto de satélite também conta. O reduzido (ou sem a marca) pode não a ter guardado
+function sameSatelliteImage(autosave, data) {
+  if (autosave.reduced !== false) return true;
+  const url = d => (d.satellite && d.satellite.dataUrl) || null;
+  return url(autosave) === url(data);
 }
 
 // Arquivos dos projetos listados no mapa base, só lidos (id → dado); o que não abre fica de fora
@@ -534,24 +580,37 @@ function locallyChangedProjects(autosave, files) {
 }
 
 // Aplica o autosave no lugar dos arquivos da pasta. O que um autosave reduzido
-// não guardou (satélite, imagens) vem deles.
+// (ou sem a marca) não guardou (satélite, imagens) vem deles.
 async function applyLocalAutosave(autosave, data, { files, changed }) {
-  if (data.satellite && data.satellite.dataUrl && !(autosave.satellite && autosave.satellite.dataUrl)) {
-    autosave.satellite = { ...(autosave.satellite || data.satellite), dataUrl: data.satellite.dataUrl };
-  }
-  autosave.images = { ...data.images, ...autosave.images };
   const guardados = (Array.isArray(autosave.projectFiles) ? autosave.projectFiles : []).filter(f => f && f.project);
-  guardados.forEach(f => {
-    const arq = files.get(f.project.id);
-    if (arq) f.images = { ...arq.images, ...f.images };
-  });
+  if (autosave.reduced !== false) {
+    if (data.satellite && data.satellite.dataUrl && !(autosave.satellite && autosave.satellite.dataUrl)) {
+      autosave.satellite = { ...(autosave.satellite || data.satellite), dataUrl: data.satellite.dataUrl };
+    }
+    autosave.images = { ...data.images, ...autosave.images };
+    guardados.forEach(f => {
+      const arq = files.get(f.project.id);
+      if (arq) f.images = { ...arq.images, ...f.images };
+    });
+  }
   deserializeState(autosave);
   await loadListedProjectFiles();
   // sem arquivo na pasta o projeto também fica alterado, para o Salvar gravá-lo
   const semArquivo = guardados.map(f => f.project.id).filter(id => !files.has(id));
   [...changed, ...semArquivo].forEach(forgetProjectSaved);
-  state.dirty = true;
   renderSidebar();
+}
+
+// Olhos dos projetos e projeto ativo guardados no navegador, por cima dos arquivos da pasta
+function applyLocalView(autosave) {
+  sanitizeProjects(autosave.projects).forEach(q => {
+    const p = projectById(q.id);
+    if (p) p.visible = q.visible;
+  });
+  const ativo = sanitizeActiveProjectId(autosave.activeProjectId);
+  if (ativo === null || isProjectLoaded(projectById(ativo))) state.activeProjectId = ativo;
+  renderSidebar();
+  scheduleRender();
 }
 
 // Arquivos de projeto guardados no autosave (projectFiles); [] se não há ou não é JSON
@@ -599,6 +658,7 @@ function restoreFromLocalStorage() {
     const data = JSON.parse(raw);
     if (!data || !autosaveHasContent(data)) return false;
     deserializeState(data);
+    _satelliteUnknown = data.reduced !== false && !state.satellite.dataUrl;
     return true;
   } catch (e) { return false; }
 }

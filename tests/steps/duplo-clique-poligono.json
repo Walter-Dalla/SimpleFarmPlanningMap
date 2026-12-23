@@ -1,0 +1,83 @@
+[
+ {
+  "goto": "file://@ROOT@/index.html"
+ },
+ {
+  "wait": "typeof state === 'object' && typeof render === 'function' && document.getElementById('canvas')"
+ },
+ {
+  "eval": "@HELPER@"
+ },
+ {
+  "eval": "(setTool('draw'), qa.click(50,400), qa.dbl(120,400), {polys: state.polygons.length, tool: state.tool, drawing: state.drawing.vertices.length, active: state.drawing.active})",
+  "expect": {
+   "polys": 0,
+   "tool": "draw",
+   "drawing": 2,
+   "active": true
+  },
+  "name": "dblclick on the 2nd point creates nothing"
+ },
+ {
+  "eval": "(qa.key('Escape'), setTool('draw'), qa.click(50,50), qa.click(150,50), qa.click(150,120), qa.dbl(50,120), {polys: state.polygons.length, verts: state.polygons[0] && state.polygons[0].vertices.length, tool: state.tool})",
+  "expect": {
+   "polys": 1,
+   "verts": 4,
+   "tool": "select"
+  },
+  "name": "dblclick on the 4th point closes a 4-vertex polygon"
+ },
+ {
+  "eval": "(setTool('draw'), qa.click(50,300), qa.click(50,300), qa.click(120,300), qa.click(190,300), qa.click(50,300), {polys: state.polygons.length, tool: state.tool, drawing: state.drawing.vertices.length})",
+  "expect": {
+   "polys": 1,
+   "tool": "draw",
+   "drawing": 3
+  },
+  "name": "collinear points closed on the first create nothing"
+ },
+ {
+  "eval": "(qa.click(120,360), qa.click(50,300), {polys: state.polygons.length, verts: state.polygons[1] && state.polygons[1].vertices.length, tool: state.tool})",
+  "expect": {
+   "polys": 2,
+   "verts": 4,
+   "tool": "select"
+  },
+  "name": "one more point off the line and it closes"
+ },
+ {
+  "eval": "(window.qaN = state.polygons.length, setTool('draw'), qa.click(50,400), qa.click(120,400), qa.click(121,401), qa.ev('dblclick',121,401), {made: state.polygons.length - qaN, tool: state.tool, drawing: state.drawing.vertices.length})",
+  "expect": {
+   "made": 0,
+   "tool": "draw",
+   "drawing": 2
+  },
+  "name": "dblclick on the 2nd point with the second click one cell off creates nothing"
+ },
+ {
+  "eval": "(qa.key('Escape'), window.qaN = state.polygons.length, setTool('draw'), qa.click(200,50), qa.click(300,50), qa.click(300,120), qa.click(200,120), qa.click(201,121), qa.ev('dblclick',201,121), {made: state.polygons.length - qaN, verts: state.polygons[state.polygons.length-1].vertices, tool: state.tool})",
+  "expect": {
+   "made": 1,
+   "verts": [
+    {
+     "x": 200,
+     "y": 50
+    },
+    {
+     "x": 300,
+     "y": 50
+    },
+    {
+     "x": 300,
+     "y": 120
+    },
+    {
+     "x": 200,
+     "y": 120
+    }
+   ],
+   "tool": "select"
+  },
+  "name": "dblclick on the 4th point one cell off keeps the 4 points clicked"
+ }
+]

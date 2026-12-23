@@ -1,0 +1,28 @@
+[
+ {
+  "goto": "file://@ROOT@/index.html"
+ },
+ {
+  "wait": "typeof state === 'object' && typeof render === 'function'"
+ },
+ {
+  "eval": "buildAutosaveData().reduced",
+  "expect": false,
+  "name": "full autosave"
+ },
+ {
+  "eval": "slimAutosaveData(buildAutosaveData()).reduced",
+  "expect": true,
+  "name": "reduced autosave"
+ },
+ {
+  "eval": "(() => { const d = buildSaveData(); return new Set([d, {...d, reduced: false}, {...d, reduced: true}].map(normalizeForHash)).size; })()",
+  "expect": 1,
+  "name": "the mark does not count as a difference"
+ },
+ {
+  "eval": "'reduced' in buildSaveData()",
+  "expect": false,
+  "name": "the saved file has no mark"
+ }
+]
