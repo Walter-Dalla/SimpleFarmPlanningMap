@@ -95,6 +95,11 @@
   "name": "photo loaded but hidden: no outline"
  },
  {
+  "eval": "(state.satellite.visible = true, state.satellite.opacity = 0, (n => (state.satellite.opacity = 1, n))(qaStrokes(() => drawDoor(state.doors[0], false)).filter(s => s.c === qaHaloC).length))",
+  "expect": 0,
+  "name": "photo shown at opacity 0: no outline"
+ },
+ {
   "eval": "(state.satellite.visible = true, state.doors = [], setTool('door'), qa.move(100, 100), qaStrokes(render).filter(s => s.c === qaHaloC).length)",
   "expect": 3,
   "name": "Porta tool preview: outlined"

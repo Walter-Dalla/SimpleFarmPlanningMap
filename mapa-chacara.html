@@ -1023,7 +1023,7 @@ function render() {
 }
 
 function satelliteShown() {
-  return !!(state.satellite.visible && state.satellite.image);
+  return !!(state.satellite.visible && state.satellite.image && state.satellite.opacity > 0);
 }
 
 function drawSatellite() {
