@@ -354,7 +354,20 @@ function sortedStringify(obj) {
 
 // Instalação salva antes de existir a camada conta como Atual (só nas cópias comparadas)
 function fillUtilityLayer(list) {
-  if (Array.isArray(list)) list.forEach(u => { if (u && u.tab === undefined) u.tab = 'atual'; });
+  if (Array.isArray(list)) list.forEach(u => { if (u && !u.tab) u.tab = 'atual'; });
+}
+
+// Chave vazia (null, '' ou []) conta como ausente, em todos os níveis: um arquivo
+// antigo não tem as chaves que o app passou a gravar. Só nas cópias comparadas.
+function dropEmptyKeys(v) {
+  if (v === null || typeof v !== 'object') return v;
+  if (!Array.isArray(v)) {
+    Object.keys(v).forEach(k => {
+      if (v[k] === null || v[k] === '' || (Array.isArray(v[k]) && !v[k].length)) delete v[k];
+    });
+  }
+  Object.values(v).forEach(dropEmptyKeys);
+  return v;
 }
 
 function normalizeForHash(data) {
@@ -369,7 +382,7 @@ function normalizeForHash(data) {
   if (d.utilities) d.utilities.sort((a, b) => a.id.localeCompare(b.id));
   fillUtilityLayer(d.utilities);
   docSections.forEach(s => { if (s.strip) s.strip(d); });
-  return sortedStringify(d);
+  return sortedStringify(dropEmptyKeys(d));
 }
 
 function reloadFromJSONFile(input) {
@@ -496,7 +509,7 @@ function locallyChangedProjects(autosave, files) {
     const d = JSON.parse(JSON.stringify(arq));
     delete d.savedAt; delete d.images; delete d.unsaved;
     fillUtilityLayer(d.utilities);
-    return sortedStringify(d);
+    return sortedStringify(dropEmptyKeys(d));
   };
   return (Array.isArray(autosave.projectFiles) ? autosave.projectFiles : [])
     .filter(f => f && f.project && (f.unsaved === true
