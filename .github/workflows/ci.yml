@@ -19,6 +19,8 @@ jobs:
         run: for f in js/*.js js/ui/*.js; do node --check "$f" || exit 1; done
       - name: Nomes globais e nomes citados nos docs
         run: python3 check_globals.py
+      - name: mapa-chacara.html em dia com as fontes
+        run: python3 build.py && git diff --exit-code mapa-chacara.html
       - name: O runner reprova quando deve
         run: python3 tests/check_run.py
       - name: Testes de navegador
