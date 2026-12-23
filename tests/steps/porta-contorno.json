@@ -1,0 +1,107 @@
+[
+ {
+  "goto": "file://@ROOT@/index.html"
+ },
+ {
+  "wait": "typeof state === 'object' && typeof render === 'function' && document.getElementById('canvas')"
+ },
+ {
+  "eval": "@HELPER@"
+ },
+ {
+  "eval": "(window.qaDark = on => { const c = document.createElement('canvas'); c.width = c.height = 8; const g = c.getContext('2d'); g.fillStyle = '#0a0f0a'; g.fillRect(0, 0, 8, 8); state.satellite.image = on ? c : null; state.satellite.visible = !!on; state.satellite.opacity = 1; },\n window.qaLum = (door, sel) => { render(); const w = cellToWorld(door.a.x, door.a.y), s = worldToScreen(w.x, w.y); const r = 10, d = ctx.getImageData(Math.round(s.x) - r, Math.round(s.y) - r, 2 * r, 2 * r).data; let mx = 0, mn = 255, light = 0, dark = 0; for (let i = 0; i < d.length; i += 4) { const l = Math.round(0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]); mx = Math.max(mx, l); mn = Math.min(mn, l); if (l >= 200) light++; if (l <= 60) dark++; } return {max: mx, min: mn, light, dark}; },\n window.qaDoor = tab => { state.doors = [createDoor({x: 100, y: 100}, {x: 110, y: 100}, {id: 'd1', tab})]; return state.doors[0]; },\n window.qaStrokes = fn => { const r = [], st = ctx.stroke; ctx.stroke = function () { r.push({c: ctx.strokeStyle, w: ctx.lineWidth, a: ctx.globalAlpha}); return st.apply(ctx, arguments); }; try { fn(); } finally { ctx.stroke = st; } return r; },\n window.qaColor = c => { const g = document.createElement('canvas').getContext('2d'); g.strokeStyle = c; return g.strokeStyle; },\n window.qaHaloC = qaColor(DOOR_HALO_COLOR), window.qaDoorC = qaColor(DOOR_COLOR),\n window.qaPair = (tab, sel) => { const d = qaDoor(tab); qaDark(false); const off = qaStrokes(() => drawDoor(d, sel)); qaDark(true); const on = qaStrokes(() => drawDoor(d, sel)); return {off, on}; },\n state.activeLayers.futuro = true, state.activeLayers.atual = true, 1)",
+  "expect": 1,
+  "name": "fixtures: dark photo, door and stroke recorder"
+ },
+ {
+  "eval": "(state.zoom = 1, state.panX = 0, state.panY = 0, qaDark(true), {atual: qaLum(qaDoor('atual')).light >= 1, futuro: qaLum(qaDoor('futuro')).light >= 1})",
+  "expect": {
+   "atual": true,
+   "futuro": true
+  },
+  "name": "dark photo, zoom 1: light pixels around the door"
+ },
+ {
+  "eval": "(state.zoom = 2, state.panX = 0, state.panY = 0, qaDark(true), {atual: qaLum(qaDoor('atual')).light >= 1, futuro: qaLum(qaDoor('futuro')).light >= 1})",
+  "expect": {
+   "atual": true,
+   "futuro": true
+  },
+  "name": "dark photo, zoom 2: light pixels around the door"
+ },
+ {
+  "eval": "(r => ({first: r[0].c === qaHaloC, wider: r[0].w > r.find(s => s.c === qaDoorC).w}))(qaPair('atual', false).on)",
+  "expect": {
+   "first": true,
+   "wider": true
+  },
+  "name": "photo shown: the first stroke is the outline, wider than the door's"
+ },
+ {
+  "eval": "(p => { const halo = p.on.filter(s => s.c === qaHaloC), rest = p.on.filter(s => s.c !== qaHaloC), first = p.on.findIndex(s => s.c === qaHaloC), door = p.on.findIndex(s => s.c === qaDoorC); return {offHalo: p.off.filter(s => s.c === qaHaloC).length, same: JSON.stringify(rest) === JSON.stringify(p.off), halo: halo.length, before: first !== -1 && first < door, wider: p.on[first].w > p.on[door].w, extra: Math.round((p.on[first].w - p.on[door].w) * state.zoom * 100) / 100 === DOOR_HALO_PX, alphas: JSON.stringify(halo.map(s => s.a)) === JSON.stringify(p.off.filter(s => s.c === qaDoorC).map(s => s.a))}; })(qaPair('atual', false))",
+  "expect": {
+   "offHalo": 0,
+   "same": true,
+   "halo": 3,
+   "before": true,
+   "wider": true,
+   "extra": true,
+   "alphas": true
+  },
+  "name": "Atual door: outline only with the photo, the other strokes unchanged"
+ },
+ {
+  "eval": "(p => { const halo = p.on.filter(s => s.c === qaHaloC), rest = p.on.filter(s => s.c !== qaHaloC), first = p.on.findIndex(s => s.c === qaHaloC), door = p.on.findIndex(s => s.c === qaDoorC); return {offHalo: p.off.filter(s => s.c === qaHaloC).length, same: JSON.stringify(rest) === JSON.stringify(p.off), halo: halo.length, before: first !== -1 && first < door, wider: p.on[first].w > p.on[door].w, extra: Math.round((p.on[first].w - p.on[door].w) * state.zoom * 100) / 100 === DOOR_HALO_PX, alphas: JSON.stringify(halo.map(s => s.a)) === JSON.stringify(p.off.filter(s => s.c === qaDoorC).map(s => s.a))}; })(qaPair('futuro', false))",
+  "expect": {
+   "offHalo": 0,
+   "same": true,
+   "halo": 3,
+   "before": true,
+   "wider": true,
+   "extra": true,
+   "alphas": true
+  },
+  "name": "Futuro door: the same, with its own alpha"
+ },
+ {
+  "eval": "(p => { const halo = p.on.filter(s => s.c === qaHaloC), rest = p.on.filter(s => s.c !== qaHaloC), first = p.on.findIndex(s => s.c === qaHaloC), door = p.on.findIndex(s => s.c === qaDoorC); return {offHalo: p.off.filter(s => s.c === qaHaloC).length, same: JSON.stringify(rest) === JSON.stringify(p.off), halo: halo.length, before: first !== -1 && first < door, wider: p.on[first].w > p.on[door].w, extra: Math.round((p.on[first].w - p.on[door].w) * state.zoom * 100) / 100 === DOOR_HALO_PX, alphas: JSON.stringify(halo.map(s => s.a)) === JSON.stringify(p.off.filter(s => s.c === qaDoorC).map(s => s.a))}; })(qaPair('atual', true))",
+  "expect": {
+   "offHalo": 0,
+   "same": true,
+   "halo": 3,
+   "before": true,
+   "wider": true,
+   "extra": true,
+   "alphas": true
+  },
+  "name": "selected door: outlined, the span and the handles are not"
+ },
+ {
+  "eval": "(state.selectedIds = ['d1'], (p => { const halo = p.on.filter(s => s.c === qaHaloC), rest = p.on.filter(s => s.c !== qaHaloC), first = p.on.findIndex(s => s.c === qaHaloC), door = p.on.findIndex(s => s.c === qaDoorC); return {offHalo: p.off.filter(s => s.c === qaHaloC).length, same: JSON.stringify(rest) === JSON.stringify(p.off), halo: halo.length, before: first !== -1 && first < door, wider: p.on[first].w > p.on[door].w, extra: Math.round((p.on[first].w - p.on[door].w) * state.zoom * 100) / 100 === DOOR_HALO_PX, alphas: JSON.stringify(halo.map(s => s.a)) === JSON.stringify(p.off.filter(s => s.c === qaDoorC).map(s => s.a))}; })(qaPair('atual', true)))",
+  "expect": {
+   "offHalo": 0,
+   "same": true,
+   "halo": 3,
+   "before": true,
+   "wider": true,
+   "extra": true,
+   "alphas": true
+  },
+  "name": "only one selected: the handles get no outline"
+ },
+ {
+  "eval": "(state.selectedIds = [], qaDoor('atual'), qaDark(true), state.satellite.visible = false, qaStrokes(() => drawDoor(state.doors[0], false)).filter(s => s.c === qaHaloC).length)",
+  "expect": 0,
+  "name": "photo loaded but hidden: no outline"
+ },
+ {
+  "eval": "(state.satellite.visible = true, state.satellite.opacity = 0, (n => (state.satellite.opacity = 1, n))(qaStrokes(() => drawDoor(state.doors[0], false)).filter(s => s.c === qaHaloC).length))",
+  "expect": 0,
+  "name": "photo shown at opacity 0: no outline"
+ },
+ {
+  "eval": "(state.satellite.visible = true, state.doors = [], setTool('door'), qa.move(100, 100), qaStrokes(render).filter(s => s.c === qaHaloC).length)",
+  "expect": 3,
+  "name": "Porta tool preview: outlined"
+ }
+]

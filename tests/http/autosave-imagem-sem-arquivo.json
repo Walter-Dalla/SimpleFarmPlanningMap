@@ -1,0 +1,179 @@
+{
+ "files": {
+  "chacara.json": {
+   "version": 2,
+   "gridCols": 400,
+   "gridRows": 500,
+   "polygons": [],
+   "circles": [],
+   "rulers": [],
+   "doors": [],
+   "utilities": [],
+   "satellite": {
+    "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+    "opacity": 0.5,
+    "visible": false
+   },
+   "projects": [],
+   "activeProjectId": null,
+   "species": [],
+   "photos": [
+    {
+     "id": "m1",
+     "x": 100,
+     "y": 100,
+     "label": "",
+     "photos": [
+      {
+       "imageId": "ix",
+       "caption": "",
+       "date": null
+      }
+     ]
+    }
+   ],
+   "images": {},
+   "savedAt": "2026-01-01T10:00:00.000Z"
+  }
+ },
+ "steps": [
+  {
+   "goto": "@URL@/index.html"
+  },
+  {
+   "wait": "typeof state === 'object' && typeof render === 'function' && document.getElementById('canvas')"
+  },
+  {
+   "eval": "new Promise(r => setTimeout(() => r(1), 700))"
+  },
+  {
+   "eval": "@HELPER@"
+  },
+  {
+   "eval": "({sat: !!state.satellite.dataUrl, marker: state.photos.length, cited: state.photos[0].photos[0].imageId, held: Object.keys(state.images).length, all: allImagesPresent(), reduced: buildAutosaveData().reduced, satelliteReduced: buildAutosaveData().satelliteReduced})",
+   "expect": {
+    "sat": true,
+    "marker": 1,
+    "cited": "ix",
+    "held": 0,
+    "all": false,
+    "reduced": true,
+    "satelliteReduced": false
+   },
+   "name": "A folder loaded, cited image in no file"
+  },
+  {
+   "eval": "(removeSatellite(), new Promise(r => setTimeout(r, 1300)).then(() => ({reduced: qa.ls().reduced, satelliteReduced: qa.ls().satelliteReduced, sat: qa.ls().satellite.dataUrl, polys: qa.ls().polygons.map(p => p.id).join()})))",
+   "expect": {
+    "reduced": true,
+    "satelliteReduced": false,
+    "sat": null,
+    "polys": ""
+   },
+   "name": "B satellite removed, autosave written"
+  },
+  {
+   "goto": "@URL@/index.html"
+  },
+  {
+   "wait": "typeof state === 'object' && typeof render === 'function' && document.getElementById('canvas')"
+  },
+  {
+   "eval": "new Promise(r => setTimeout(() => r(1), 700))"
+  },
+  {
+   "eval": "@HELPER@"
+  },
+  {
+   "eval": "(() => { const d = document.getElementById('dialog'); return d.style.display !== 'none' && document.getElementById('dialog-cancel').textContent === 'Usar arquivos da pasta'; })()",
+   "expect": true,
+   "name": "C only the satellite removed, local changes: question"
+  },
+  {
+   "click": "#dialog-ok"
+  },
+  {
+   "eval": "new Promise(r => setTimeout(() => r(1), 500))"
+  },
+  {
+   "eval": "({sat: state.satellite.dataUrl, polys: state.polygons.map(p => p.id).sort().join()})",
+   "expect": {
+    "sat": null,
+    "polys": ""
+   },
+   "name": "C only the satellite removed, local changes: map"
+  },
+  {
+   "eval": "(addPolygon(createPolygon([{x:200,y:10},{x:220,y:10},{x:220,y:30},{x:200,y:30}], {id: 'n1'})), new Promise(r => setTimeout(r, 1300)).then(() => ({reduced: qa.ls().reduced, satelliteReduced: qa.ls().satelliteReduced, sat: qa.ls().satellite.dataUrl, polys: qa.ls().polygons.map(p => p.id).join()})))",
+   "expect": {
+    "reduced": true,
+    "satelliteReduced": false,
+    "sat": null,
+    "polys": "n1"
+   },
+   "name": "D one polygon more, autosave written"
+  },
+  {
+   "goto": "@URL@/index.html"
+  },
+  {
+   "wait": "typeof state === 'object' && typeof render === 'function' && document.getElementById('canvas')"
+  },
+  {
+   "eval": "new Promise(r => setTimeout(() => r(1), 700))"
+  },
+  {
+   "eval": "@HELPER@"
+  },
+  {
+   "eval": "(() => { const d = document.getElementById('dialog'); return d.style.display !== 'none' && document.getElementById('dialog-cancel').textContent === 'Usar arquivos da pasta'; })()",
+   "expect": true,
+   "name": "E satellite removed and one polygon more, local changes: question"
+  },
+  {
+   "click": "#dialog-ok"
+  },
+  {
+   "eval": "new Promise(r => setTimeout(() => r(1), 500))"
+  },
+  {
+   "eval": "({sat: state.satellite.dataUrl, polys: state.polygons.map(p => p.id).sort().join()})",
+   "expect": {
+    "sat": null,
+    "polys": "n1"
+   },
+   "name": "E satellite removed and one polygon more, local changes: map"
+  },
+  {
+   "goto": "@URL@/index.html"
+  },
+  {
+   "wait": "typeof state === 'object' && typeof render === 'function' && document.getElementById('canvas')"
+  },
+  {
+   "eval": "new Promise(r => setTimeout(() => r(1), 700))"
+  },
+  {
+   "eval": "@HELPER@"
+  },
+  {
+   "eval": "(() => { const d = document.getElementById('dialog'); return d.style.display !== 'none' && document.getElementById('dialog-cancel').textContent === 'Usar arquivos da pasta'; })()",
+   "expect": true,
+   "name": "F the same autosave, folder files: question"
+  },
+  {
+   "click": "#dialog-cancel"
+  },
+  {
+   "eval": "new Promise(r => setTimeout(() => r(1), 500))"
+  },
+  {
+   "eval": "({sat: state.satellite.dataUrl, polys: state.polygons.map(p => p.id).sort().join()})",
+   "expect": {
+    "sat": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+    "polys": ""
+   },
+   "name": "F the same autosave, folder files: map"
+  }
+ ]
+}

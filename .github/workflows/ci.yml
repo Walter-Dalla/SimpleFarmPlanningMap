@@ -27,4 +27,6 @@ jobs:
       - name: O runner reprova quando deve
         run: python3 tests/check_run.py
       - name: Testes de navegador
-        run: python3 tests/run.py
+        run: python3 tests/run.py --jobs 4
+      - name: Testes de navegador na página gerada
+        run: python3 tests/run.py --jobs 4 --page mapa-chacara.html

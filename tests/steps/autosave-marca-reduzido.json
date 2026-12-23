@@ -16,13 +16,74 @@
   "name": "reduced autosave"
  },
  {
-  "eval": "(() => { const d = buildSaveData(); return new Set([d, {...d, reduced: false}, {...d, reduced: true}].map(normalizeForHash)).size; })()",
+  "eval": "buildAutosaveData().satelliteReduced",
+  "expect": false,
+  "name": "full autosave: satellite kept"
+ },
+ {
+  "eval": "slimAutosaveData(buildAutosaveData()).satelliteReduced",
+  "expect": false,
+  "name": "reduced autosave, no satellite to lose"
+ },
+ {
+  "eval": "slimAutosaveData({...buildAutosaveData(), satellite: {dataUrl: 'x'}}).satelliteReduced",
+  "expect": true,
+  "name": "reduced autosave that dropped the satellite"
+ },
+ {
+  "eval": "slimAutosaveData({...buildAutosaveData(), satelliteReduced: true}).satelliteReduced",
+  "expect": true,
+  "name": "reduced autosave of a map whose satellite is unknown"
+ },
+ {
+  "eval": "[{satelliteReduced: false, reduced: true}, {reduced: false}, {satelliteReduced: true, reduced: true}, {reduced: true}, {}].map(satelliteKept)",
+  "expect": [
+   true,
+   true,
+   false,
+   false,
+   false
+  ],
+  "name": "only a literal false keeps the satellite, in either mark"
+ },
+ {
+  "eval": "(() => { const d = buildSaveData(); return new Set([d, {...d, reduced: false}, {...d, reduced: true}, {...d, satelliteReduced: true}, {...d, satelliteReduced: false}].map(normalizeForHash)).size; })()",
   "expect": 1,
-  "name": "the mark does not count as a difference"
+  "name": "the marks do not count as a difference"
  },
  {
   "eval": "'reduced' in buildSaveData()",
   "expect": false,
   "name": "the saved file has no mark"
+ },
+ {
+  "eval": "'satelliteReduced' in buildSaveData()",
+  "expect": false,
+  "name": "the saved file has no satellite mark"
+ },
+ {
+  "eval": "(window.qaRoundTrip = (mark, id) => {\n  localStorage.setItem('chacara_autosave', JSON.stringify({version: 2, gridCols: 400, gridRows: 500, polygons: [], circles: [], rulers: [], doors: [], utilities: [],\n    satellite: {dataUrl: null, opacity: 0.5, visible: true}, projects: [], projectFiles: [], species: [], images: {},\n    photos: [{id: 'm1', x: 100, y: 100, label: '', photos: [{imageId: 'ix', caption: '', date: null}]}], reduced: true, satelliteReduced: mark}));\n  const restored = restoreFromLocalStorage();\n  addPolygon(createPolygon([{x: 200, y: 10}, {x: 220, y: 10}, {x: 220, y: 30}, {x: 200, y: 30}], {id}));\n  return new Promise(r => setTimeout(r, 1300)).then(() => { const d = JSON.parse(localStorage.getItem('chacara_autosave')); return {restored, polys: d.polygons.map(p => p.id).join(), reduced: d.reduced, satelliteReduced: d.satelliteReduced}; });\n}, 1)",
+  "expect": 1,
+  "name": "fixture: restore an autosave with no satellite and no folder, edit, read the next autosave"
+ },
+ {
+  "eval": "qaRoundTrip(false, 'n1')",
+  "expect": {
+   "restored": true,
+   "polys": "n1",
+   "reduced": true,
+   "satelliteReduced": false
+  },
+  "name": "satellite kept, an image missing: the next autosave still keeps the satellite"
+ },
+ {
+  "eval": "qaRoundTrip(true, 'n2')",
+  "expect": {
+   "restored": true,
+   "polys": "n2",
+   "reduced": true,
+   "satelliteReduced": true
+  },
+  "name": "satellite dropped: the next autosave still says so"
  }
 ]

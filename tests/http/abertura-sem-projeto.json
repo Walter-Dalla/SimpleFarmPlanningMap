@@ -1,70 +1,17 @@
 {
+ "base": "pasta",
  "files": {
   "chacara.json": {
-   "version": 2,
-   "gridCols": 400,
-   "gridRows": 500,
    "polygons": [
-    {
-     "id": "a",
-     "vertices": [
-      {
-       "x": 10,
-       "y": 10
-      },
-      {
-       "x": 30,
-       "y": 10
-      },
-      {
-       "x": 30,
-       "y": 30
-      },
-      {
-       "x": 10,
-       "y": 30
-      }
-     ]
-    },
-    {
-     "id": "o",
-     "vertices": [
-      {
-       "x": 150,
-       "y": 10
-      },
-      {
-       "x": 170,
-       "y": 10
-      },
-      {
-       "x": 170,
-       "y": 30
-      },
-      {
-       "x": 150,
-       "y": 30
-      }
-     ],
-     "tab": "futuro"
-    }
+    {"id": "a", "vertices": [{"x": 10, "y": 10}, {"x": 30, "y": 10}, {"x": 30, "y": 30}, {"x": 10, "y": 30}], "label": "", "description": "", "category": "plantio", "color": "#4CAF50", "tab": "atual", "showMeasures": false, "wall": {"enabled": false, "thickness": 1.4999999999999998, "sides": null}, "createdAt": 1767261600000},
+    {"id": "o", "vertices": [{"x": 150, "y": 10}, {"x": 170, "y": 10}, {"x": 170, "y": 30}, {"x": 150, "y": 30}], "tab": "futuro"}
    ],
-   "circles": [],
-   "rulers": [],
-   "doors": [],
-   "utilities": [],
    "satellite": {
-    "dataUrl": null,
-    "opacity": 0.5,
-    "visible": false
+    "dataUrl": null
    },
-   "projects": [],
-   "activeProjectId": null,
-   "species": [],
-   "photos": [],
-   "images": {},
-   "savedAt": "2026-01-01T10:00:00.000Z"
-  }
+   "projects": []
+  },
+  "projeto-horta.json": null
  },
  "steps": [
   {
