@@ -115,6 +115,7 @@ textarea.input{min-height:64px;padding:10px 12px;resize:vertical}
 .sw-regua,.sw-instal{height:3px;border-radius:2px}
 .sw-regua{background:#C2410C}
 .sw-instal{background:#0284C7}
+.sw-porta{border-radius:0;background:transparent;border-left:3px solid #1f2937;border-right:3px solid #1f2937}
 
 /* ── 4. APP ────────────────────────────────────────────────────────── */
 html,body{height:100%;overflow:hidden}

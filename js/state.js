@@ -5,6 +5,7 @@ const MIN_ZOOM = 0.25, MAX_ZOOM = 14;
 
 // Terreno padrão: 40m × 50m (frente × lateral)
 const DEFAULT_COLS = 400, DEFAULT_ROWS = 500;
+const GRID_MIN = 10, GRID_MAX = 6000; // limites de colunas e linhas
 // Tolerâncias em células (mantidas em medida real, não em número de células)
 const PICK_CELLS = Math.round(0.45 / CELL_M);       // ~45cm para clicar/encaixar
 const MIN_RADIUS_CELLS = Math.round(0.15 / CELL_M); // círculo mínimo: raio 15cm
@@ -59,7 +60,7 @@ const state = {
   photoDrag: { active: false, id: null, startMouse: null, moved: false, pushed: false, pan: false },
   mergeMode: false,
   pan: { active: false, startMouse: null, startPan: null, prevTool: 'select' },
-  activeLayers: { atual: true, futuro: true, construcao: true, arvores: true, reguas: true, instalacoes: true, fotos: true },
+  activeLayers: { atual: true, futuro: true, construcao: true, arvores: true, reguas: true, instalacoes: true, portas: true, fotos: true },
   satellite: { dataUrl: null, image: null, opacity: 0.5, visible: false },
   dirty: false
 };
