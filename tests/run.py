@@ -330,8 +330,11 @@ def main():
         pares = achar(args.nomes)
         with concurrent.futures.ThreadPoolExecutor(args.jobs) as fila:
             try:
-                # A fila começa os arquivos em ordem: o que ela pulou vem sempre depois do que parou a execução.
-                for (nome, _), (ok, detalhe, faltou) in zip(pares, fila.map(rodar, pares)):
+                for (nome, _), resultado in zip(pares, fila.map(rodar, pares)):
+                    # Pulado: com mais de um job pode vir antes do que parou a execução, que ainda está por sair.
+                    if resultado is None:
+                        continue
+                    ok, detalhe, faltou = resultado
                     passou += ok
                     falhou += not ok
                     print('%s %s · %s' % ('PASS' if ok else 'FAIL', nome, detalhe), flush=True)
