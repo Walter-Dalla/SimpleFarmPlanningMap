@@ -28,7 +28,7 @@ Para levar o mapa num arquivo só, use `mapa-chacara.html`: ele é gerado por `p
 ## Interface
 
 - **Barra superior**: **Ambos / Atual / Futuro**, desfazer, refazer, **Recarregar JSON**, **Carregar** e **Salvar tudo**. Embaixo do nome do app aparece quantos projetos têm alterações não salvas.
-- **Painel esquerdo**: **Projetos**, **Mostrar no mapa** (Construção, Árvores, Réguas, Instalações e Fotos, com a contagem de cada grupo), **Espécies**, **Satélite**, **Grade** e **Legenda**.
+- **Painel esquerdo**: **Projetos**, **Mostrar no mapa** (Construção, Árvores, Réguas, Instalações, Portas e Fotos, com a contagem de cada grupo), **Espécies**, **Satélite**, **Grade** e **Legenda**.
 - **Mapa**: ferramentas no trilho à esquerda; **Desenhando em** (o projeto ativo) no topo; zoom e **Ajustar** no canto inferior direito; o visualizador de fotos abre à direita, sem bloquear o mapa.
 - **Painel direito**: **Elemento selecionado**, com as propriedades do que está selecionado (e a aba **Planta** quando é uma planta).
 - **Rodapé**: atalhos das ferramentas, **Todos os atalhos**, coordenadas do cursor e tamanho do terreno.
@@ -42,6 +42,7 @@ Para levar o mapa num arquivo só, use `mapa-chacara.html`: ele é gerado por `p
 - Mapas salvos na grade antiga (células de 30cm, arquivos `"version": 1`) são convertidos ao carregar
 - Bordas rotuladas: Rua Adolfo Germano Rogge (frente), Vizinho Campo de Futebol (fundo), Rua Nalim Sobrinho (esq.), Vizinho Chiquinho (dir.)
 - Altere colunas/linhas na seção **Grade** do painel esquerdo → **Aplicar**
+- Colunas e linhas vão de **10 a 6000**; **Aplicar** ajusta para a faixa um valor fora dela
 
 ---
 
@@ -75,6 +76,7 @@ Para levar o mapa num arquivo só, use `mapa-chacara.html`: ele é gerado por `p
 2. Clique para adicionar vértices (snappado na grade)
 3. Feche com **duplo-clique** ou clicando perto do primeiro vértice (círculo laranja aparece)
 4. Polígono criado → painel direito abre para editar
+5. O polígono precisa de pelo menos 3 pontos que formem área; sem isso nada é criado e o desenho continua aberto (`Esc` cancela)
 
 ---
 
@@ -106,6 +108,10 @@ O seletor da barra superior escolhe a camada visível:
 Uma forma aparece quando a camada dela está ligada **e** o grupo dela em **Mostrar no mapa** também (Plantio só depende da camada).
 
 Formas marcadas como **Futuro** renderizam com preenchimento transparente e borda tracejada.
+
+Portas e instalações também têm camada (**Atual** ou **Futuro**, no painel direito) e aparecem mais transparentes quando são do Futuro. Réguas e fotos não têm camada.
+
+Um elemento selecionado que o filtro esconde continua selecionado: o painel avisa e oferece mostrar de novo a camada ou o grupo.
 
 ---
 
@@ -165,6 +171,7 @@ A imagem é salva em base64 dentro do `chacara.json`.
 
 ### Automático
 - Ao iniciar, o app tenta carregar `chacara.json` e os arquivos de projeto listados nele, da mesma pasta (funciona em servidor HTTP). Projeto listado cujo arquivo não abre volta do `localStorage`, se estiver lá, marcado como alterado: **Salvar tudo** grava o arquivo dele
+- Por HTTP, se o navegador guardou alterações mais novas que os arquivos da pasta, o app pergunta qual usar: **Usar alterações locais** ou **Usar arquivos da pasta**
 - Se não encontrar, restaura o último estado do `localStorage` silenciosamente (o mapa base e os projetos carregados, com as alterações não salvas)
 - Após cada alteração, salva automaticamente no `localStorage` (~800ms de debounce)
 - No Chrome/Edge: ao usar **Salvar tudo** pela primeira vez, escolha cada arquivo → próximas alterações salvam automaticamente neles
@@ -240,6 +247,7 @@ As listas do `chacara.json` guardam só os objetos do mapa base; `images` guarda
 ChacaraMapa/
 ├── index.html              ← esqueleto da página + referências aos scripts
 ├── build.py                ← gera mapa-chacara.html (python3 build.py)
+├── check_globals.py        ← confere nomes globais repetidos entre os scripts (python3 check_globals.py)
 ├── mapa-chacara.html       ← página única gerada, com CSS e scripts embutidos
 ├── css/
 │   ├── style.css           ← estilos da interface
