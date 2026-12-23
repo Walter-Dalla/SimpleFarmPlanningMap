@@ -570,8 +570,23 @@ function hiddenSelectionReason(sel) {
   return key && !state.activeLayers[key] ? { kind: 'group', key } : null;
 }
 
+// Os selecionados que não aparecem no mapa
+function hiddenSelected() {
+  return selectedShapes().filter(sel => hiddenSelectionReason(sel));
+}
+
 function renderHiddenNotice() {
   const box = document.getElementById('sb-hidden-notice');
+  if (state.selectedIds.length > 1) {
+    const n = hiddenSelected().length;
+    if (!n) { box.style.display = 'none'; return; }
+    document.getElementById('sb-hidden-text').textContent = n === 1
+      ? '1 dos selecionados está oculto. Mover, girar ou apagar a seleção vale para ele também.'
+      : n + ' dos selecionados estão ocultos. Mover, girar ou apagar a seleção vale para eles também.';
+    document.getElementById('sb-hidden-show').textContent = 'Tirar da seleção';
+    box.style.display = '';
+    return;
+  }
   const sel = state.selectedIds.length === 1 ? findSelected() : null;
   const motivo = sel ? hiddenSelectionReason(sel) : null;
   if (!motivo) { box.style.display = 'none'; return; }
@@ -593,7 +608,15 @@ function renderHiddenNotice() {
   box.style.display = '';
 }
 
+// Botão do aviso: com vários selecionados, tira os ocultos da seleção; com um só,
+// mostra o que o esconde
 function showHiddenSelectionOwner() {
+  if (state.selectedIds.length > 1) {
+    hiddenSelected().forEach(sel => toggleSelection(sel.shape.id));
+    renderSidebar();
+    scheduleRender();
+    return;
+  }
   const sel = findSelected();
   const motivo = sel ? hiddenSelectionReason(sel) : null;
   if (!motivo) return;

@@ -1,0 +1,100 @@
+[
+ {
+  "goto": "file://@ROOT@/index.html"
+ },
+ {
+  "wait": "typeof state === 'object' && typeof render === 'function' && document.getElementById('canvas')"
+ },
+ {
+  "eval": "@HELPER@"
+ },
+ {
+  "eval": "(addDoor(Object.assign(doorAtCell({x:40,y:40}), {tab: 'atual', projectId: null})), addUtility(createUtility([{x:60,y:60},{x:100,y:60}], {kind: 'agua', tab: 'atual', projectId: null})), addUtility(createUtility([{x:60,y:90},{x:100,y:90}], {kind: 'energia', tab: 'atual', projectId: null})), window.qaDoor = state.doors[0], state.selectedIds = [qaDoor.id, state.utilities[0].id, state.utilities[1].id], state.selectedId = state.utilities[0].id, renderSidebar(), window.qaInside = () => { const n = document.getElementById('sb-hidden-notice').getBoundingClientRect(), b = document.getElementById('sb-hidden-show').getBoundingClientRect(); return b.width > 0 && b.left >= n.left && b.right <= n.right; }, {sel: state.selectedIds.length, shown: qa.notice().shown})",
+  "expect": {
+   "sel": 3,
+   "shown": false
+  },
+  "name": "three selected, all on the map"
+ },
+ {
+  "eval": "(toggleLayer('portas'), qa.notice())",
+  "expect": {
+   "shown": true,
+   "text": "1 dos selecionados está oculto. Mover, girar ou apagar a seleção vale para ele também.",
+   "btn": "Tirar da seleção",
+   "sel": 3
+  },
+  "name": "one hidden"
+ },
+ {
+  "eval": "({width: innerWidth, inside: qaInside()})",
+  "expect": {
+   "width": 1280,
+   "inside": true
+  },
+  "name": "the button fits the notice at 1280x800"
+ },
+ {
+  "size": "1024x700"
+ },
+ {
+  "eval": "({width: innerWidth, inside: qaInside()})",
+  "expect": {
+   "width": 1024,
+   "inside": true
+  },
+  "name": "the button fits the notice at 1024x700"
+ },
+ {
+  "size": "1280x800"
+ },
+ {
+  "eval": "(toggleLayer('instalacoes'), qa.notice())",
+  "expect": {
+   "shown": true,
+   "text": "3 dos selecionados estão ocultos. Mover, girar ou apagar a seleção vale para eles também.",
+   "btn": "Tirar da seleção",
+   "sel": 3
+  },
+  "name": "all hidden"
+ },
+ {
+  "eval": "(toggleLayer('instalacoes'), window.qaA = {door: {...qaDoor.a}, util: {...state.utilities[0].points[0]}}, qa.move(80,60), qa.ev('mousedown',80,60), qa.ev('mousemove',90,60,{buttons: 1}), qa.ev('mouseup',90,60), {door: [qaDoor.a.x - qaA.door.x, qaDoor.a.y - qaA.door.y], util: [state.utilities[0].points[0].x - qaA.util.x, state.utilities[0].points[0].y - qaA.util.y], shown: qa.notice().shown})",
+  "expect": {
+   "door": [
+    10,
+    0
+   ],
+   "util": [
+    10,
+    0
+   ],
+   "shown": true
+  },
+  "name": "dragging a visible one moves the hidden door too"
+ },
+ {
+  "click": "#sb-hidden-show"
+ },
+ {
+  "eval": "({sel: state.selectedIds.length, door: isSelected(qaDoor.id), main: state.selectedIds.includes(state.selectedId), shown: qa.notice().shown, doors: state.doors.length, eye: state.activeLayers.portas})",
+  "expect": {
+   "sel": 2,
+   "door": false,
+   "main": true,
+   "shown": false,
+   "doors": 1,
+   "eye": false
+  },
+  "name": "Tirar da seleção leaves the door on the map, hidden and not selected"
+ },
+ {
+  "eval": "(selectOnly(qaDoor.id), renderSidebar(), {shown: qa.notice().shown, starts: qa.notice().text.startsWith('Este elemento é '), btn: qa.notice().btn})",
+  "expect": {
+   "shown": true,
+   "starts": true,
+   "btn": "Mostrar grupo"
+  },
+  "name": "one element selected keeps its own notice"
+ }
+]
