@@ -1,0 +1,66 @@
+[
+ {
+  "goto": "file://@ROOT@/index.html"
+ },
+ {
+  "wait": "typeof state === 'object' && typeof render === 'function' && document.getElementById('canvas')"
+ },
+ {
+  "eval": "@HELPER@"
+ },
+ {
+  "eval": "FUTURE_OBJECT_ALPHA",
+  "expect": 0.7,
+  "name": "the constant"
+ },
+ {
+  "eval": "(window.qaDraw = tab => { const u = {id: 'u', type: 'utility', kind: 'energia', label: 'Energia', tab, points: [{x: 60, y: 60}, {x: 100, y: 60}]}; const near = v => Math.round(v * 100) / 100; const box = [], text = [], fr = ctx.fillRect, ft = ctx.fillText; ctx.fillRect = function () { box.push(near(ctx.globalAlpha)); return fr.apply(ctx, arguments); }; ctx.fillText = function (s) { text.push([s, near(ctx.globalAlpha)]); return ft.apply(ctx, arguments); }; let lines; try { lines = qa.alphas(() => drawUtility(u, false)); } finally { ctx.fillRect = fr; ctx.fillText = ft; } return {box, text, lines: [...new Set(lines.map(near))], after: ctx.globalAlpha}; }, state.zoom = 4, 1)"
+ },
+ {
+  "eval": "qaDraw('futuro')",
+  "expect": {
+   "box": [
+    1
+   ],
+   "text": [
+    [
+     "Energia",
+     1
+    ]
+   ],
+   "lines": [
+    0.7
+   ],
+   "after": 1
+  },
+  "name": "Futuro utility: lines at 0.7, name opaque"
+ },
+ {
+  "eval": "qaDraw('atual')",
+  "expect": {
+   "box": [
+    1
+   ],
+   "text": [
+    [
+     "Energia",
+     1
+    ]
+   ],
+   "lines": [
+    1
+   ],
+   "after": 1
+  },
+  "name": "Atual utility: all opaque"
+ },
+ {
+  "eval": "(a => ({n: a.length > 0, max: Math.round(Math.max(...a) * 100) / 100, after: ctx.globalAlpha}))(qa.alphas(() => drawDoor({id: 'd', type: 'door', a: {x: 10, y: 10}, b: {x: 20, y: 10}, hinge: 'a', swing: 1, color: '#1f2937', tab: 'futuro'}, false)))",
+  "expect": {
+   "n": true,
+   "max": 0.7,
+   "after": 1
+  },
+  "name": "Futuro door at 0.7"
+ }
+]
