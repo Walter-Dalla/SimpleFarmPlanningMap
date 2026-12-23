@@ -1,0 +1,243 @@
+[
+ {
+  "goto": "file://@ROOT@/index.html"
+ },
+ {
+  "wait": "typeof state === 'object' && typeof render === 'function' && document.getElementById('canvas')"
+ },
+ {
+  "eval": "@HELPER@"
+ },
+ {
+  "eval": "(window.qaClone = o => JSON.parse(JSON.stringify(o)), window.qaPx = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',\n window.qaSq = (i, x, o) => Object.assign({id: i, vertices: [{x: x, y: 10}, {x: x + 20, y: 10}, {x: x + 20, y: 30}, {x: x, y: 30}]}, o || {}),\n window.qaFile = {version: 2, gridCols: 400, gridRows: 500, polygons: [qaSq('a', 10)], circles: [], rulers: [], doors: [], utilities: [],\n   satellite: {dataUrl: qaPx, opacity: 0.5, visible: true},\n   projects: [{id: 'p1', name: 'Horta', file: 'projeto-horta.json', visible: true}], activeProjectId: null, species: [],\n   photos: [{id: 'm1', x: 100, y: 100, label: '', photos: [{imageId: 'i1', caption: '', date: null}]}], images: {i1: qaPx},\n   savedAt: '2026-01-01T10:00:00.000Z'},\n window.qaProj = {version: 2, kind: 'project', project: {id: 'p1', name: 'Horta', gallery: [{imageId: 'g1', caption: '', date: null}]},\n   polygons: [qaSq('b', 50, {projectId: 'p1', tab: 'futuro'})], circles: [], rulers: [], doors: [], utilities: [], species: [], images: {g1: qaPx},\n   savedAt: '2026-01-01T10:00:00.000Z'},\n window.qaSlim = Object.assign(qaClone(qaFile), {reduced: true, images: {}, satellite: {dataUrl: null, opacity: 0.5, visible: true},\n   savedAt: '2026-02-01T10:00:00.000Z', projectFiles: [Object.assign(qaClone(qaProj), {images: {}})]}),\n window.qaServe = (base, proj) => { window.fetch = async u => { const d = String(u).indexOf('chacara.json') !== -1 ? base : proj; return d ? {ok: true, json: async () => qaClone(d)} : {ok: false, json: async () => null}; }; },\n window.qaEmpty = () => deserializeState({version: 2, gridCols: 400, gridRows: 500, polygons: []}),\n window.qaStart = () => tryLoadDefaultFile().then(ok => ok || restoreFromLocalStorage()),\n window.qaSt = () => ({sat: state.satellite.dataUrl === qaPx, images: Object.keys(state.images).sort().join(), polys: state.polygons.map(p => p.id).sort().join()}),\n window.qaSaved = () => ({sat: buildSaveData().satellite.dataUrl === qaPx, images: Object.keys(buildSaveData().images || {}).join(), gallery: Object.keys(buildProjectData('p1').images).join()}),\n window.qaWait = ms => new Promise(r => setTimeout(r, ms)),\n window.qaMark = () => qaWait(1300).then(() => qa.ls().reduced),\n window.qaEdit = id => { addPolygon(createPolygon(qaSq(id, 200).vertices, {id: id})); return qaMark(); },\n window.qaStore = d => { localStorage.setItem('chacara_autosave', JSON.stringify(d)); localStorage.setItem('chacara_autosave_ts', '2026-02-01T10:00:00.000Z'); },\n 1)",
+  "expect": 1,
+  "name": "fixtures: folder and its reduced autosave"
+ },
+ {
+  "eval": "(qaServe(null, null), qaStore(qaSlim), qaStart().then(() => qaSt()))",
+  "expect": {
+   "sat": false,
+   "images": "",
+   "polys": "a,b"
+  },
+  "name": "1 restored without the folder",
+  "timeout": 5000
+ },
+ {
+  "eval": "qaEdit('e1')",
+  "expect": true,
+  "name": "1 still reduced after an edit",
+  "timeout": 5000
+ },
+ {
+  "eval": "(qaEmpty(), qaStart().then(() => qaEdit('e2')))",
+  "expect": true,
+  "name": "2 still reduced after another restore and edit",
+  "timeout": 5000
+ },
+ {
+  "eval": "(qaServe(qaFile, qaProj), 1)",
+  "expect": 1,
+  "name": "3 the folder is back",
+  "timeout": 5000
+ },
+ {
+  "eval": "(qaEmpty(), window.qaDone = false, qaStart().then(() => { window.qaDone = true; }), 1)",
+  "expect": 1,
+  "name": "3: open again",
+  "timeout": 5000
+ },
+ {
+  "wait": "(() => { const d = document.getElementById('dialog'); return d.style.display !== 'none' && document.getElementById('dialog-cancel').textContent === 'Usar arquivos da pasta'; })()",
+  "name": "3: question"
+ },
+ {
+  "click": "#dialog-ok"
+ },
+ {
+  "wait": "window.qaDone"
+ },
+ {
+  "eval": "qaSt()",
+  "expect": {
+   "sat": true,
+   "images": "g1,i1",
+   "polys": "a,b,e1,e2"
+  },
+  "name": "3 satellite and images from the folder, local polygons kept",
+  "timeout": 5000
+ },
+ {
+  "eval": "qaSaved()",
+  "expect": {
+   "sat": true,
+   "images": "i1",
+   "gallery": "g1"
+  },
+  "name": "3 the saved files would carry them",
+  "timeout": 5000
+ },
+ {
+  "eval": "qaEdit('e3')",
+  "expect": false,
+  "name": "4 completed: full autosave",
+  "timeout": 5000
+ },
+ {
+  "eval": "(removeSatellite(), qaMark())",
+  "expect": false,
+  "name": "5 satellite removed on purpose: full autosave",
+  "timeout": 5000
+ },
+ {
+  "eval": "(qaEmpty(), window.qaDone = false, qaStart().then(() => { window.qaDone = true; }), 1)",
+  "expect": 1,
+  "name": "5: open again",
+  "timeout": 5000
+ },
+ {
+  "wait": "(() => { const d = document.getElementById('dialog'); return d.style.display !== 'none' && document.getElementById('dialog-cancel').textContent === 'Usar arquivos da pasta'; })()",
+  "name": "5: question"
+ },
+ {
+  "click": "#dialog-ok"
+ },
+ {
+  "wait": "window.qaDone"
+ },
+ {
+  "eval": "state.satellite.dataUrl",
+  "expect": null,
+  "name": "5 the satellite stays removed",
+  "timeout": 5000
+ },
+ {
+  "eval": "(qaStore(qaSlim), qaServe(Object.assign(qaClone(qaFile), {savedAt: '2026-03-01T10:00:00.000Z'}), null), qaEmpty(), qaStart().then(() => ({polys: qaSt().polys, gallery: qaSaved().gallery})))",
+  "expect": {
+   "polys": "a,b",
+   "gallery": ""
+  },
+  "name": "6 project from the reduced autosave, gallery image missing",
+  "timeout": 5000
+ },
+ {
+  "eval": "qaEdit('e4')",
+  "expect": true,
+  "name": "6 still reduced after an edit",
+  "timeout": 5000
+ },
+ {
+  "eval": "(qaServe(qaFile, qaProj), 1)",
+  "expect": 1,
+  "name": "6 the project file is back",
+  "timeout": 5000
+ },
+ {
+  "eval": "(qaEmpty(), window.qaDone = false, qaStart().then(() => { window.qaDone = true; }), 1)",
+  "expect": 1,
+  "name": "6: open again",
+  "timeout": 5000
+ },
+ {
+  "wait": "(() => { const d = document.getElementById('dialog'); return d.style.display !== 'none' && document.getElementById('dialog-cancel').textContent === 'Usar arquivos da pasta'; })()",
+  "name": "6: question"
+ },
+ {
+  "click": "#dialog-ok"
+ },
+ {
+  "wait": "window.qaDone"
+ },
+ {
+  "eval": "qaSaved()",
+  "expect": {
+   "sat": true,
+   "images": "i1",
+   "gallery": "g1"
+  },
+  "name": "6 gallery image from the folder",
+  "timeout": 5000
+ },
+ {
+  "eval": "(window.qaFull = mark => { const d = Object.assign(qaClone(qaSlim), {satellite: qaClone(qaFile.satellite), images: qaClone(qaFile.images), projectFiles: [qaClone(qaProj)]}); if (mark === undefined) delete d.reduced; else d.reduced = mark; return d; }, 1)",
+  "expect": 1,
+  "name": "7 fixture: an autosave that holds the satellite and the images",
+  "timeout": 5000
+ },
+ {
+  "eval": "(qaServe(null, null), qaStore(qaFull(undefined)), qaEmpty(), qaStart().then(() => qaSt()))",
+  "expect": {
+   "sat": true,
+   "images": "g1,i1",
+   "polys": "a,b"
+  },
+  "name": "7 without the mark: restored without the folder",
+  "timeout": 5000
+ },
+ {
+  "eval": "(removeSatellite(), qaMark())",
+  "expect": false,
+  "name": "7 without the mark: satellite removed as the first action, full autosave",
+  "timeout": 5000
+ },
+ {
+  "eval": "(qaServe(qaFile, qaProj), qaEmpty(), window.qaDone = false, qaStart().then(() => { window.qaDone = true; }), 1)",
+  "expect": 1,
+  "name": "7 without the mark: the folder is back",
+  "timeout": 5000
+ },
+ {
+  "wait": "(() => { const d = document.getElementById('dialog'); return d.style.display !== 'none' && document.getElementById('dialog-cancel').textContent === 'Usar arquivos da pasta'; })()",
+  "name": "7 without the mark: question"
+ },
+ {
+  "click": "#dialog-ok"
+ },
+ {
+  "wait": "window.qaDone"
+ },
+ {
+  "eval": "state.satellite.dataUrl",
+  "expect": null,
+  "name": "7 without the mark: the satellite stays removed",
+  "timeout": 5000
+ },
+ {
+  "eval": "(qaServe(null, null), qaStore(qaFull(true)), qaEmpty(), qaStart().then(() => qaSt()))",
+  "expect": {
+   "sat": true,
+   "images": "g1,i1",
+   "polys": "a,b"
+  },
+  "name": "8 marked as reduced: restored without the folder",
+  "timeout": 5000
+ },
+ {
+  "eval": "(removeSatellite(), qaMark())",
+  "expect": false,
+  "name": "8 marked as reduced: satellite removed as the first action, full autosave",
+  "timeout": 5000
+ },
+ {
+  "eval": "(qaServe(qaFile, qaProj), qaEmpty(), window.qaDone = false, qaStart().then(() => { window.qaDone = true; }), 1)",
+  "expect": 1,
+  "name": "8 marked as reduced: the folder is back",
+  "timeout": 5000
+ },
+ {
+  "wait": "(() => { const d = document.getElementById('dialog'); return d.style.display !== 'none' && document.getElementById('dialog-cancel').textContent === 'Usar arquivos da pasta'; })()",
+  "name": "8 marked as reduced: question"
+ },
+ {
+  "click": "#dialog-ok"
+ },
+ {
+  "wait": "window.qaDone"
+ },
+ {
+  "eval": "state.satellite.dataUrl",
+  "expect": null,
+  "name": "8 marked as reduced: the satellite stays removed",
+  "timeout": 5000
+ }
+]

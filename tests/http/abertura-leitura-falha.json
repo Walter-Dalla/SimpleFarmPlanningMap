@@ -1,0 +1,88 @@
+{
+ "files": {
+  "chacara.json": {
+   "version": 2,
+   "gridCols": 400,
+   "gridRows": 500,
+   "polygons": [
+    {
+     "id": "a",
+     "vertices": [
+      {
+       "x": 10,
+       "y": 10
+      },
+      {
+       "x": 30,
+       "y": 10
+      },
+      {
+       "x": 30,
+       "y": 30
+      },
+      {
+       "x": 10,
+       "y": 30
+      }
+     ]
+    }
+   ],
+   "circles": [],
+   "rulers": [],
+   "doors": [],
+   "utilities": [],
+   "satellite": {
+    "dataUrl": null,
+    "opacity": 0.5,
+    "visible": false
+   },
+   "projects": [
+    {
+     "id": "p1",
+     "name": "Horta",
+     "visible": true,
+     "file": "projeto-horta.json"
+    }
+   ],
+   "activeProjectId": null,
+   "species": [],
+   "photos": [],
+   "images": {},
+   "savedAt": "2026-01-01T10:00:00.000Z"
+  }
+ },
+ "steps": [
+  {
+   "goto": "@URL@/index.html"
+  },
+  {
+   "wait": "typeof state === 'object' && typeof render === 'function'"
+  },
+  {
+   "eval": "new Promise(r => setTimeout(() => r(1), 500))"
+  },
+  {
+   "eval": "({blocked: document.getElementById('loading').style.display !== 'none', card: document.getElementById('loading-card').getClientRects().length > 0, inert: document.querySelector('.shell').inert, tool: state.tool, polys: state.polygons.map(p => p.id).sort().join(), missing: state.projects.map(p => !!p.missing)})",
+   "expect": {
+    "blocked": false,
+    "card": false,
+    "inert": false,
+    "tool": "select",
+    "polys": "a",
+    "missing": [
+     true
+    ]
+   },
+   "name": "project file missing: not blocked"
+  },
+  {
+   "click": "#btn-draw",
+   "noScroll": true
+  },
+  {
+   "eval": "state.tool",
+   "expect": "draw",
+   "name": "project file missing: the tool button works"
+  }
+ ]
+}

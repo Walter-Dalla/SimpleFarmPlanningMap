@@ -1,0 +1,37 @@
+{
+ "files": {
+  "chacara.json": "{broken"
+ },
+ "steps": [
+  {
+   "goto": "@URL@/index.html"
+  },
+  {
+   "wait": "typeof state === 'object' && typeof render === 'function'"
+  },
+  {
+   "eval": "new Promise(r => setTimeout(() => r(1), 500))"
+  },
+  {
+   "eval": "({blocked: document.getElementById('loading').style.display !== 'none', card: document.getElementById('loading-card').getClientRects().length > 0, inert: document.querySelector('.shell').inert, tool: state.tool, polys: state.polygons.map(p => p.id).sort().join(), missing: state.projects.map(p => !!p.missing)})",
+   "expect": {
+    "blocked": false,
+    "card": false,
+    "inert": false,
+    "tool": "select",
+    "polys": "",
+    "missing": []
+   },
+   "name": "chacara.json is not JSON: not blocked"
+  },
+  {
+   "click": "#btn-draw",
+   "noScroll": true
+  },
+  {
+   "eval": "state.tool",
+   "expect": "draw",
+   "name": "chacara.json is not JSON: the tool button works"
+  }
+ ]
+}
