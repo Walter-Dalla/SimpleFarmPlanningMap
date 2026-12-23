@@ -69,7 +69,6 @@ function applySnapshot(snap) {
     state.selectedId = state.selectedIds[state.selectedIds.length - 1] || null;
   }
   state.mergeMode = false;
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   updateLegend();

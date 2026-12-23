@@ -22,7 +22,6 @@ function createPolygon(vertices, overrides) {
 function addPolygon(p) {
   pushHistory(null);
   state.polygons.push(p);
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   updateLegend();
@@ -33,7 +32,6 @@ function updatePolygon(id, patch) {
   if (!p) return;
   pushHistory('edit:' + id);
   Object.assign(p, patch);
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
 }
@@ -44,7 +42,6 @@ function deletePolygon(id) {
   pushHistory(null);
   state.polygons.splice(idx, 1);
   forgetSelection(id);
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   updateLegend();
@@ -70,7 +67,6 @@ function createCircle(center, radius, overrides) {
 function addCircle(c) {
   pushHistory(null);
   state.circles.push(c);
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   updateLegend();
@@ -81,7 +77,6 @@ function updateCircle(id, patch) {
   if (!c) return;
   pushHistory('edit:' + id);
   Object.assign(c, patch);
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
 }
@@ -92,7 +87,6 @@ function deleteCircle(id) {
   pushHistory(null);
   state.circles.splice(idx, 1);
   forgetSelection(id);
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   updateLegend();

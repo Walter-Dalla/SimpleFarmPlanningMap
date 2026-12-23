@@ -171,6 +171,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
 .overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(28,36,32,.45)}
 #dialog .row{flex-wrap:wrap}
 #dialog .dialog{max-width:460px}
+.overlay.is-quiet{background:transparent}
 /* avisos: coluna no centro de baixo, acima do rodapé */
 #toasts{position:fixed;left:50%;bottom:48px;transform:translateX(-50%);z-index:9;display:flex;flex-direction:column;align-items:center;gap:8px;width:380px;max-width:calc(100vw - 40px)}
 </style>
@@ -194,7 +195,8 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
 .pj.is-hidden .tag{opacity:.75}
 .pj-rename{flex:1;min-width:0;min-height:32px;padding:0 8px;border:1px solid var(--accent);border-radius:6px;background:var(--panel);font-weight:600}
 .pj .menu{position:absolute;top:48px;right:4px;z-index:2}
-.pj-actions{display:flex;gap:8px}
+.pj-actions{display:flex;flex-wrap:wrap;gap:8px}
+.pj-actions .btn{padding:0 8px}
 .empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 8px;border:1px dashed var(--line-strong);border-radius:var(--radius);text-align:center}
 .empty-title{font-weight:600}
 .pj-pick{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;min-width:0;min-height:24px;padding:0;border:0;background:none;text-align:left}
@@ -802,8 +804,9 @@ mountUI('overlays', `
 `);
 </script>
 <script>
-// Diálogo de confirmação (askConfirm) e a coluna de avisos (showToast); a lógica fica em js/dialogs.js.
+// Bloqueio da leitura da pasta (blockEditing, em js/persistence.js); diálogo de confirmação (askConfirm) e coluna de avisos (showToast), com a lógica em js/dialogs.js.
 mountUI('overlays', `
+<div class="overlay is-quiet" id="loading" style="display:none"><div class="card dialog" id="loading-card" role="status" style="display:none"><h3 class="dialog-title">Lendo os arquivos da pasta…</h3><p>O mapa abre quando a leitura terminar. Se demorar demais, recarregue a página.</p></div></div>
 <div class="overlay" id="dialog" style="display:none">
   <div class="card dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
     <h3 class="dialog-title" id="dialog-title"></h3>
@@ -921,8 +924,7 @@ const state = {
   mergeMode: false,
   pan: { active: false, startMouse: null, startPan: null, prevTool: 'select' },
   activeLayers: { atual: true, futuro: true, construcao: true, arvores: true, reguas: true, instalacoes: true, portas: true, fotos: true },
-  satellite: { dataUrl: null, image: null, opacity: 0.5, visible: false },
-  dirty: false
+  satellite: { dataUrl: null, image: null, opacity: 0.5, visible: false }
 };
 </script>
 <script>
@@ -1437,7 +1439,7 @@ function drawSideNumbers(poly) {
 }
 
 // Opacidade das portas e instalações da camada Futuro
-const FUTURE_OBJECT_ALPHA = 0.5;
+const FUTURE_OBJECT_ALPHA = 0.7;
 
 // ── INSTALAÇÕES ──
 function drawUtilities() {
@@ -1534,7 +1536,8 @@ function drawUtility(util, isSelected) {
     });
   }
 
-  // nome/bitola sobre o trecho mais longo
+  // nome/bitola sobre o trecho mais longo, opaco também em Futuro
+  ctx.globalAlpha = 1;
   const texto = [util.label, util.gauge].filter(Boolean).join(' · ');
   if (texto && pixelsPerMeter() >= 7) {
     let melhor = 0, melhorLen = -1;
@@ -2273,7 +2276,6 @@ function createPolygon(vertices, overrides) {
 function addPolygon(p) {
   pushHistory(null);
   state.polygons.push(p);
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   updateLegend();
@@ -2284,7 +2286,6 @@ function updatePolygon(id, patch) {
   if (!p) return;
   pushHistory('edit:' + id);
   Object.assign(p, patch);
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
 }
@@ -2295,7 +2296,6 @@ function deletePolygon(id) {
   pushHistory(null);
   state.polygons.splice(idx, 1);
   forgetSelection(id);
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   updateLegend();
@@ -2321,7 +2321,6 @@ function createCircle(center, radius, overrides) {
 function addCircle(c) {
   pushHistory(null);
   state.circles.push(c);
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   updateLegend();
@@ -2332,7 +2331,6 @@ function updateCircle(id, patch) {
   if (!c) return;
   pushHistory('edit:' + id);
   Object.assign(c, patch);
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
 }
@@ -2343,7 +2341,6 @@ function deleteCircle(id) {
   pushHistory(null);
   state.circles.splice(idx, 1);
   forgetSelection(id);
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   updateLegend();
@@ -2550,7 +2547,6 @@ function applySnapshot(snap) {
     state.selectedId = state.selectedIds[state.selectedIds.length - 1] || null;
   }
   state.mergeMode = false;
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   updateLegend();
@@ -2785,7 +2781,6 @@ function addRuler(r) {
   state.rulers.push(r);
   // A régua nasce visível mesmo que a camada esteja escondida
   if (!state.activeLayers.reguas) toggleLayer('reguas');
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   updateLegend();
@@ -2796,7 +2791,6 @@ function updateRuler(id, patch) {
   if (!r) return;
   pushHistory('edit:' + id);
   Object.assign(r, patch);
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
 }
@@ -2807,7 +2801,6 @@ function deleteRuler(id) {
   pushHistory(null);
   state.rulers.splice(idx, 1);
   forgetSelection(id);
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   updateLegend();
@@ -2917,7 +2910,6 @@ function addDoor(d) {
   state.doors.push(d);
   // A porta nasce visível mesmo que o grupo esteja escondido
   if (!state.activeLayers.portas) toggleLayer('portas');
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   updateLegend();
@@ -2928,7 +2920,6 @@ function updateDoor(id, patch) {
   if (!d) return;
   pushHistory('edit:' + id);
   Object.assign(d, patch);
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
 }
@@ -2939,7 +2930,6 @@ function deleteDoor(id) {
   pushHistory(null);
   state.doors.splice(idx, 1);
   forgetSelection(id);
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   updateLegend();
@@ -3052,7 +3042,6 @@ function addUtility(u) {
   pushHistory(null);
   state.utilities.push(u);
   if (!state.activeLayers.instalacoes) toggleLayer('instalacoes');
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   updateLegend();
@@ -3063,7 +3052,6 @@ function updateUtility(id, patch) {
   if (!u) return;
   pushHistory('edit:' + id);
   Object.assign(u, patch);
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   updateLegend();
@@ -3075,7 +3063,6 @@ function deleteUtility(id) {
   pushHistory(null);
   state.utilities.splice(idx, 1);
   forgetSelection(id);
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   updateLegend();
@@ -3316,6 +3303,8 @@ function mergeSelectedWith(targetId) {
 </script>
 <script>
 function setTool(t) {
+  // Com o Espaço segurado, o Mover temporário acaba aqui e a ferramenta escolhida fica
+  if (_spacePan) { _spacePan = false; state.tool = state.pan.prevTool || 'select'; }
   if (algumArrasteAtivo()) finishPointerAction(); // nunca troca de ferramenta com arraste pendente
   if (state.tool === 'draw' && t !== 'draw') {
     state.drawing.active = false;
@@ -3747,7 +3736,6 @@ function applyGridSize() {
   pushHistory(null);
   state.gridCols = cols;
   state.gridRows = rows;
-  state.dirty = true;
   scheduleAutosave();
   updateGridHint();
   updateCoordDisplay(); // o rodapé mostra o tamanho do terreno
@@ -3816,6 +3804,18 @@ function buildSaveData() {
   return data;
 }
 
+// Falta saber se o dono tem satélite: o mapa voltou sem ele de um autosave reduzido
+// (ou sem a marca) sem a pasta para completar. Acaba quando um mapa base é carregado
+// de arquivo ou quando há um satélite na memória.
+let _satelliteUnknown = false;
+
+// Toda imagem citada (fotos dos marcadores, galerias dos projetos carregados) está na memória
+function allImagesPresent() {
+  const tem = e => typeof state.images[e.imageId] === 'string';
+  return state.photos.every(m => m.photos.every(tem))
+    && state.projects.every(p => !isProjectLoaded(p) || projectGallery(p).every(tem));
+}
+
 // O que o autosave grava no localStorage: o base e, em projectFiles, o arquivo
 // de cada projeto carregado (unsaved: true no que tem alteração não salva)
 function buildAutosaveData() {
@@ -3825,6 +3825,9 @@ function buildAutosaveData() {
     if (projectChanged(p.id)) arq.unsaved = true;
     return arq;
   });
+  // só no localStorage; false = tem o satélite do dono e toda imagem citada. O que voltou
+  // incompleto de um autosave reduzido continua marcado como reduzido
+  data.reduced = _satelliteUnknown || !allImagesPresent();
   return data;
 }
 
@@ -3841,7 +3844,7 @@ function applyAutosaveProjectFiles(list) {
 
 // Versão menor para quando o localStorage não comporta tudo
 function slimAutosaveData(data) {
-  const slim = { ...data };
+  const slim = { ...data, reduced: true };
   if (data.satellite) slim.satellite = { ...data.satellite, dataUrl: null };
   // as fotos das galerias também ficam de fora
   if (Array.isArray(data.projectFiles)) slim.projectFiles = data.projectFiles.map(f => ({ ...f, images: {} }));
@@ -3867,10 +3870,9 @@ function downloadJSON(name, data) {
   URL.revokeObjectURL(url);
 }
 
-// Depois de gravar um alvo: projeto marcado como salvo; o base limpa o "sujo"
+// Depois de gravar um alvo: o projeto fica marcado como salvo; o base não tem marca
 function saveTargetWritten(target) {
   if (target.projectId) projectWritten(target.projectId, target.name);
-  else state.dirty = false;
 }
 
 // Grava um alvo { name, data, projectId }. Devolve 'written' (pelo handle),
@@ -4041,6 +4043,7 @@ function deserializeState(data) {
   const erro = baseMapError(data);
   if (erro) { alert(erro); return; }
   migrateLegacyGrid(data);
+  _satelliteUnknown = false;
   state.baseVisible = true;
   state.polygons = (data.polygons || []).map(p => Object.assign(createPolygon(p.vertices, p), p));
   state.circles = (data.circles || []).map(c => Object.assign({ showMeasures: false, wall: defaultWall() }, c));
@@ -4088,6 +4091,7 @@ let _autosaveTimer = null;
 // pasta: nada é gravado, senão o autosave guardado se perderia
 let _autosaveHeld = false;
 function scheduleAutosave() {
+  if (state.satellite.dataUrl) _satelliteUnknown = false;
   docChangeListeners.forEach(fn => {
     try { fn(); } catch (e) { console.error(e); }
   });
@@ -4158,6 +4162,10 @@ function normalizeForHash(data) {
   const d = migrateLegacyGrid(JSON.parse(JSON.stringify(data)));
   delete d.savedAt;
   delete d.projectFiles; // compara só o base com o base
+  delete d.reduced;
+  // vista, não conteúdo: o projeto ativo e o olho de cada projeto
+  delete d.activeProjectId;
+  if (Array.isArray(d.projects)) d.projects.forEach(p => { if (p) delete p.visible; });
   if (d.satellite) d.satellite.dataUrl = null;
   if (d.polygons) d.polygons.sort((a, b) => a.id.localeCompare(b.id));
   if (d.circles) d.circles.sort((a, b) => a.id.localeCompare(b.id));
@@ -4207,10 +4215,31 @@ function reloadFromJSONFile(input) {
   reader.readAsText(file);
 }
 
+// Enquanto a pasta é lida na partida nada pode ser editado: a carga troca o documento
+// e o que fosse desenhado nesse meio se perderia. O cartão só aparece se a leitura demora.
+let _blockTimer = null;
+function blockEditing(on) {
+  const el = document.getElementById('loading');
+  const card = document.getElementById('loading-card');
+  clearTimeout(_blockTimer);
+  card.style.display = 'none';
+  el.classList.add('is-quiet');
+  el.style.display = on ? '' : 'none';
+  document.querySelector('.shell').inert = on;
+  if (on) _blockTimer = setTimeout(() => { el.classList.remove('is-quiet'); card.style.display = ''; }, 1000);
+}
+
+// Partida: lê a pasta com a edição bloqueada. Lida, com falha ou sem arquivo, o mapa é liberado.
+async function tryLoadDefaultFile() {
+  blockEditing(true);
+  try { return await loadDefaultFile(); }
+  finally { blockEditing(false); }
+}
+
 // Try to load chacara.json from same directory (works on HTTP servers; blocked on file:// in Chrome)
 // Depois do base, abre ao lado dele o arquivo de cada projeto da lista, em ordem.
 // Se o navegador guardou alterações mais novas que a pasta, pergunta antes de aplicar.
-async function tryLoadDefaultFile() {
+async function loadDefaultFile() {
   const local = readStoredAutosave();
   _autosaveHeld = true;
   clearTimeout(_autosaveTimer);
@@ -4224,14 +4253,17 @@ async function tryLoadDefaultFile() {
   } catch (e) { /* file:// CORS block or file not found */
     return false;
   } finally {
-    // antes de aplicar: a carga da pasta precisa poder gravar a própria migração
+    // já escolhido (ou sem pasta): as edições do dono voltam a ser gravadas
     _autosaveHeld = false;
   }
   try {
-    if (escolha) await applyLocalAutosave(local.data, data, escolha);
+    if (escolha && !escolha.viewOnly) await applyLocalAutosave(local.data, data, escolha);
     else {
-      deserializeState(data);
+      // a migração feita pela carga da pasta (Sem projeto) não é alteração do dono: fica fora do autosave
+      _autosaveHeld = true;
+      try { deserializeState(data); } finally { _autosaveHeld = false; }
       await loadListedProjectFiles();
+      if (escolha) applyLocalView(local.data);
     }
     return true;
   } catch (e) { return false; }
@@ -4254,24 +4286,18 @@ function autosaveHasContent(data) {
 }
 
 // Compara o autosave com os arquivos da pasta, sem aplicar nada, e pergunta qual
-// usar quando ele é mais novo e diferente. null = arquivos da pasta; senão
+// usar quando ele é mais novo e diferente. null = arquivos da pasta; { viewOnly: true }
+// = arquivos da pasta com a vista do navegador (mais novo e sem diferença); senão
 // { files, changed }: os arquivos de projeto lidos e os ids que diferem deles.
 async function askLocalOrFolder(local, data) {
   if (!local || !autosaveHasContent(local.data)) return null;
   // data ausente ou inválida vira NaN e a comparação dá false
   if (!(Date.parse(local.ts) > Date.parse(data.savedAt))) return null;
-  // Leitura demorada: avisa, porque a carga troca o que for desenhado enquanto isso
-  const aviso = setTimeout(() => showToast({
-    id: 'lendo-pasta', warn: true,
-    title: 'Lendo os arquivos da pasta…',
-    text: 'Espere terminar antes de desenhar: o que for feito agora se perde.'
-  }), 1000);
-  let files;
-  try { files = await fetchProjectFilesData(data); }
-  finally { clearTimeout(aviso); closeToast('lendo-pasta'); }
+  const files = await fetchProjectFilesData(data);
   const changed = locallyChangedProjects(local.data, files);
-  if (!changed.length && sameBaseMap(local.data, data)) return null;
+  if (!changed.length && sameBaseMap(local.data, data) && sameSatelliteImage(local.data, data)) return { viewOnly: true };
   const quando = d => new Date(d).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+  blockEditing(false); // a pergunta já é modal
   const usarLocal = await askConfirm({
     title: 'Usar as alterações locais?',
     text: 'O navegador guardou alterações de ' + quando(local.ts)
@@ -4279,6 +4305,7 @@ async function askLocalOrFolder(local, data) {
     ok: 'Usar alterações locais',
     cancel: 'Usar arquivos da pasta'
   });
+  blockEditing(true);
   return usarLocal ? { files, changed } : null;
 }
 
@@ -4286,6 +4313,13 @@ async function askLocalOrFolder(local, data) {
 function sameBaseMap(a, b) {
   try { return normalizeForHash(a) === normalizeForHash(b); }
   catch (e) { return false; }
+}
+
+// Autosave completo: a foto de satélite também conta. O reduzido (ou sem a marca) pode não a ter guardado
+function sameSatelliteImage(autosave, data) {
+  if (autosave.reduced !== false) return true;
+  const url = d => (d.satellite && d.satellite.dataUrl) || null;
+  return url(autosave) === url(data);
 }
 
 // Arquivos dos projetos listados no mapa base, só lidos (id → dado); o que não abre fica de fora
@@ -4318,24 +4352,37 @@ function locallyChangedProjects(autosave, files) {
 }
 
 // Aplica o autosave no lugar dos arquivos da pasta. O que um autosave reduzido
-// não guardou (satélite, imagens) vem deles.
+// (ou sem a marca) não guardou (satélite, imagens) vem deles.
 async function applyLocalAutosave(autosave, data, { files, changed }) {
-  if (data.satellite && data.satellite.dataUrl && !(autosave.satellite && autosave.satellite.dataUrl)) {
-    autosave.satellite = { ...(autosave.satellite || data.satellite), dataUrl: data.satellite.dataUrl };
-  }
-  autosave.images = { ...data.images, ...autosave.images };
   const guardados = (Array.isArray(autosave.projectFiles) ? autosave.projectFiles : []).filter(f => f && f.project);
-  guardados.forEach(f => {
-    const arq = files.get(f.project.id);
-    if (arq) f.images = { ...arq.images, ...f.images };
-  });
+  if (autosave.reduced !== false) {
+    if (data.satellite && data.satellite.dataUrl && !(autosave.satellite && autosave.satellite.dataUrl)) {
+      autosave.satellite = { ...(autosave.satellite || data.satellite), dataUrl: data.satellite.dataUrl };
+    }
+    autosave.images = { ...data.images, ...autosave.images };
+    guardados.forEach(f => {
+      const arq = files.get(f.project.id);
+      if (arq) f.images = { ...arq.images, ...f.images };
+    });
+  }
   deserializeState(autosave);
   await loadListedProjectFiles();
   // sem arquivo na pasta o projeto também fica alterado, para o Salvar gravá-lo
   const semArquivo = guardados.map(f => f.project.id).filter(id => !files.has(id));
   [...changed, ...semArquivo].forEach(forgetProjectSaved);
-  state.dirty = true;
   renderSidebar();
+}
+
+// Olhos dos projetos e projeto ativo guardados no navegador, por cima dos arquivos da pasta
+function applyLocalView(autosave) {
+  sanitizeProjects(autosave.projects).forEach(q => {
+    const p = projectById(q.id);
+    if (p) p.visible = q.visible;
+  });
+  const ativo = sanitizeActiveProjectId(autosave.activeProjectId);
+  if (ativo === null || isProjectLoaded(projectById(ativo))) state.activeProjectId = ativo;
+  renderSidebar();
+  scheduleRender();
 }
 
 // Arquivos de projeto guardados no autosave (projectFiles); [] se não há ou não é JSON
@@ -4383,6 +4430,7 @@ function restoreFromLocalStorage() {
     const data = JSON.parse(raw);
     if (!data || !autosaveHasContent(data)) return false;
     deserializeState(data);
+    _satelliteUnknown = data.reduced !== false && !state.satellite.dataUrl;
     return true;
   } catch (e) { return false; }
 }
@@ -4416,7 +4464,6 @@ function projectObjects(id) {
 
 // Toda mudança de projeto termina aqui: as telas seguintes dependem disso
 function projectsChanged() {
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   updateLegend();
@@ -4700,7 +4747,6 @@ function adoptOrphanObjects() {
   }
   orfaos.forEach(o => { o.shape.projectId = destino.id; });
   // grava a migração, senão ela (e o aviso) voltam a cada carga
-  state.dirty = true;
   scheduleAutosave();
   const ids = orfaos.map(o => o.shape.id);
   const n = orfaos.length;
@@ -4888,7 +4934,7 @@ function sanitizeActiveProjectId(value) {
 // ── CARREGAR PROJETO ──
 // Lê o arquivo de um projeto por cima do mapa. Devolve 'invalid', 'duplicate'
 // ou 'loaded'. opts.replace troca os objetos de um projeto já carregado;
-// opts.silent não avisa nem suja o documento (carga automática: partida, autosave).
+// opts.silent não avisa nem agenda o autosave (carga automática: partida, autosave).
 function applyProjectData(data, opts) {
   const o = opts || {};
   const valido = data && typeof data === 'object' && data.version === 2 && data.kind === 'project'
@@ -4927,9 +4973,8 @@ function applyProjectData(data, opts) {
   resetHistory();
   // sem desfazer, nada mais traz de volta o que a guarda tinha
   galleryImageStash.clear();
-  // carga automática (partida, volta do autosave) não suja o documento
+  // carga automática (partida, volta do autosave) não agenda o autosave
   if (!o.silent) {
-    state.dirty = true;
     scheduleAutosave();
   }
   scheduleRender();
@@ -5633,8 +5678,23 @@ function hiddenSelectionReason(sel) {
   return key && !state.activeLayers[key] ? { kind: 'group', key } : null;
 }
 
+// Os selecionados que não aparecem no mapa
+function hiddenSelected() {
+  return selectedShapes().filter(sel => hiddenSelectionReason(sel));
+}
+
 function renderHiddenNotice() {
   const box = document.getElementById('sb-hidden-notice');
+  if (state.selectedIds.length > 1) {
+    const n = hiddenSelected().length;
+    if (!n) { box.style.display = 'none'; return; }
+    document.getElementById('sb-hidden-text').textContent = n === 1
+      ? '1 dos selecionados está oculto. Mover, girar ou apagar a seleção vale para ele também.'
+      : n + ' dos selecionados estão ocultos. Mover, girar ou apagar a seleção vale para eles também.';
+    document.getElementById('sb-hidden-show').textContent = 'Tirar da seleção';
+    box.style.display = '';
+    return;
+  }
   const sel = state.selectedIds.length === 1 ? findSelected() : null;
   const motivo = sel ? hiddenSelectionReason(sel) : null;
   if (!motivo) { box.style.display = 'none'; return; }
@@ -5656,7 +5716,15 @@ function renderHiddenNotice() {
   box.style.display = '';
 }
 
+// Botão do aviso: com vários selecionados, tira os ocultos da seleção; com um só,
+// mostra o que o esconde
 function showHiddenSelectionOwner() {
+  if (state.selectedIds.length > 1) {
+    hiddenSelected().forEach(sel => toggleSelection(sel.shape.id));
+    renderSidebar();
+    scheduleRender();
+    return;
+  }
   const sel = findSelected();
   const motivo = sel ? hiddenSelectionReason(sel) : null;
   if (!motivo) return;
@@ -5729,7 +5797,6 @@ function speciesCount(id) {
 
 // Toda mudança do catálogo termina aqui: painéis e diálogos se atualizam no renderSidebar
 function speciesChanged() {
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   renderSidebar();
@@ -5904,7 +5971,6 @@ function setSelectionSpecies(id) {
       if (alvo === null) delete shape.speciesId;
       else shape.speciesId = alvo;
     });
-    state.dirty = true;
     scheduleAutosave();
     scheduleRender();
   }
@@ -6597,7 +6663,6 @@ function photoMarkerById(id) {
 
 // Depois de cada mudança nos marcadores: autosave, mapa e painéis
 function photosChanged() {
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   renderSidebar();
@@ -7261,7 +7326,7 @@ registerEscape(() => photoViewerOpen() && !overlayOpen() && !projectMenuOpen() &
 </script>
 <script>
 let _justDblClicked = false;
-let _pressAddedVertex = false; // o último clique acrescentou um vértice ao desenho
+let _pressAddedVertex = false; // o último clique acrescentou um vértice ou ponto ao desenho
 let _spacePan = false; // Espaço segurado: Mover temporário ligado
 
 canvas.addEventListener('wheel', e => {
@@ -7477,6 +7542,7 @@ canvas.addEventListener('mousedown', e => {
       if (Math.hypot(cell.x - ult.x, cell.y - ult.y) <= PICK_CELLS) { finalizeUtility(); return; }
     }
     pts.push({ x: cell.x, y: cell.y });
+    _pressAddedVertex = true;
     scheduleRender();
     return;
   }
@@ -7728,7 +7794,6 @@ function finishPointerAction(e) {
   if (state.groupDrag.active) {
     state.groupDrag = { active: false, startCell: null, snap: null, pushed: false };
     canvas.style.cursor = 'default';
-    state.dirty = true;
     scheduleAutosave();
     renderSidebar();
     updateLegend();
@@ -7743,7 +7808,6 @@ function finishPointerAction(e) {
     state.radiusDrag.active = false;
     state.radiusDrag.circleId = null;
     canvas.style.cursor = 'default';
-    state.dirty = true;
     scheduleAutosave();
     renderSidebar(); // atualiza resumo de medidas
     return;
@@ -7751,7 +7815,6 @@ function finishPointerAction(e) {
   if (state.utilDrag.active) {
     state.utilDrag = { active: false, id: null, vertexIndex: null, startCell: null, startPoints: null, pushed: false };
     canvas.style.cursor = 'default';
-    state.dirty = true;
     scheduleAutosave();
     renderSidebar();
     updateLegend();
@@ -7760,7 +7823,6 @@ function finishPointerAction(e) {
   if (state.segDrag.active) {
     state.segDrag = { active: false, kind: null, id: null, endpoint: null, startCell: null, startA: null, startB: null, pushed: false };
     canvas.style.cursor = 'default';
-    state.dirty = true;
     scheduleAutosave();
     renderSidebar();
     updateLegend();
@@ -7770,13 +7832,13 @@ function finishPointerAction(e) {
     state.vertexDrag.active = false;
     state.vertexDrag.vertexIndex = null;
     canvas.style.cursor = 'default';
-    if (state.selectedId) { state.dirty = true; scheduleAutosave(); renderSidebar(); }
+    if (state.selectedId) { scheduleAutosave(); renderSidebar(); }
     return;
   }
   if (state.drag.active) {
     state.drag.active = false;
     canvas.style.cursor = 'default';
-    if (state.selectedId) { state.dirty = true; scheduleAutosave(); }
+    if (state.selectedId) { scheduleAutosave(); }
   }
 }
 
@@ -7796,7 +7858,9 @@ window.addEventListener('blur', () => {
 canvas.addEventListener('dblclick', e => {
   if (state.tool === 'utility') {
     _justDblClicked = true;
-    if (state.drawing.utilityPoints.length > 2) state.drawing.utilityPoints.pop();
+    // O ponto do segundo clique sobra, como no polígono, mesmo sendo só o segundo
+    if (_pressAddedVertex) state.drawing.utilityPoints.pop();
+    _pressAddedVertex = false;
     finalizeUtility();
     return;
   }
@@ -7846,8 +7910,8 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     // botão em foco seria clicado pelo navegador no Espaço: tira o foco antes do pan
     if (tag === 'BUTTON') e.target.blur();
-    // a repetição da tecla segurada não troca a ferramenta a restaurar
-    if (!_spacePan && !state.pan.active) {
+    // a repetição da tecla segurada não troca a ferramenta a restaurar nem religa o Mover
+    if (!e.repeat && !_spacePan && !state.pan.active) {
       _spacePan = true;
       state.pan.prevTool = state.tool;
       state.tool = 'pan';

@@ -42,7 +42,6 @@ function speciesCount(id) {
 
 // Toda mudança do catálogo termina aqui: painéis e diálogos se atualizam no renderSidebar
 function speciesChanged() {
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   renderSidebar();

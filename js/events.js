@@ -467,7 +467,6 @@ function finishPointerAction(e) {
   if (state.groupDrag.active) {
     state.groupDrag = { active: false, startCell: null, snap: null, pushed: false };
     canvas.style.cursor = 'default';
-    state.dirty = true;
     scheduleAutosave();
     renderSidebar();
     updateLegend();
@@ -482,7 +481,6 @@ function finishPointerAction(e) {
     state.radiusDrag.active = false;
     state.radiusDrag.circleId = null;
     canvas.style.cursor = 'default';
-    state.dirty = true;
     scheduleAutosave();
     renderSidebar(); // atualiza resumo de medidas
     return;
@@ -490,7 +488,6 @@ function finishPointerAction(e) {
   if (state.utilDrag.active) {
     state.utilDrag = { active: false, id: null, vertexIndex: null, startCell: null, startPoints: null, pushed: false };
     canvas.style.cursor = 'default';
-    state.dirty = true;
     scheduleAutosave();
     renderSidebar();
     updateLegend();
@@ -499,7 +496,6 @@ function finishPointerAction(e) {
   if (state.segDrag.active) {
     state.segDrag = { active: false, kind: null, id: null, endpoint: null, startCell: null, startA: null, startB: null, pushed: false };
     canvas.style.cursor = 'default';
-    state.dirty = true;
     scheduleAutosave();
     renderSidebar();
     updateLegend();
@@ -509,13 +505,13 @@ function finishPointerAction(e) {
     state.vertexDrag.active = false;
     state.vertexDrag.vertexIndex = null;
     canvas.style.cursor = 'default';
-    if (state.selectedId) { state.dirty = true; scheduleAutosave(); renderSidebar(); }
+    if (state.selectedId) { scheduleAutosave(); renderSidebar(); }
     return;
   }
   if (state.drag.active) {
     state.drag.active = false;
     canvas.style.cursor = 'default';
-    if (state.selectedId) { state.dirty = true; scheduleAutosave(); }
+    if (state.selectedId) { scheduleAutosave(); }
   }
 }
 

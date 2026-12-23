@@ -79,7 +79,6 @@ function addDoor(d) {
   state.doors.push(d);
   // A porta nasce visível mesmo que o grupo esteja escondido
   if (!state.activeLayers.portas) toggleLayer('portas');
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   updateLegend();
@@ -90,7 +89,6 @@ function updateDoor(id, patch) {
   if (!d) return;
   pushHistory('edit:' + id);
   Object.assign(d, patch);
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
 }
@@ -101,7 +99,6 @@ function deleteDoor(id) {
   pushHistory(null);
   state.doors.splice(idx, 1);
   forgetSelection(id);
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   updateLegend();

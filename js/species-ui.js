@@ -56,7 +56,6 @@ function setSelectionSpecies(id) {
       if (alvo === null) delete shape.speciesId;
       else shape.speciesId = alvo;
     });
-    state.dirty = true;
     scheduleAutosave();
     scheduleRender();
   }

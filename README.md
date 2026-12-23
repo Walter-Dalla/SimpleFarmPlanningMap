@@ -113,6 +113,8 @@ Portas e instalações também têm camada (**Atual** ou **Futuro**, no painel d
 
 Um elemento selecionado que o filtro esconde continua selecionado: o painel avisa e oferece mostrar de novo a camada ou o grupo.
 
+Com vários selecionados, o painel avisa quantos estão ocultos: eles se movem, giram e são apagados junto com os outros, e **Tirar da seleção** os deixa de fora.
+
 ---
 
 ## Projetos
@@ -172,6 +174,8 @@ A imagem é salva em base64 dentro do `chacara.json`.
 ### Automático
 - Ao iniciar, o app tenta carregar `chacara.json` e os arquivos de projeto listados nele, da mesma pasta (funciona em servidor HTTP). Projeto listado cujo arquivo não abre volta do `localStorage`, se estiver lá, marcado como alterado: **Salvar tudo** grava o arquivo dele
 - Por HTTP, se o navegador guardou alterações mais novas que os arquivos da pasta, o app pergunta qual usar: **Usar alterações locais** ou **Usar arquivos da pasta**
+- Se só a vista mudou (o olho de um projeto ou o projeto ativo), o app não pergunta: abre os arquivos da pasta e mantém a vista do navegador
+- Enquanto os arquivos da pasta são lidos na abertura, o mapa não aceita edição; se a leitura demora, aparece o aviso **Lendo os arquivos da pasta…**
 - Se não encontrar, restaura o último estado do `localStorage` silenciosamente (o mapa base e os projetos carregados, com as alterações não salvas)
 - Após cada alteração, salva automaticamente no `localStorage` (~800ms de debounce)
 - No Chrome/Edge: ao usar **Salvar tudo** pela primeira vez, escolha cada arquivo → próximas alterações salvam automaticamente neles
@@ -247,7 +251,8 @@ As listas do `chacara.json` guardam só os objetos do mapa base; `images` guarda
 ChacaraMapa/
 ├── index.html              ← esqueleto da página + referências aos scripts
 ├── build.py                ← gera mapa-chacara.html (python3 build.py)
-├── check_globals.py        ← confere nomes globais repetidos entre os scripts (python3 check_globals.py)
+├── check_globals.py        ← confere nomes globais repetidos entre os scripts e os nomes citados em docs/ (python3 check_globals.py)
+├── tests/                  ← testes no navegador (python3 tests/run.py)
 ├── mapa-chacara.html       ← página única gerada, com CSS e scripts embutidos
 ├── css/
 │   ├── style.css           ← estilos da interface

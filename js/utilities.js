@@ -29,7 +29,6 @@ function addUtility(u) {
   pushHistory(null);
   state.utilities.push(u);
   if (!state.activeLayers.instalacoes) toggleLayer('instalacoes');
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   updateLegend();
@@ -40,7 +39,6 @@ function updateUtility(id, patch) {
   if (!u) return;
   pushHistory('edit:' + id);
   Object.assign(u, patch);
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   updateLegend();
@@ -52,7 +50,6 @@ function deleteUtility(id) {
   pushHistory(null);
   state.utilities.splice(idx, 1);
   forgetSelection(id);
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   updateLegend();
