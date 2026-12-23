@@ -300,10 +300,14 @@ function deserializeState(data) {
 }
 
 let _autosaveTimer = null;
+// Na partida, até o dono escolher entre as alterações locais e os arquivos da
+// pasta: nada é gravado, senão o autosave guardado se perderia
+let _autosaveHeld = false;
 function scheduleAutosave() {
   docChangeListeners.forEach(fn => {
     try { fn(); } catch (e) { console.error(e); }
   });
+  if (_autosaveHeld) return;
   clearTimeout(_autosaveTimer);
   _autosaveTimer = setTimeout(async () => {
     // 1. Regrava cada alvo do Salvar que já tem handle (projetos alterados e o base)
@@ -348,6 +352,11 @@ function sortedStringify(obj) {
   return JSON.stringify(obj);
 }
 
+// Instalação salva antes de existir a camada conta como Atual (só nas cópias comparadas)
+function fillUtilityLayer(list) {
+  if (Array.isArray(list)) list.forEach(u => { if (u && u.tab === undefined) u.tab = 'atual'; });
+}
+
 function normalizeForHash(data) {
   const d = migrateLegacyGrid(JSON.parse(JSON.stringify(data)));
   delete d.savedAt;
@@ -358,6 +367,7 @@ function normalizeForHash(data) {
   if (d.rulers) d.rulers.sort((a, b) => a.id.localeCompare(b.id));
   if (d.doors) d.doors.sort((a, b) => a.id.localeCompare(b.id));
   if (d.utilities) d.utilities.sort((a, b) => a.id.localeCompare(b.id));
+  fillUtilityLayer(d.utilities);
   docSections.forEach(s => { if (s.strip) s.strip(d); });
   return sortedStringify(d);
 }
@@ -402,18 +412,117 @@ function reloadFromJSONFile(input) {
 
 // Try to load chacara.json from same directory (works on HTTP servers; blocked on file:// in Chrome)
 // Depois do base, abre ao lado dele o arquivo de cada projeto da lista, em ordem.
+// Se o navegador guardou alterações mais novas que a pasta, pergunta antes de aplicar.
 async function tryLoadDefaultFile() {
+  const local = readStoredAutosave();
+  _autosaveHeld = true;
+  clearTimeout(_autosaveTimer);
+  let data, escolha;
   try {
     const res = await fetch('./chacara.json');
     if (!res.ok) return false;
-    const data = await res.json();
-    if (data && data.kind !== 'project' && (data.version === 1 || data.version === 2)) {
+    data = await res.json();
+    if (baseMapError(data)) return false;
+    escolha = await askLocalOrFolder(local, data);
+  } catch (e) { /* file:// CORS block or file not found */
+    return false;
+  } finally {
+    // antes de aplicar: a carga da pasta precisa poder gravar a própria migração
+    _autosaveHeld = false;
+  }
+  try {
+    if (escolha) await applyLocalAutosave(local.data, data, escolha);
+    else {
       deserializeState(data);
       await loadListedProjectFiles();
-      return true;
     }
-  } catch (e) { /* file:// CORS block or file not found */ }
-  return false;
+    return true;
+  } catch (e) { return false; }
+}
+
+// O autosave do navegador como dado: { data, ts }; null se não há ou não é um mapa
+function readStoredAutosave() {
+  try {
+    const data = JSON.parse(localStorage.getItem('chacara_autosave'));
+    if (baseMapError(data)) return null;
+    return { data, ts: localStorage.getItem('chacara_autosave_ts') };
+  } catch (e) { return null; }
+}
+
+function autosaveHasContent(data) {
+  return !!((data.polygons || []).length || (data.circles || []).length
+    || (data.rulers || []).length || (data.doors || []).length || (data.utilities || []).length
+    || docSections.some(s => s.hasContent && s.hasContent(data))
+    || (Array.isArray(data.projectFiles) && data.projectFiles.length > 0));
+}
+
+// Compara o autosave com os arquivos da pasta, sem aplicar nada, e pergunta qual
+// usar quando ele é mais novo e diferente. null = arquivos da pasta; senão
+// { files, changed }: os arquivos de projeto lidos e os ids que diferem deles.
+async function askLocalOrFolder(local, data) {
+  if (!local || !autosaveHasContent(local.data)) return null;
+  // data ausente ou inválida vira NaN e a comparação dá false
+  if (!(Date.parse(local.ts) > Date.parse(data.savedAt))) return null;
+  const files = await fetchProjectFilesData(data);
+  const changed = locallyChangedProjects(local.data, files);
+  if (!changed.length && normalizeForHash(local.data) === normalizeForHash(data)) return null;
+  const quando = d => new Date(d).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+  const usarLocal = await askConfirm({
+    title: 'Usar as alterações locais?',
+    text: 'O navegador guardou alterações de ' + quando(local.ts)
+      + ' que não estão nos arquivos da pasta (chacara.json salvo em ' + quando(data.savedAt) + ').',
+    ok: 'Usar alterações locais',
+    cancel: 'Usar arquivos da pasta'
+  });
+  return usarLocal ? { files, changed } : null;
+}
+
+// Arquivos dos projetos listados no mapa base, só lidos (id → dado); o que não abre fica de fora
+async function fetchProjectFilesData(data) {
+  const lidos = new Map();
+  for (const [id, name] of projectFileMap(sanitizeProjects(data.projects))) {
+    try {
+      const res = await fetch('./' + encodeURIComponent(name));
+      const arq = res.ok ? await res.json() : null;
+      if (arq && arq.project && arq.project.id === id) lidos.set(id, arq);
+    } catch (e) { /* arquivo ausente ou ilegível */ }
+  }
+  return lidos;
+}
+
+// Ids dos projetos do autosave com alteração não salva ou diferentes do arquivo da pasta
+function locallyChangedProjects(autosave, files) {
+  const conteudo = arq => {
+    const d = JSON.parse(JSON.stringify(arq));
+    delete d.savedAt; delete d.images; delete d.unsaved;
+    fillUtilityLayer(d.utilities);
+    return sortedStringify(d);
+  };
+  return (Array.isArray(autosave.projectFiles) ? autosave.projectFiles : [])
+    .filter(f => f && f.project && (f.unsaved === true
+      || (files.has(f.project.id) && conteudo(f) !== conteudo(files.get(f.project.id)))))
+    .map(f => f.project.id);
+}
+
+// Aplica o autosave no lugar dos arquivos da pasta. O que um autosave reduzido
+// não guardou (satélite, imagens) vem deles.
+async function applyLocalAutosave(autosave, data, { files, changed }) {
+  if (data.satellite && data.satellite.dataUrl && !(autosave.satellite && autosave.satellite.dataUrl)) {
+    autosave.satellite = { ...(autosave.satellite || data.satellite), dataUrl: data.satellite.dataUrl };
+  }
+  autosave.images = { ...data.images, ...autosave.images };
+  const guardados = (Array.isArray(autosave.projectFiles) ? autosave.projectFiles : []).filter(f => f && f.project);
+  guardados.forEach(f => {
+    const arq = files.get(f.project.id);
+    if (arq) f.images = { ...arq.images, ...f.images };
+  });
+  deserializeState(autosave);
+  await loadListedProjectFiles();
+  // sem arquivo na pasta o projeto também fica alterado, para o Salvar gravá-lo
+  const semArquivo = guardados.map(f => f.project.id).filter(id => !files.has(id));
+  [...changed, ...semArquivo].forEach(forgetProjectSaved);
+  state.dirty = true;
+  renderSidebar();
 }
 
 // Arquivos de projeto guardados no autosave (projectFiles); [] se não há ou não é JSON
@@ -459,12 +568,7 @@ function restoreFromLocalStorage() {
     const raw = localStorage.getItem('chacara_autosave');
     if (!raw) return false;
     const data = JSON.parse(raw);
-    if (!data) return false;
-    const temConteudo = (data.polygons || []).length || (data.circles || []).length
-      || (data.rulers || []).length || (data.doors || []).length || (data.utilities || []).length
-      || docSections.some(s => s.hasContent && s.hasContent(data))
-      || (Array.isArray(data.projectFiles) && data.projectFiles.length > 0);
-    if (!temConteudo) return false;
+    if (!data || !autosaveHasContent(data)) return false;
     deserializeState(data);
     return true;
   } catch (e) { return false; }
