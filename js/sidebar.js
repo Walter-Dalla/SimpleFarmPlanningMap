@@ -108,7 +108,10 @@ function renderSidebarForms() {
 
   const mergeBtn = document.getElementById('sb-merge-btn');
   const mergeHint = document.getElementById('sb-merge-hint');
-  if (mergeBtn) { mergeBtn.textContent = 'Fundir'; mergeBtn.onclick = enterMergeMode; }
+  if (mergeBtn) {
+    mergeBtn.textContent = state.mergeMode ? 'Cancelar fusão' : 'Fundir';
+    mergeBtn.onclick = state.mergeMode ? cancelMergeMode : enterMergeMode;
+  }
   if (mergeHint) mergeHint.style.display = state.mergeMode ? '' : 'none';
 
   const radiusRow = document.getElementById('sb-circle-radius-row');
