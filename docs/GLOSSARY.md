@@ -28,7 +28,8 @@ Nome de negócio (README e interface) ↔ identificador no código. Semeado a pa
 | Ajustar vista | `fitView` | |
 | Filtro de camadas | `state.activeLayers`, `setLayerMode`, `toggleLayer`, `layerVisible` | "Ambos / Atual / Futuro" na barra superior e um olho por grupo (Construção, Árvores, Réguas, Instalações, Portas, Fotos) em "Mostrar no mapa"; `utilityIsVisible` para instalações |
 | Seleção escondida | `hiddenSelectionReason`, `hiddenSelected`, `renderHiddenNotice` | o elemento segue selecionado (Del ainda apaga); com um só, o painel oferece mostrar; com vários, os ocultos se movem junto e o botão os tira da seleção |
-| Satélite | `state.satellite`, `loadSatelliteImage`, `removeSatellite`, `drawSatellite` | |
+| Satélite | `state.satellite`, `loadSatelliteImage`, `removeSatellite`, `drawSatellite`, `satelliteShown` | `satelliteShown`: visível, com imagem e opacidade acima de 0 |
+| Contorno da porta | `DOOR_HALO_COLOR`, `DOOR_HALO_PX`, `drawDoor` | claro, só enquanto a foto de satélite aparece |
 | Bordas rotuladas | `drawBorderLabels` | nomes de ruas e vizinhos fixos no código |
 | Painel lateral | `renderSidebar`, `updateSelected` | |
 | Legenda | `updateLegend` | |
@@ -41,7 +42,7 @@ Nome de negócio (README e interface) ↔ identificador no código. Semeado a pa
 | Carregar | `loadFromJSON`, `deserializeState` | |
 | Recarregar JSON | `reloadFromJSONFile`, `normalizeForHash`, `simpleHash` | compara com o `localStorage` antes de carregar; projeto ativo e olhos são vista e ficam fora da comparação |
 | Autosave | `scheduleAutosave`, `restoreFromLocalStorage` | chave `chacara_autosave` |
-| Autosave reduzido | `reduced`, `slimAutosaveData`, `allImagesPresent`, `_satelliteUnknown` | sem satélite ou sem alguma imagem; só no `localStorage`; sem a marca conta como reduzido |
+| Autosave reduzido | `reduced`, `satelliteReduced`, `satelliteKept`, `slimAutosaveData`, `allImagesPresent`, `_satelliteUnknown` | `reduced`: sem satélite ou sem alguma imagem; `satelliteReduced`: só o satélite; as duas só no `localStorage`; sem nenhuma marca conta como reduzido |
 | Arquivo padrão | `tryLoadDefaultFile`, `loadDefaultFile` | `chacara.json`, só por HTTP |
 | Bloqueio da leitura | `blockEditing` | na abertura por HTTP nada pode ser editado enquanto a pasta é lida; o cartão aparece depois de 1 s |
 | Alterações locais ou arquivos da pasta | `askLocalOrFolder`, `applyLocalAutosave`, `applyLocalView`, `sameSatelliteImage`, `_autosaveHeld` | pergunta na abertura quando o autosave é mais novo que a pasta e diferente dela (só a vista diferente não pergunta: fica a do navegador); nada é aplicado nem gravado até a resposta |

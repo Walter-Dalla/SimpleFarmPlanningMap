@@ -18,6 +18,7 @@ Cada forma, porta e instalação pertence à camada Atual ou Futuro (`tab`); "Am
 
 ## Interações
 
+- [satelite.md](satelite.md): com a foto aparecendo, as portas ganham um contorno claro (`DOOR_HALO_COLOR`).
 - [formas.md](formas.md): `drawPolygons` e `polygonHitTest` leem `getVisiblePolygons`; os círculos passam por `getVisibleCircles` em `drawCircles` e `circleHitTest`; as duas listas filtram por `layerVisible`.
 - [projetos.md](projetos.md): olho de cada projeto e do mapa base.
 - [fotos.md](fotos.md): `drawPhotoMarkers` segue só `activeLayers.fotos`.

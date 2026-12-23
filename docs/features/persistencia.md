@@ -14,7 +14,7 @@ Exporta e importa o mapa base como `chacara.json` (`version: 2`, lê também `ve
 - `reloadFromJSONFile`, `normalizeForHash`, `sortedStringify`, `simpleHash`
 - `scheduleAutosave`, `tryLoadDefaultFile`, `loadDefaultFile`, `blockEditing`, `restoreFromLocalStorage`
 - `askLocalOrFolder`, `locallyChangedProjects`, `sameSatelliteImage`, `applyLocalAutosave`, `applyLocalView`
-- `allImagesPresent`, `_satelliteUnknown`
+- `allImagesPresent`, `satelliteKept`, `_satelliteUnknown`
 
 ## Invariantes
 
@@ -26,7 +26,7 @@ Exporta e importa o mapa base como `chacara.json` (`version: 2`, lê também `ve
 - Um campo novo com valor padrão precisa contar como igual ao ausente em `normalizeForHash` e em `locallyChangedProjects`; senão um arquivo antigo abre a pergunta sem motivo.
 - Na abertura por HTTP a edição fica bloqueada (`blockEditing`) até a leitura da pasta terminar, com ou sem erro: a carga troca o documento, e o que fosse desenhado se perderia.
 - Projeto ativo e olho dos projetos são vista, não conteúdo: sozinhos não abrem a pergunta, e a vista do navegador fica por cima dos arquivos da pasta (`applyLocalView`).
-- O autosave leva `reduced`, que nunca vai para arquivo: só `false` garante o satélite e todas as imagens citadas; em qualquer outro valor, "Usar alterações locais" completa o que falta com a pasta.
+- O autosave leva duas marcas que nunca vão para arquivo, e só o `false` literal garante: `reduced`, o satélite e todas as imagens citadas; `satelliteReduced`, só o satélite. Sem a garantia, "Usar alterações locais" completa com a pasta o que falta: o satélite por `satelliteKept`, as imagens por `reduced`. Assim, uma imagem que nenhum arquivo tem não traz de volta um satélite removido.
 - A migração para "Sem projeto" feita pela carga da pasta não é gravada no autosave.
 
 ## Interações
