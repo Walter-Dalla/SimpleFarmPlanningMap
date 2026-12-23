@@ -1,0 +1,68 @@
+[
+ {
+  "goto": "file://@ROOT@/index.html"
+ },
+ {
+  "wait": "typeof state === 'object' && typeof render === 'function' && document.getElementById('canvas')"
+ },
+ {
+  "eval": "@HELPER@"
+ },
+ {
+  "eval": "({ok: FUTURE_OBJECT_ALPHA > 0.2 && FUTURE_OBJECT_ALPHA < 0.8})",
+  "expect": {
+   "ok": true
+  },
+  "name": "the constant"
+ },
+ {
+  "eval": "(a => ({n: a.length > 0, max: Math.max(...a), after: ctx.globalAlpha}))(qa.alphas(() => drawDoor({id: 'd', type: 'door', a: {x: 10, y: 10}, b: {x: 20, y: 10}, hinge: 'a', swing: 1, color: '#1f2937', tab: 'atual'}, false)))",
+  "expect": {
+   "n": true,
+   "max": 1,
+   "after": 1
+  },
+  "name": "Atual door opaque"
+ },
+ {
+  "eval": "(r => ({n: r.n, same: Math.abs(r.max - FUTURE_OBJECT_ALPHA) < 0.01, after: r.after}))((a => ({n: a.length > 0, max: Math.max(...a), after: ctx.globalAlpha}))(qa.alphas(() => drawDoor({id: 'd', type: 'door', a: {x: 10, y: 10}, b: {x: 20, y: 10}, hinge: 'a', swing: 1, color: '#1f2937', tab: 'futuro'}, false))))",
+  "expect": {
+   "n": true,
+   "same": true,
+   "after": 1
+  },
+  "name": "Futuro door translucent"
+ },
+ {
+  "eval": "(r => ({n: r.n, same: Math.abs(r.max - FUTURE_OBJECT_ALPHA) < 0.01, after: r.after}))((a => ({n: a.length > 0, max: Math.max(...a), after: ctx.globalAlpha}))(qa.alphas(() => drawDoor({id: 'd', type: 'door', a: {x: 10, y: 10}, b: {x: 20, y: 10}, hinge: 'a', swing: 1, color: '#1f2937', tab: 'futuro'}, true))))",
+  "expect": {
+   "n": true,
+   "same": true,
+   "after": 1
+  },
+  "name": "Futuro door translucent when selected"
+ },
+ {
+  "eval": "(a => ({n: a.length > 0, max: Math.max(...a), after: ctx.globalAlpha}))(qa.alphas(() => drawUtility({id: 'u', type: 'utility', kind: 'energia', points: [{x: 10, y: 30}, {x: 60, y: 30}], color: '#ca8a04', tab: 'atual'}, false)))",
+  "expect": {
+   "n": true,
+   "max": 1,
+   "after": 1
+  },
+  "name": "Atual utility opaque"
+ },
+ {
+  "eval": "(r => ({n: r.n, same: Math.abs(r.max - FUTURE_OBJECT_ALPHA) < 0.01, after: r.after}))((a => ({n: a.length > 0, max: Math.max(...a), after: ctx.globalAlpha}))(qa.alphas(() => drawUtility({id: 'u', type: 'utility', kind: 'energia', points: [{x: 10, y: 30}, {x: 60, y: 30}], color: '#ca8a04', tab: 'futuro'}, false))))",
+  "expect": {
+   "n": true,
+   "same": true,
+   "after": 1
+  },
+  "name": "Futuro utility translucent"
+ },
+ {
+  "eval": "(() => { const seen = [], f = ctx.setLineDash; ctx.setLineDash = function (d) { seen.push(JSON.stringify(d)); return f.apply(ctx, arguments); }; drawUtility({id: 'u', type: 'utility', kind: 'energia', points: [{x: 10, y: 30}, {x: 60, y: 30}], color: '#ca8a04', tab: 'atual'}, false); const a = seen.slice(); seen.length = 0; drawUtility({id: 'u', type: 'utility', kind: 'energia', points: [{x: 10, y: 30}, {x: 60, y: 30}], color: '#ca8a04', tab: 'futuro'}, false); ctx.setLineDash = f; return a.length > 0 && JSON.stringify(a) === JSON.stringify(seen); })()",
+  "expect": true,
+  "name": "same dash pattern in both layers"
+ }
+]

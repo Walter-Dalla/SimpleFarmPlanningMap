@@ -1,0 +1,141 @@
+[
+ {
+  "goto": "file://@ROOT@/index.html"
+ },
+ {
+  "wait": "typeof state === 'object' && typeof render === 'function' && document.getElementById('canvas')"
+ },
+ {
+  "eval": "@HELPER@"
+ },
+ {
+  "eval": "(qa.poly([[50,50],[150,50],[150,120],[50,120]]), {tab: state.polygons[0].tab, n: qa.notice().shown})",
+  "expect": {
+   "tab": "atual",
+   "n": false
+  },
+  "name": "an Atual polygon, selected"
+ },
+ {
+  "click": "#tab-futuro"
+ },
+ {
+  "eval": "qa.notice()",
+  "expect": {
+   "shown": true,
+   "text": "Este elemento é da camada Atual, que está oculta. Ele segue selecionado, mas não aparece no mapa.",
+   "btn": "Mostrar camada",
+   "sel": 1
+  },
+  "name": "hidden by the layer mode"
+ },
+ {
+  "click": "#sb-hidden-show"
+ },
+ {
+  "eval": "({atual: state.activeLayers.atual, futuro: state.activeLayers.futuro, ambos: document.getElementById('seg-ambos').classList.contains('is-on'), shown: qa.notice().shown, vis: getVisiblePolygons().length})",
+  "expect": {
+   "atual": true,
+   "futuro": true,
+   "ambos": true,
+   "shown": false,
+   "vis": 1
+  },
+  "name": "Mostrar camada goes to Ambos"
+ },
+ {
+  "eval": "(updateSelected('category', 'construcao'), renderSidebar(), 1)"
+ },
+ {
+  "click": "#tab-construcao"
+ },
+ {
+  "eval": "qa.notice()",
+  "expect": {
+   "shown": true,
+   "text": "Este elemento é do grupo Construção, que está oculto. Ele segue selecionado, mas não aparece no mapa.",
+   "btn": "Mostrar grupo",
+   "sel": 1
+  },
+  "name": "hidden by the group eye"
+ },
+ {
+  "click": "#sb-hidden-show"
+ },
+ {
+  "eval": "({on: state.activeLayers.construcao, pressed: document.getElementById('tab-construcao').getAttribute('aria-pressed'), shown: qa.notice().shown})",
+  "expect": {
+   "on": true,
+   "pressed": "true",
+   "shown": false
+  },
+  "name": "Mostrar grupo turns the eye on"
+ },
+ {
+  "eval": "(updateSelected('category', 'arvore_frutifera'), renderSidebar(), toggleLayer('arvores'), qa.notice().text)",
+  "expect": "Este elemento é do grupo Árvores, que está oculto. Ele segue selecionado, mas não aparece no mapa.",
+  "name": "Árvores group"
+ },
+ {
+  "eval": "(toggleLayer('arvores'), setTool('door'), qa.click(300,60), toggleLayer('portas'), qa.notice())",
+  "expect": {
+   "shown": true,
+   "text": "Este elemento é do grupo Portas, que está oculto. Ele segue selecionado, mas não aparece no mapa.",
+   "btn": "Mostrar grupo",
+   "sel": 1
+  },
+  "name": "door, Portas group"
+ },
+ {
+  "eval": "(toggleLayer('portas'), setTool('ruler'), qa.click(50,420), qa.click(150,420), toggleLayer('reguas'), qa.notice().text)",
+  "expect": "Este elemento é do grupo Réguas, que está oculto. Ele segue selecionado, mas não aparece no mapa.",
+  "name": "ruler, Réguas group"
+ },
+ {
+  "eval": "(toggleLayer('reguas'), setLayerMode('futuro'), qa.util([200,300],[250,350],[300,350]), setLayerMode('atual'), qa.notice())",
+  "expect": {
+   "shown": true,
+   "text": "Este elemento é da camada Futuro, que está oculta. Ele segue selecionado, mas não aparece no mapa.",
+   "btn": "Mostrar camada",
+   "sel": 1
+  },
+  "name": "Futuro utility in Atual mode"
+ },
+ {
+  "eval": "(setLayerMode('ambos'), toggleLayer('instalacoes'), qa.notice().text)",
+  "expect": "Este elemento é do grupo Instalações, que está oculto. Ele segue selecionado, mas não aparece no mapa.",
+  "name": "utility, Instalações group"
+ },
+ {
+  "eval": "(toggleLayer('instalacoes'), setProjectVisible(state.utilities[0].projectId, false), qa.notice())",
+  "expect": {
+   "shown": true,
+   "text": "Este elemento é do projeto “Projeto 1”, que está oculto. Ele segue selecionado, mas não aparece no mapa.",
+   "btn": "Mostrar projeto",
+   "sel": 1
+  },
+  "name": "the project notice keeps its text"
+ },
+ {
+  "eval": "(setProjectVisible(state.utilities[0].projectId, true), setLayerMode('atual'), qa.key('Delete'), {utils: state.utilities.length, shown: qa.notice().shown})",
+  "expect": {
+   "utils": 0,
+   "shown": false
+  },
+  "name": "Del still deletes the hidden selected element"
+ },
+ {
+  "eval": "(qa.key('Escape'), setLayerMode('ambos'), qa.poly([[210,210],[260,210],[260,260],[210,260]]), enterMergeMode(), toggleLayer('reguas'), window.qaB = document.getElementById('sb-merge-btn'), window.qaM = {mode: state.mergeMode, label: qaB.textContent}, qaB.click(), toggleLayer('reguas'), {on: qaM, off: {mode: state.mergeMode, label: qaB.textContent}})",
+  "expect": {
+   "on": {
+    "mode": true,
+    "label": "Cancelar fusão"
+   },
+   "off": {
+    "mode": false,
+    "label": "Fundir"
+   }
+  },
+  "name": "a group eye clicked in merge mode keeps the cancel button"
+ }
+]

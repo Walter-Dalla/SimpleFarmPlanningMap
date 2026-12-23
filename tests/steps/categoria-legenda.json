@@ -1,0 +1,42 @@
+[
+ {
+  "goto": "file://@ROOT@/index.html"
+ },
+ {
+  "wait": "typeof state === 'object' && typeof render === 'function' && document.getElementById('canvas')"
+ },
+ {
+  "eval": "@HELPER@"
+ },
+ {
+  "eval": "(qa.poly([[50,50],[150,50],[150,120],[50,120]]), {sel: state.selectedId === state.polygons[0].id, legend: document.getElementById('legend-list').textContent, tabs: getComputedStyle(document.getElementById('sb-tabs')).display !== 'none'})",
+  "expect": {
+   "sel": true,
+   "legend": "Plantio(1)",
+   "tabs": true
+  },
+  "name": "a Plantio polygon, selected"
+ },
+ {
+  "eval": "(document.getElementById('sb-category').value='construcao', document.getElementById('sb-category').dispatchEvent(new Event('change',{bubbles:true})), {cat: state.polygons[0].category, construcao: document.getElementById('count-construcao').textContent, arvores: document.getElementById('count-arvores').textContent, legend: document.getElementById('legend-list').textContent, tabs: getComputedStyle(document.getElementById('sb-tabs')).display !== 'none'})",
+  "expect": {
+   "cat": "construcao",
+   "construcao": "1",
+   "arvores": "0",
+   "legend": "Construção(1)",
+   "tabs": false
+  },
+  "name": "Plantio to Construção"
+ },
+ {
+  "eval": "(document.getElementById('sb-category').value='arvore', document.getElementById('sb-category').dispatchEvent(new Event('change',{bubbles:true})), {cat: state.polygons[0].category, construcao: document.getElementById('count-construcao').textContent, arvores: document.getElementById('count-arvores').textContent, legend: document.getElementById('legend-list').textContent, tabs: getComputedStyle(document.getElementById('sb-tabs')).display !== 'none'})",
+  "expect": {
+   "cat": "arvore",
+   "construcao": "0",
+   "arvores": "1",
+   "legend": "Árvore(1)",
+   "tabs": true
+  },
+  "name": "Construção to Árvore"
+ }
+]

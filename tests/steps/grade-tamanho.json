@@ -1,0 +1,46 @@
+[
+ {
+  "goto": "file://@ROOT@/index.html"
+ },
+ {
+  "wait": "typeof state === 'object' && typeof render === 'function' && document.getElementById('canvas')"
+ },
+ {
+  "eval": "@HELPER@"
+ },
+ {
+  "eval": "(state.gridCols = 100, state.gridRows = 100, fitView(), qa.texts())",
+  "expect": [
+   "Rua Adolfo Germano Rogge — frente (10m)",
+   "Vizinho Campo de Futebol — fundo (10m)",
+   "Rua Nalim Sobrinho (10m)",
+   "Vizinho Chiquinho (10m)"
+  ],
+  "name": "100 x 100"
+ },
+ {
+  "eval": "(state.gridCols = 400, state.gridRows = 500, fitView(), qa.texts())",
+  "expect": [
+   "Rua Adolfo Germano Rogge — frente (40m)",
+   "Vizinho Campo de Futebol — fundo (40m)",
+   "Rua Nalim Sobrinho (50m)",
+   "Vizinho Chiquinho (50m)"
+  ],
+  "name": "400 x 500"
+ },
+ {
+  "eval": "(state.gridCols = 405, state.gridRows = 123, fitView(), qa.texts())",
+  "expect": [
+   "Rua Adolfo Germano Rogge — frente (40,5m)",
+   "Vizinho Campo de Futebol — fundo (40,5m)",
+   "Rua Nalim Sobrinho (12,3m)",
+   "Vizinho Chiquinho (12,3m)"
+  ],
+  "name": "405 x 123"
+ },
+ {
+  "eval": "(updateCoordDisplay(), document.getElementById('terrain-hint').textContent)",
+  "expect": "Terreno 40,5 × 12,3 m · grade de 10 cm",
+  "name": "footer keeps its text"
+ }
+]

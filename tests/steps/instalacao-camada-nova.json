@@ -1,0 +1,78 @@
+[
+ {
+  "goto": "file://@ROOT@/index.html"
+ },
+ {
+  "wait": "typeof state === 'object' && typeof render === 'function' && document.getElementById('canvas')"
+ },
+ {
+  "eval": "@HELPER@"
+ },
+ {
+  "click": "#tab-futuro"
+ },
+ {
+  "eval": "(qa.util([200,300],[250,350],[300,350]), {n: state.utilities.length, tab: state.utilities[0].tab, proj: !!projectById(state.utilities[0].projectId), vis: getVisibleUtilities().length, base: setSelectedProject(null)})",
+  "expect": {
+   "n": 1,
+   "tab": "futuro",
+   "proj": true,
+   "vis": 1,
+   "base": false
+  },
+  "name": "born Futuro in Futuro mode, with a project"
+ },
+ {
+  "click": "#tab-atual"
+ },
+ {
+  "eval": "({vis: getVisibleUtilities().length, hit: utilityHitTest(225,325), visible: utilityIsVisible(state.utilities[0]), sel: shapeIsVisible({type: 'utility', shape: state.utilities[0]})})",
+  "expect": {
+   "vis": 0,
+   "hit": null,
+   "visible": false,
+   "sel": false
+  },
+  "name": "hidden in Atual mode"
+ },
+ {
+  "eval": "(qa.util([200,100],[250,150],[300,150]), {n: state.utilities.length, tab: state.utilities[1].tab, vis: getVisibleUtilities().length})",
+  "expect": {
+   "n": 2,
+   "tab": "atual",
+   "vis": 1
+  },
+  "name": "born Atual in Atual mode"
+ },
+ {
+  "click": "#seg-ambos"
+ },
+ {
+  "eval": "getVisibleUtilities().length",
+  "expect": 2,
+  "name": "both in Ambos"
+ },
+ {
+  "eval": "(toggleLayer('instalacoes'), getVisibleUtilities().length)",
+  "expect": 0,
+  "name": "group eye still hides all"
+ },
+ {
+  "eval": "(toggleLayer('instalacoes'), deserializeState({version: 2, gridCols: 400, gridRows: 500, utilities: [{id: 'u-old', kind: 'energia', points: [{x: 10, y: 10}, {x: 90, y: 10}]}]}), {tab: state.utilities[0].tab, saved: buildSaveData().utilities[0].tab})",
+  "expect": {
+   "tab": "atual",
+   "saved": "atual"
+  },
+  "name": "a saved utility with no layer loads as Atual"
+ },
+ {
+  "eval": "(setLayerMode('futuro'), getVisibleUtilities().length)",
+  "expect": 0,
+  "name": "and hides in Futuro mode"
+ },
+ {
+  "eval": "(setLayerMode('atual'), getVisibleUtilities().length)",
+  "expect": 1,
+  "name": "and shows in Atual mode"
+ }
+]
