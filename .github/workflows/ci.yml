@@ -1,0 +1,22 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  testes:
+    # Esta imagem já traz o Google Chrome (usado por tests/cdp.mjs) e o Python 3.12.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sintaxe dos scripts
+        run: for f in js/*.js js/ui/*.js; do node --check "$f" || exit 1; done
+      - name: Nomes globais e nomes citados nos docs
+        run: python3 check_globals.py
+      - name: Testes de navegador
+        run: python3 tests/run.py
