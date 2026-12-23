@@ -291,4 +291,4 @@ ChacaraMapa/
 └── README.md               ← este arquivo
 ```
 
-Sem dependências externas. Sem Node.js. Sem build.
+Sem dependências externas. O app não usa Node.js (só os testes usam). Sem build.
