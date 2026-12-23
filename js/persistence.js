@@ -32,8 +32,8 @@ function buildSaveData() {
   return data;
 }
 
-// Falta saber se o dono tem satélite: o mapa voltou sem ele de um autosave reduzido
-// (ou sem a marca) sem a pasta para completar. Acaba quando um mapa base é carregado
+// Falta saber se o dono tem satélite: o mapa voltou sem ele de um autosave sem a garantia
+// de satelliteKept, sem a pasta para completar. Acaba quando um mapa base é carregado
 // de arquivo ou quando há um satélite na memória.
 let _satelliteUnknown = false;
 
@@ -53,8 +53,10 @@ function buildAutosaveData() {
     if (projectChanged(p.id)) arq.unsaved = true;
     return arq;
   });
-  // só no localStorage; false = tem o satélite do dono e toda imagem citada. O que voltou
-  // incompleto de um autosave reduzido continua marcado como reduzido
+  // só no localStorage. satelliteReduced: false = o satélite é o do dono (ou ele não tem);
+  // reduced: false = além disso, tem toda imagem citada. O que voltou incompleto de um
+  // autosave reduzido continua marcado como reduzido
+  data.satelliteReduced = _satelliteUnknown;
   data.reduced = _satelliteUnknown || !allImagesPresent();
   return data;
 }
@@ -72,7 +74,12 @@ function applyAutosaveProjectFiles(list) {
 
 // Versão menor para quando o localStorage não comporta tudo
 function slimAutosaveData(data) {
-  const slim = { ...data, reduced: true };
+  const slim = {
+    ...data,
+    // só perde o satélite se havia um
+    satelliteReduced: data.satelliteReduced !== false || !!(data.satellite && data.satellite.dataUrl),
+    reduced: true
+  };
   if (data.satellite) slim.satellite = { ...data.satellite, dataUrl: null };
   // as fotos das galerias também ficam de fora
   if (Array.isArray(data.projectFiles)) slim.projectFiles = data.projectFiles.map(f => ({ ...f, images: {} }));
@@ -391,6 +398,7 @@ function normalizeForHash(data) {
   delete d.savedAt;
   delete d.projectFiles; // compara só o base com o base
   delete d.reduced;
+  delete d.satelliteReduced;
   // vista, não conteúdo: o projeto ativo e o olho de cada projeto
   delete d.activeProjectId;
   if (Array.isArray(d.projects)) d.projects.forEach(p => { if (p) delete p.visible; });
@@ -543,9 +551,15 @@ function sameBaseMap(a, b) {
   catch (e) { return false; }
 }
 
-// Autosave completo: a foto de satélite também conta. O reduzido (ou sem a marca) pode não a ter guardado
+// O satélite do autosave (ou a falta dele) é o do dono: só o false literal garante.
+// Um autosave de antes de satelliteReduced só tem a marca reduced.
+function satelliteKept(autosave) {
+  return autosave.satelliteReduced === false || autosave.reduced === false;
+}
+
+// A foto de satélite também conta, a não ser que o autosave possa não a ter guardado
 function sameSatelliteImage(autosave, data) {
-  if (autosave.reduced !== false) return true;
+  if (!satelliteKept(autosave)) return true;
   const url = d => (d.satellite && d.satellite.dataUrl) || null;
   return url(autosave) === url(data);
 }
@@ -579,14 +593,15 @@ function locallyChangedProjects(autosave, files) {
     .map(f => f.project.id);
 }
 
-// Aplica o autosave no lugar dos arquivos da pasta. O que um autosave reduzido
-// (ou sem a marca) não guardou (satélite, imagens) vem deles.
+// Aplica o autosave no lugar dos arquivos da pasta. O que ele pode não ter guardado
+// vem deles: o satélite sem a garantia de satelliteKept, as imagens sem reduced: false.
 async function applyLocalAutosave(autosave, data, { files, changed }) {
   const guardados = (Array.isArray(autosave.projectFiles) ? autosave.projectFiles : []).filter(f => f && f.project);
+  if (!satelliteKept(autosave) && data.satellite && data.satellite.dataUrl
+      && !(autosave.satellite && autosave.satellite.dataUrl)) {
+    autosave.satellite = { ...(autosave.satellite || data.satellite), dataUrl: data.satellite.dataUrl };
+  }
   if (autosave.reduced !== false) {
-    if (data.satellite && data.satellite.dataUrl && !(autosave.satellite && autosave.satellite.dataUrl)) {
-      autosave.satellite = { ...(autosave.satellite || data.satellite), dataUrl: data.satellite.dataUrl };
-    }
     autosave.images = { ...data.images, ...autosave.images };
     guardados.forEach(f => {
       const arq = files.get(f.project.id);
@@ -658,7 +673,7 @@ function restoreFromLocalStorage() {
     const data = JSON.parse(raw);
     if (!data || !autosaveHasContent(data)) return false;
     deserializeState(data);
-    _satelliteUnknown = data.reduced !== false && !state.satellite.dataUrl;
+    _satelliteUnknown = !satelliteKept(data) && !state.satellite.dataUrl;
     return true;
   } catch (e) { return false; }
 }
