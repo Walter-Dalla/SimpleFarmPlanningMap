@@ -1,0 +1,278 @@
+{
+ "files": {
+  "chacara.json": {
+   "version": 2,
+   "gridCols": 400,
+   "gridRows": 500,
+   "polygons": [
+    {
+     "id": "a",
+     "vertices": [
+      {
+       "x": 10,
+       "y": 10
+      },
+      {
+       "x": 30,
+       "y": 10
+      },
+      {
+       "x": 30,
+       "y": 30
+      },
+      {
+       "x": 10,
+       "y": 30
+      }
+     ]
+    }
+   ],
+   "circles": [],
+   "rulers": [],
+   "doors": [],
+   "utilities": [],
+   "satellite": {
+    "dataUrl": null,
+    "opacity": 0.5,
+    "visible": false
+   },
+   "projects": [
+    {
+     "id": "p1",
+     "name": "Horta",
+     "visible": true,
+     "file": "projeto-horta.json"
+    }
+   ],
+   "activeProjectId": null,
+   "species": [],
+   "photos": [],
+   "images": {},
+   "savedAt": "2026-01-01T10:00:00.000Z"
+  },
+  "projeto-horta.json": {
+   "version": 2,
+   "kind": "project",
+   "project": {
+    "id": "p1",
+    "name": "Horta",
+    "gallery": []
+   },
+   "polygons": [
+    {
+     "id": "b",
+     "vertices": [
+      {
+       "x": 50,
+       "y": 10
+      },
+      {
+       "x": 70,
+       "y": 10
+      },
+      {
+       "x": 70,
+       "y": 30
+      },
+      {
+       "x": 50,
+       "y": 30
+      }
+     ],
+     "projectId": "p1",
+     "tab": "futuro"
+    }
+   ],
+   "circles": [],
+   "rulers": [],
+   "doors": [],
+   "utilities": [],
+   "species": [],
+   "images": {},
+   "savedAt": "2026-01-01T10:00:00.000Z"
+  }
+ },
+ "steps": [
+  {
+   "goto": "@URL@/index.html"
+  },
+  {
+   "wait": "typeof state === 'object' && typeof render === 'function'"
+  },
+  {
+   "eval": "new Promise(r => setTimeout(() => r(1), 500))"
+  },
+  {
+   "eval": "fetch('/__stall/@NAME@/chacara.json').then(r => r.status)",
+   "expect": 200,
+   "name": "hold chacara.json"
+  },
+  {
+   "goto": "@URL@/index.html"
+  },
+  {
+   "wait": "typeof state === 'object' && typeof render === 'function'"
+  },
+  {
+   "eval": "({blocked: document.getElementById('loading').style.display !== 'none', card: document.getElementById('loading-card').getClientRects().length > 0, inert: document.querySelector('.shell').inert, tool: state.tool, polys: state.polygons.map(p => p.id).sort().join(), missing: state.projects.map(p => !!p.missing)})",
+   "expect": {
+    "blocked": true,
+    "card": false,
+    "inert": true,
+    "tool": "select",
+    "polys": "",
+    "missing": []
+   },
+   "name": "chacara.json: blocked, no card yet"
+  },
+  {
+   "click": "#btn-draw",
+   "noScroll": true
+  },
+  {
+   "eval": "(document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'd', bubbles: true, cancelable: true })), state.tool)",
+   "expect": "select",
+   "name": "chacara.json: click and key D do nothing"
+  },
+  {
+   "eval": "new Promise(r => setTimeout(() => r(1), 1300))"
+  },
+  {
+   "eval": "({blocked: document.getElementById('loading').style.display !== 'none', card: document.getElementById('loading-card').getClientRects().length > 0, inert: document.querySelector('.shell').inert, tool: state.tool, polys: state.polygons.map(p => p.id).sort().join(), missing: state.projects.map(p => !!p.missing)})",
+   "expect": {
+    "blocked": true,
+    "card": true,
+    "inert": true,
+    "tool": "select",
+    "polys": "",
+    "missing": []
+   },
+   "name": "chacara.json: card shown after 1.3 s"
+  },
+  {
+   "eval": "fetch('/__free').then(r => r.status)",
+   "expect": 200,
+   "name": "free chacara.json"
+  },
+  {
+   "eval": "new Promise(r => setTimeout(() => r(1), 700))"
+  },
+  {
+   "eval": "({blocked: document.getElementById('loading').style.display !== 'none', card: document.getElementById('loading-card').getClientRects().length > 0, inert: document.querySelector('.shell').inert, tool: state.tool, polys: state.polygons.map(p => p.id).sort().join(), missing: state.projects.map(p => !!p.missing)})",
+   "expect": {
+    "blocked": false,
+    "card": false,
+    "inert": false,
+    "tool": "select",
+    "polys": "a,b",
+    "missing": [
+     false
+    ]
+   },
+   "name": "chacara.json: free after the read"
+  },
+  {
+   "click": "#btn-draw",
+   "noScroll": true
+  },
+  {
+   "eval": "state.tool",
+   "expect": "draw",
+   "name": "chacara.json: the tool button works"
+  },
+  {
+   "goto": "@URL@/index.html"
+  },
+  {
+   "wait": "typeof state === 'object' && typeof render === 'function'"
+  },
+  {
+   "eval": "new Promise(r => setTimeout(() => r(1), 500))"
+  },
+  {
+   "eval": "fetch('/__stall/@NAME@/projeto-horta.json').then(r => r.status)",
+   "expect": 200,
+   "name": "hold projeto-horta.json"
+  },
+  {
+   "goto": "@URL@/index.html"
+  },
+  {
+   "wait": "typeof state === 'object' && typeof render === 'function'"
+  },
+  {
+   "wait": "state.polygons.length === 1"
+  },
+  {
+   "eval": "({blocked: document.getElementById('loading').style.display !== 'none', card: document.getElementById('loading-card').getClientRects().length > 0, inert: document.querySelector('.shell').inert, tool: state.tool, polys: state.polygons.map(p => p.id).sort().join(), missing: state.projects.map(p => !!p.missing)})",
+   "expect": {
+    "blocked": true,
+    "card": false,
+    "inert": true,
+    "tool": "select",
+    "polys": "a",
+    "missing": [
+     false
+    ]
+   },
+   "name": "projeto-horta.json: blocked, no card yet"
+  },
+  {
+   "click": "#btn-draw",
+   "noScroll": true
+  },
+  {
+   "eval": "(document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'd', bubbles: true, cancelable: true })), state.tool)",
+   "expect": "select",
+   "name": "projeto-horta.json: click and key D do nothing"
+  },
+  {
+   "eval": "new Promise(r => setTimeout(() => r(1), 1300))"
+  },
+  {
+   "eval": "({blocked: document.getElementById('loading').style.display !== 'none', card: document.getElementById('loading-card').getClientRects().length > 0, inert: document.querySelector('.shell').inert, tool: state.tool, polys: state.polygons.map(p => p.id).sort().join(), missing: state.projects.map(p => !!p.missing)})",
+   "expect": {
+    "blocked": true,
+    "card": true,
+    "inert": true,
+    "tool": "select",
+    "polys": "a",
+    "missing": [
+     false
+    ]
+   },
+   "name": "projeto-horta.json: card shown after 1.3 s"
+  },
+  {
+   "eval": "fetch('/__free').then(r => r.status)",
+   "expect": 200,
+   "name": "free projeto-horta.json"
+  },
+  {
+   "eval": "new Promise(r => setTimeout(() => r(1), 700))"
+  },
+  {
+   "eval": "({blocked: document.getElementById('loading').style.display !== 'none', card: document.getElementById('loading-card').getClientRects().length > 0, inert: document.querySelector('.shell').inert, tool: state.tool, polys: state.polygons.map(p => p.id).sort().join(), missing: state.projects.map(p => !!p.missing)})",
+   "expect": {
+    "blocked": false,
+    "card": false,
+    "inert": false,
+    "tool": "select",
+    "polys": "a,b",
+    "missing": [
+     false
+    ]
+   },
+   "name": "projeto-horta.json: free after the read"
+  },
+  {
+   "click": "#btn-draw",
+   "noScroll": true
+  },
+  {
+   "eval": "state.tool",
+   "expect": "draw",
+   "name": "projeto-horta.json: the tool button works"
+  }
+ ]
+}

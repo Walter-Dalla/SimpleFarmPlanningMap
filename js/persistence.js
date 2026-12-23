@@ -428,10 +428,31 @@ function reloadFromJSONFile(input) {
   reader.readAsText(file);
 }
 
+// Enquanto a pasta é lida na partida nada pode ser editado: a carga troca o documento
+// e o que fosse desenhado nesse meio se perderia. O cartão só aparece se a leitura demora.
+let _blockTimer = null;
+function blockEditing(on) {
+  const el = document.getElementById('loading');
+  const card = document.getElementById('loading-card');
+  clearTimeout(_blockTimer);
+  card.style.display = 'none';
+  el.classList.add('is-quiet');
+  el.style.display = on ? '' : 'none';
+  document.querySelector('.shell').inert = on;
+  if (on) _blockTimer = setTimeout(() => { el.classList.remove('is-quiet'); card.style.display = ''; }, 1000);
+}
+
+// Partida: lê a pasta com a edição bloqueada. Lida, com falha ou sem arquivo, o mapa é liberado.
+async function tryLoadDefaultFile() {
+  blockEditing(true);
+  try { return await loadDefaultFile(); }
+  finally { blockEditing(false); }
+}
+
 // Try to load chacara.json from same directory (works on HTTP servers; blocked on file:// in Chrome)
 // Depois do base, abre ao lado dele o arquivo de cada projeto da lista, em ordem.
 // Se o navegador guardou alterações mais novas que a pasta, pergunta antes de aplicar.
-async function tryLoadDefaultFile() {
+async function loadDefaultFile() {
   const local = readStoredAutosave();
   _autosaveHeld = true;
   clearTimeout(_autosaveTimer);
@@ -485,18 +506,11 @@ async function askLocalOrFolder(local, data) {
   if (!local || !autosaveHasContent(local.data)) return null;
   // data ausente ou inválida vira NaN e a comparação dá false
   if (!(Date.parse(local.ts) > Date.parse(data.savedAt))) return null;
-  // Leitura demorada: avisa, porque a carga troca o que for desenhado enquanto isso
-  const aviso = setTimeout(() => showToast({
-    id: 'lendo-pasta', warn: true,
-    title: 'Lendo os arquivos da pasta…',
-    text: 'Espere terminar antes de desenhar: o que for feito agora se perde.'
-  }), 1000);
-  let files;
-  try { files = await fetchProjectFilesData(data); }
-  finally { clearTimeout(aviso); closeToast('lendo-pasta'); }
+  const files = await fetchProjectFilesData(data);
   const changed = locallyChangedProjects(local.data, files);
   if (!changed.length && sameBaseMap(local.data, data) && sameSatelliteImage(local.data, data)) return { viewOnly: true };
   const quando = d => new Date(d).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+  blockEditing(false); // a pergunta já é modal
   const usarLocal = await askConfirm({
     title: 'Usar as alterações locais?',
     text: 'O navegador guardou alterações de ' + quando(local.ts)
@@ -504,6 +518,7 @@ async function askLocalOrFolder(local, data) {
     ok: 'Usar alterações locais',
     cancel: 'Usar arquivos da pasta'
   });
+  blockEditing(true);
   return usarLocal ? { files, changed } : null;
 }
 
