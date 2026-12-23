@@ -476,7 +476,15 @@ async function askLocalOrFolder(local, data) {
   if (!local || !autosaveHasContent(local.data)) return null;
   // data ausente ou inválida vira NaN e a comparação dá false
   if (!(Date.parse(local.ts) > Date.parse(data.savedAt))) return null;
-  const files = await fetchProjectFilesData(data);
+  // Leitura demorada: avisa, porque a carga troca o que for desenhado enquanto isso
+  const aviso = setTimeout(() => showToast({
+    id: 'lendo-pasta', warn: true,
+    title: 'Lendo os arquivos da pasta…',
+    text: 'Espere terminar antes de desenhar: o que for feito agora se perde.'
+  }), 1000);
+  let files;
+  try { files = await fetchProjectFilesData(data); }
+  finally { clearTimeout(aviso); closeToast('lendo-pasta'); }
   const changed = locallyChangedProjects(local.data, files);
   if (!changed.length && sameBaseMap(local.data, data)) return null;
   const quando = d => new Date(d).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
