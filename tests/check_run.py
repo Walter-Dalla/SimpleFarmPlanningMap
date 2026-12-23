@@ -19,6 +19,16 @@ import tempfile
 TESTES = os.path.dirname(os.path.abspath(__file__))
 LER = "fetch('@URL@/%s').then(r => r.ok ? r.json() : r.status)"
 BOM = [{'eval': '1 + 1', 'expect': 2}]
+# Cada lado prende a própria leitura e só o outro a solta: passa se os dois estão abertos juntos.
+# Quem foi solto solta o outro mais uma vez antes de sair, e o outro já tinha prendido a dele.
+ENCONTRO = """(async () => {
+  await fetch('/__stall/@NAME@/x');
+  let solto = false;
+  fetch('/@NAME@/x').then(() => { solto = true; });
+  while (!solto) { await fetch('/__free/%s'); await new Promise(r => setTimeout(r, 100)); }
+  await fetch('/__free/%s');
+  return 1;
+})()"""
 ARQUIVOS = {
     '../index.html': '<!doctype html><title>index</title>',
     '../pagina.html': '<!doctype html><title>pagina</title>',
@@ -64,6 +74,10 @@ ARQUIVOS = {
         {'eval': "fetch('/@NAME@/x').then(r => r.status)", 'expect': 404},
         {'eval': "Promise.race([window.outro, new Promise(r => setTimeout(() => r('presa'), 1000))])", 'expect': 'presa'},
         {'eval': "fetch('/__free').then(() => window.outro)", 'expect': 404}]},
+    'http/encontro-a.json': {'files': {}, 'steps': [
+        {'goto': '@URL@/index.html'}, {'eval': ENCONTRO % ('encontro-b', 'encontro-b'), 'expect': 1}]},
+    'http/encontro-b.json': {'files': {}, 'steps': [
+        {'goto': '@URL@/index.html'}, {'eval': ENCONTRO % ('encontro-a', 'encontro-a'), 'expect': 1}]},
     'http/lista.json': BOM,
     'http/files-ruim.json': {'files': [], 'steps': BOM},
 }
@@ -84,6 +98,9 @@ CASOS = [
     (['--jobs', '2', 'preso', 'nao-existe'], 5, None, LINHAS_PRESO, 1),
     (['bom', 'errado'], 120, '/nao/existe', LINHAS_SEM_NAVEGADOR, 2),
     (['--jobs', '2', 'bom', 'errado'], 120, '/nao/existe', LINHAS_SEM_NAVEGADOR, 2),
+    # Prazo abaixo dos 60 s em que o servidor solta sozinho uma leitura presa.
+    (['--jobs', '2', 'encontro-a', 'encontro-b'], 50, None,
+     [r'PASS encontro-a · 2 steps', r'PASS encontro-b · 2 steps', r'tests: 2 passed, 0 failed'], 0),
     (['--jobs', '0', 'bom'], 120, None, [r'usage: .+', r'.+ error: argument --jobs: .+'], 2),
     (['--page', 'pagina.html', 'pagina'], 120, None, [r'PASS pagina · 2 steps', r'tests: 1 passed, 0 failed'], 0),
     (['--page', 'pagina.html', 'pagina-http'], 120, None, [r'PASS pagina-http · 3 steps', r'tests: 1 passed, 0 failed'], 0),
