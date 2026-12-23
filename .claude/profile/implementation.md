@@ -12,6 +12,7 @@ No build: the browser loads `index.html` and the scripts as they are. [README]
 
 ## Tests
 Area: `python3 tests/run.py <name…>`; a name is a file of `tests/steps/` (page opened from disk) or `tests/http/` (served with a data folder); format in the header of `tests/run.py`. Needs Node 22 and a Chromium. [pending-006-025]
+A prototype measurement takes the shape of a `tests/http/*.json` or `tests/steps/*.json` file, so a lane can copy it as its test. [pending-006-025]
 Suite: the `suite` key of § Commands (`tests/check_run.py` proves the runner fails when it must). CI runs it on every PR: `.github/workflows/ci.yml`. [pending-006-025]
 Acceptance of an item = the `typecheck` key green plus its behaviour in a test of `tests/`. [pending-006-025]
 
