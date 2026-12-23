@@ -381,9 +381,9 @@ canvas.addEventListener('mousedown', e => {
       return;
     }
 
-    // Vértices do polígono selecionado ficam sempre disponíveis
+    // Vértices do polígono selecionado ficam disponíveis enquanto ele aparece
     const selP = state.polygons.find(p => p.id === state.selectedId);
-    if (selP) {
+    if (selP && shapeIsVisible({ type: 'polygon', shape: selP })) {
       const vi = selP.vertices.findIndex(v => Math.hypot(v.x - fx, v.y - fy) <= cellTolerance(9));
       if (vi !== -1) {
         state.vertexDrag.active = true;
@@ -399,7 +399,7 @@ canvas.addEventListener('mousedown', e => {
     // Check resize handle on selected circle first
     if (state.selectedId) {
       const selC = state.circles.find(c => c.id === state.selectedId);
-      if (selC) {
+      if (selC && shapeIsVisible({ type: 'circle', shape: selC })) {
         const wRaw = screenToWorld(cp.x, cp.y);
         const distFromCenter = Math.hypot(wRaw.x / CELL_PX - selC.center.x, wRaw.y / CELL_PX - selC.center.y);
         const threshold = Math.max(PICK_CELLS, selC.radius * 0.12);
