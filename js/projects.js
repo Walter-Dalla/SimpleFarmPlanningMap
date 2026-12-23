@@ -260,7 +260,7 @@ function newObjectFields(kind) {
   else if (L.atual && !L.futuro) tab = 'atual';
   else tab = ativo ? 'futuro' : 'atual';
   const projectId = ativo ? ativo.id : ensureProjectFor(tab);
-  if (kind === 'ruler' || kind === 'utility') return { projectId };
+  if (kind === 'ruler') return { projectId }; // a régua não tem camada
   return { tab, projectId };
 }
 

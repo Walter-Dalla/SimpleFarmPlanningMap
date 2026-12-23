@@ -19,6 +19,7 @@ function createUtility(points, overrides) {
     kind: kind,
     points: points.map(p => ({ x: p.x, y: p.y })),
     label: '', gauge: '', description: '',
+    tab: 'atual',
     color: utilityKindInfo(kind).color,
     createdAt: Date.now()
   }, overrides || {});
@@ -65,9 +66,15 @@ function utilityLengthM(u) {
   return s;
 }
 
+// A instalação segue o grupo Instalações e a sua própria camada (Atual ou Futuro); o olho do projeto vale por cima
+function utilityIsVisible(u) {
+  if (!state.activeLayers.instalacoes) return false;
+  if (objectHiddenByProject(u)) return false;
+  return (u.tab || 'atual') === 'futuro' ? !!state.activeLayers.futuro : !!state.activeLayers.atual;
+}
+
 function getVisibleUtilities() {
-  if (!state.activeLayers.instalacoes) return [];
-  return state.utilities.filter(u => !objectHiddenByProject(u));
+  return state.utilities.filter(utilityIsVisible);
 }
 
 function utilityHitTest(cx, cy) {

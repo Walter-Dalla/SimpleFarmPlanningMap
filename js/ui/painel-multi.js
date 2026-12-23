@@ -12,7 +12,7 @@ mountUI('sb-polygon', `
           </select>
         </label>
         <div class="field">
-          <span class="field-label">Camada (formas, círculos e portas)</span>
+          <span class="field-label">Camada (formas, círculos, portas e instalações)</span>
           <div class="pills" id="sb-multi-tab" role="group" aria-label="Camada">
             <button class="pill" data-value="atual" aria-pressed="false" onclick="applyLayerToSelection('atual')">Atual</button>
             <button class="pill" data-value="futuro" aria-pressed="false" onclick="applyLayerToSelection('futuro')">Futuro</button>
