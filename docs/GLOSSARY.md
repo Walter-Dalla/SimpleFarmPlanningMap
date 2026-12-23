@@ -9,11 +9,10 @@ Nome de negócio (README e interface) ↔ identificador no código. Semeado a pa
 | Forma | `findShapeById`, `findSelected`, `state.selectedId` | polígono ou círculo; o retorno é `{ type, shape }` |
 | Polígono | `state.polygons`, `createPolygon`, `drawPolygon` | sem campo `type` |
 | Círculo | `state.circles`, `createCircle`, `drawCircle` | tem `type: 'circle'` |
-| Vértice | `vertices`, `enterVertexEdit`, `state.vertexDrag` | ferramenta `editVertices` |
+| Vértice | `vertices`, `state.vertexDrag` | arrastado com a ferramenta `select` |
 | Nome | `label` | a interface mostra "Nome" |
 | Categoria | `category`, `CATEGORY_DEFAULTS`, `CATEGORY_LABELS` | valores `construcao`, `arvore`, `arvore_frutifera`, `plantio` |
-| Status | `status` | valores `existe`, `projeto`, `em_construcao` |
-| Camada | `tab` | valores `atual`, `futuro` |
+| Camada | `tab` | valores `atual`, `futuro`; também em portas e instalações (sem o campo = Atual); réguas não têm |
 | Fusão | `mergeSelectedWith`, `computePolygonUnion`, `state.mergeMode` | botão "Fundir" |
 
 ## Mapa
@@ -21,12 +20,14 @@ Nome de negócio (README e interface) ↔ identificador no código. Semeado a pa
 | Negócio | Código | Evite / nota |
 |---|---|---|
 | Grade | `state.gridCols`, `state.gridRows`, `applyGridSize`, `drawGridLines` | |
+| Limites da grade | `GRID_MIN`, `GRID_MAX`, `gridSizeValue`, `gridSizeFromFields` | 10 a 6000 células; valor inválido volta ao padrão |
 | Célula | `CELL_M`, `CELL_PX`, `snapToGrid`, `cellToWorld` | 10 cm reais (`CELL_M = 0.1`) |
-| Ferramenta | `state.tool`, `setTool` | valores `select`, `draw`, `drawCircle`, `pan`, `editVertices` |
+| Ferramenta | `state.tool`, `setTool` | valores `select`, `draw`, `drawCircle`, `ruler`, `door`, `utility`, `photo`, `pan` |
 | Zoom | `zoomAt`, `MIN_ZOOM`, `MAX_ZOOM` | |
 | Mover mapa | `state.pan`, `state.panX`, `state.panY` | "pan" na interface |
 | Ajustar vista | `fitView` | |
-| Filtro de camadas | `state.activeLayers`, `setLayerMode`, `toggleLayer`, `layerVisible` | "Ambos / Atual / Futuro" na barra superior e um olho por grupo (Construção, Árvores) em "Mostrar no mapa" |
+| Filtro de camadas | `state.activeLayers`, `setLayerMode`, `toggleLayer`, `layerVisible` | "Ambos / Atual / Futuro" na barra superior e um olho por grupo (Construção, Árvores, Réguas, Instalações, Portas, Fotos) em "Mostrar no mapa"; `utilityIsVisible` para instalações |
+| Seleção escondida | `hiddenSelectionReason`, `renderHiddenNotice` | o elemento segue selecionado (Del ainda apaga); o painel avisa e oferece mostrar |
 | Satélite | `state.satellite`, `loadSatelliteImage`, `removeSatellite`, `drawSatellite` | |
 | Bordas rotuladas | `drawBorderLabels` | nomes de ruas e vizinhos fixos no código |
 | Painel lateral | `renderSidebar`, `updateSelected` | |
@@ -41,15 +42,16 @@ Nome de negócio (README e interface) ↔ identificador no código. Semeado a pa
 | Recarregar JSON | `reloadFromJSONFile`, `normalizeForHash`, `simpleHash` | compara com o `localStorage` antes de carregar |
 | Autosave | `scheduleAutosave`, `restoreFromLocalStorage` | chave `chacara_autosave` |
 | Arquivo padrão | `tryLoadDefaultFile` | `chacara.json`, só por HTTP |
+| Alterações locais ou arquivos da pasta | `askLocalOrFolder`, `applyLocalAutosave`, `_autosaveHeld` | pergunta na abertura quando o autosave é mais novo que a pasta e diferente dela; nada é aplicado nem gravado até a resposta |
 
 ## Armadilhas
 
 | No código | Significa | Por quê |
 |---|---|---|
 | `tab` | a Camada da forma (Atual ou Futuro) | o nome vem dos antigos botões `tab-atual` e `tab-futuro`, não de uma aba de interface |
-| `state.activeLayers` | filtros de visibilidade: duas camadas (`atual`, `futuro`), dois grupos de categoria (`construcao`, `arvores`) e as camadas de objetos (`reguas`, `instalacoes`, `fotos`) | a forma aparece se a camada dela estiver ligada E o grupo dela também (Plantio segue só a camada); regra única em `layerVisible` |
-| `construcao` | a categoria Construção, e também a chave de filtro em `activeLayers` | o status "Em construção" é outro valor: `em_construcao` |
-| `radius` | raio do círculo em células | metros = células × 0,3; o painel converte ao ler e ao gravar |
+| `state.activeLayers` | filtros de visibilidade: duas camadas (`atual`, `futuro`), dois grupos de categoria (`construcao`, `arvores`) e as camadas de objetos (`reguas`, `instalacoes`, `portas`, `fotos`) | a forma aparece se a camada dela estiver ligada E o grupo dela também (Plantio segue só a camada); regra única em `layerVisible` |
+| `construcao` | a categoria Construção, e também a chave de filtro em `activeLayers` | o mesmo nome nos dois lugares |
+| `radius` | raio do círculo em células | metros = células × 0,1 (`CELL_M`); o painel converte ao ler e ao gravar |
 | `vertices` | pontos do polígono em células da grade | pixels de mundo = células × `CELL_PX` |
 
 ## Projetos, espécies e fotos

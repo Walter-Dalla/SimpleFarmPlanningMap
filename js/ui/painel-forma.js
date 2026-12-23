@@ -7,7 +7,7 @@ mountUI('sb-polygon', `
         </label>
         <label class="field">
           <span class="field-label">Categoria</span>
-          <select class="input" id="sb-category" onchange="updateSelected('category',this.value);applyDefaultColor()">
+          <select class="input" id="sb-category" onchange="updateSelected('category',this.value);applyDefaultColor();renderSidebar()">
             <option value="construcao">Construção</option>
             <option value="arvore">Árvore</option>
             <option value="arvore_frutifera">Árvore frutífera</option>

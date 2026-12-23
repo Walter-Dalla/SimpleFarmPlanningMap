@@ -119,9 +119,10 @@ function updateSelected(field, value) {
       patch.projectId = ensureProjectFor('futuro');
       aplica();
     });
-    return;
+  } else {
+    aplica();
   }
-  aplica();
+  if (field === 'category') updateLegend(); // contagens dos grupos e legenda
 }
 
 // Campos extras que acompanham a forma ao duplicar e ao fundir

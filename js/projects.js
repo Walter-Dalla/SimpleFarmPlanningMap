@@ -260,7 +260,7 @@ function newObjectFields(kind) {
   else if (L.atual && !L.futuro) tab = 'atual';
   else tab = ativo ? 'futuro' : 'atual';
   const projectId = ativo ? ativo.id : ensureProjectFor(tab);
-  if (kind === 'ruler' || kind === 'utility') return { projectId };
+  if (kind === 'ruler') return { projectId }; // a régua não tem camada
   return { tab, projectId };
 }
 
@@ -372,11 +372,11 @@ function projectSlug(name) {
 }
 
 // Arquivo de cada projeto da lista, na ordem: o guardado ou um novo pelo nome;
-// dois nomes iguais viram -2, -3…
-function projectFileMap() {
-  const usados = new Set(state.projects.filter(p => p.file).map(p => p.file.toLowerCase()));
+// dois nomes iguais viram -2, -3… list: outra lista de projetos (a de um arquivo ainda não aplicado)
+function projectFileMap(list = state.projects) {
+  const usados = new Set(list.filter(p => p.file).map(p => p.file.toLowerCase()));
   const mapa = new Map();
-  state.projects.forEach(p => {
+  list.forEach(p => {
     if (p.file) { mapa.set(p.id, p.file); return; }
     const nome = projectFileBase(p);
     let arq = nome + '.json';

@@ -40,6 +40,7 @@ function toggleLayer(v) {
   btn.setAttribute('aria-pressed', state.activeLayers[v] ? 'true' : 'false');
   if (v === 'fotos') photoLayerToggled();
   scheduleRender();
+  renderSidebar(); // o aviso de elemento oculto aparece ou some na hora
 }
 
 // Modo das camadas: 'ambos', 'atual' ou 'futuro'
@@ -52,6 +53,7 @@ function setLayerMode(m) {
     b.setAttribute('aria-pressed', modo === m ? 'true' : 'false');
   });
   scheduleRender();
+  renderSidebar(); // o aviso de elemento oculto aparece ou some na hora
 }
 
 // Diálogo "Todos os atalhos"

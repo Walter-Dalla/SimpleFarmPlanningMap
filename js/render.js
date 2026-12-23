@@ -89,8 +89,14 @@ function drawGridLines() {
   ctx.strokeRect(0, 0, gW, gH);
 }
 
+// Metros com vírgula decimal e sem ",0" (40, 40,5)
+function metersLabel(v) {
+  return String(Math.round(v * 10) / 10).replace('.', ',');
+}
+
 function drawBorderLabels() {
   if (pixelsPerMeter() < 5) return;
+  const largura = metersLabel(state.gridCols * CELL_M), altura = metersLabel(state.gridRows * CELL_M);
   const gW = state.gridCols * CELL_PX, gH = state.gridRows * CELL_PX;
   const fs = clamp(10 / state.zoom, 5, 18);
   ctx.save();
@@ -99,17 +105,17 @@ function drawBorderLabels() {
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'bottom';
-  ctx.fillText('Rua Adolfo Germano Rogge — frente (40m)', gW / 2, -4 / state.zoom);
+  ctx.fillText(`Rua Adolfo Germano Rogge — frente (${largura}m)`, gW / 2, -4 / state.zoom);
 
   ctx.textBaseline = 'top';
-  ctx.fillText('Vizinho Campo de Futebol — fundo (40m)', gW / 2, gH + 4 / state.zoom);
+  ctx.fillText(`Vizinho Campo de Futebol — fundo (${largura}m)`, gW / 2, gH + 4 / state.zoom);
 
   ctx.save();
   ctx.translate(-10 / state.zoom, gH / 2);
   ctx.rotate(-Math.PI / 2);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'bottom';
-  ctx.fillText('Rua Nalim Sobrinho (50m)', 0, 0);
+  ctx.fillText(`Rua Nalim Sobrinho (${altura}m)`, 0, 0);
   ctx.restore();
 
   ctx.save();
@@ -117,7 +123,7 @@ function drawBorderLabels() {
   ctx.rotate(Math.PI / 2);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'bottom';
-  ctx.fillText('Vizinho Chiquinho (50m)', 0, 0);
+  ctx.fillText(`Vizinho Chiquinho (${altura}m)`, 0, 0);
   ctx.restore();
 
   ctx.restore();
@@ -130,9 +136,14 @@ function layerVisible(s) {
   if (objectHiddenByProject(s)) return false;
   const L = state.activeLayers;
   if (!((s.tab || 'atual') === 'futuro' ? L.futuro : L.atual)) return false;
-  if (s.category === 'construcao') return L.construcao;
-  if (s.category === 'arvore' || s.category === 'arvore_frutifera') return L.arvores;
-  return true;
+  const grupo = categoryGroupKey(s.category);
+  return !grupo || L[grupo];
+}
+
+// Grupo de "Mostrar no mapa" de uma categoria; null se ela não tem (Plantio)
+function categoryGroupKey(cat) {
+  if (cat === 'construcao') return 'construcao';
+  return cat === 'arvore' || cat === 'arvore_frutifera' ? 'arvores' : null;
 }
 
 function getVisiblePolygons() {
@@ -429,6 +440,9 @@ function drawSideNumbers(poly) {
   ctx.restore();
 }
 
+// Opacidade das portas e instalações da camada Futuro
+const FUTURE_OBJECT_ALPHA = 0.5;
+
 // ── INSTALAÇÕES ──
 function drawUtilities() {
   const vis = getVisibleUtilities();
@@ -474,6 +488,7 @@ function drawUtility(util, isSelected) {
   const w = pts.map(p => cellToWorld(p.x, p.y));
 
   ctx.save();
+  if (util.tab === 'futuro') ctx.globalAlpha = FUTURE_OBJECT_ALPHA;
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
 
@@ -564,7 +579,10 @@ function drawDoor(door, isSelected) {
   const jamb = clamp(len * 0.3, 1.5 * CELL_PX, 5 * CELL_PX); // haste de 15cm a 50cm
   const serif = jamb * 0.5;
 
+  // relativo ao alfa de quem chama: a prévia da ferramenta Porta já chega translúcida
+  const base = ctx.globalAlpha * (door.tab === 'futuro' ? FUTURE_OBJECT_ALPHA : 1);
   ctx.save();
+  ctx.globalAlpha = base;
   ctx.setLineDash([]);
   ctx.lineCap = 'butt';
 
@@ -596,7 +614,7 @@ function drawDoor(door, isSelected) {
     const H = cellToWorld(sw.dobradica.x, sw.dobradica.y);
     const F = cellToWorld(sw.aberta.x, sw.aberta.y);
     const raio = sw.raio * CELL_PX;
-    ctx.globalAlpha = 0.6;
+    ctx.globalAlpha = 0.6 * base;
     ctx.lineWidth = 1.2 / state.zoom;
     ctx.beginPath();
     ctx.arc(H.x, H.y, raio, sw.anguloFechada, sw.anguloAberta, sw.lado < 0);
@@ -605,7 +623,7 @@ function drawDoor(door, isSelected) {
     ctx.moveTo(H.x, H.y);
     ctx.lineTo(F.x, F.y);
     ctx.stroke();
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = base;
   }
 
   if (isSelected && selecaoUnica()) {
@@ -982,8 +1000,6 @@ function updateCoordDisplay() {
   const mx = (c.x * CELL_M).toFixed(1), my = (c.y * CELL_M).toFixed(1);
   document.getElementById('coord-display').textContent = `x:${mx}m y:${my}m | ${state.zoom.toFixed(1)}×`;
   document.getElementById('zoom-val').textContent = Math.round(state.zoom * 100) + '%';
-  // metros com vírgula decimal e sem ",0" (40, 40,5)
-  const m = v => String(Math.round(v * 10) / 10).replace('.', ',');
   document.getElementById('terrain-hint').textContent =
-    `Terreno ${m(state.gridCols * CELL_M)} × ${m(state.gridRows * CELL_M)} m · grade de ${Math.round(CELL_M * 100)} cm`;
+    `Terreno ${metersLabel(state.gridCols * CELL_M)} × ${metersLabel(state.gridRows * CELL_M)} m · grade de ${Math.round(CELL_M * 100)} cm`;
 }

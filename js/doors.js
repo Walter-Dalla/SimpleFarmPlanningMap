@@ -3,6 +3,7 @@
 // serifas nas pontas, e o vão entre elas é a largura da porta.
 const DOOR_COLOR = '#1f2937';
 const DOOR_DEFAULT_M = 1;
+const DOOR_MAX_M = 10; // maior vão digitado no painel; arrastar a ponta não tem limite
 
 function createDoor(a, b, overrides) {
   return Object.assign({
@@ -76,6 +77,8 @@ function rotateDoorTool(dir) {
 function addDoor(d) {
   pushHistory(null);
   state.doors.push(d);
+  // A porta nasce visível mesmo que o grupo esteja escondido
+  if (!state.activeLayers.portas) toggleLayer('portas');
   state.dirty = true;
   scheduleAutosave();
   scheduleRender();
@@ -104,8 +107,9 @@ function deleteDoor(id) {
   updateLegend();
 }
 
-// A porta pertence à sua própria camada: Atual ou Futuro; o olho do projeto vale por cima
+// A porta segue o grupo Portas e a sua própria camada (Atual ou Futuro); o olho do projeto vale por cima
 function doorIsVisible(d) {
+  if (!state.activeLayers.portas) return false;
   if (objectHiddenByProject(d)) return false;
   return (d.tab || 'atual') === 'futuro' ? !!state.activeLayers.futuro : !!state.activeLayers.atual;
 }
@@ -143,7 +147,7 @@ function updateDoorWidth(metrosStr) {
   const m = parseFloat(metrosStr);
   const sel = findSelected();
   if (!sel || sel.type !== 'door' || isNaN(m) || m < 0.1) return;
-  setDoorGeometry(sel.shape.id, m, doorAngleDeg(sel.shape));
+  setDoorGeometry(sel.shape.id, Math.min(m, DOOR_MAX_M), doorAngleDeg(sel.shape));
 }
 
 function updateDoorAngle(grausStr) {

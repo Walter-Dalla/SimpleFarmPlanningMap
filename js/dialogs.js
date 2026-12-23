@@ -48,19 +48,21 @@ function dialogOpen() {
 
 // Pergunta sim/não. Resolve true no botão de confirmar; false em Cancelar,
 // Esc ou clique fora do cartão. Um diálogo por vez: abrir outro responde false ao anterior.
-function askConfirm({ title, text, ok, danger } = {}) {
+function askConfirm({ title, text, ok, cancel, danger } = {}) {
   if (dialogOpen() || dialogResolve) closeDialog(false);
   const okBtn = document.getElementById('dialog-ok');
+  const cancelBtn = document.getElementById('dialog-cancel');
   const textEl = document.getElementById('dialog-text');
   document.getElementById('dialog-title').textContent = title || '';
   textEl.textContent = text || '';
   textEl.style.display = text ? '' : 'none';
   okBtn.textContent = ok || 'OK';
+  cancelBtn.textContent = cancel || 'Cancelar';
   okBtn.classList.toggle('primary', !danger);
   okBtn.classList.toggle('danger-solid', !!danger);
   dialogReturnFocus = document.activeElement;
   document.getElementById('dialog').style.display = '';
-  document.getElementById('dialog-cancel').focus();
+  cancelBtn.focus();
   return new Promise(resolve => { dialogResolve = resolve; });
 }
 

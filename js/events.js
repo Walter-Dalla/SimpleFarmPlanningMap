@@ -1,4 +1,6 @@
 let _justDblClicked = false;
+let _pressAddedVertex = false; // o último clique acrescentou um vértice ao desenho
+let _spacePan = false; // Espaço segurado: Mover temporário ligado
 
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
@@ -156,6 +158,7 @@ canvas.addEventListener('mousemove', e => {
 
 canvas.addEventListener('mousedown', e => {
   _justDblClicked = false;
+  _pressAddedVertex = false;
   // Clicar no mapa devolve o teclado para o mapa: se o foco tinha ficado num
   // campo da barra lateral ou no seletor do topo, as setas e os atalhos
   // (M, Del, Ctrl+Z...) iam para lá em vez de agir sobre a seleção.
@@ -200,6 +203,7 @@ canvas.addEventListener('mousedown', e => {
       if (Math.hypot(cell.x - f.x, cell.y - f.y) <= PICK_CELLS) { finalizePolygon(); return; }
     }
     state.drawing.vertices.push({ x: cell.x, y: cell.y });
+    _pressAddedVertex = true;
     scheduleRender();
     return;
   }
@@ -377,9 +381,9 @@ canvas.addEventListener('mousedown', e => {
       return;
     }
 
-    // Vértices do polígono selecionado ficam sempre disponíveis
+    // Vértices do polígono selecionado ficam disponíveis enquanto ele aparece
     const selP = state.polygons.find(p => p.id === state.selectedId);
-    if (selP) {
+    if (selP && shapeIsVisible({ type: 'polygon', shape: selP })) {
       const vi = selP.vertices.findIndex(v => Math.hypot(v.x - fx, v.y - fy) <= cellTolerance(9));
       if (vi !== -1) {
         state.vertexDrag.active = true;
@@ -395,7 +399,7 @@ canvas.addEventListener('mousedown', e => {
     // Check resize handle on selected circle first
     if (state.selectedId) {
       const selC = state.circles.find(c => c.id === state.selectedId);
-      if (selC) {
+      if (selC && shapeIsVisible({ type: 'circle', shape: selC })) {
         const wRaw = screenToWorld(cp.x, cp.y);
         const distFromCenter = Math.hypot(wRaw.x / CELL_PX - selC.center.x, wRaw.y / CELL_PX - selC.center.y);
         const threshold = Math.max(PICK_CELLS, selC.radius * 0.12);
@@ -522,7 +526,10 @@ function algumArrasteAtivo() {
 }
 
 window.addEventListener('mouseup', finishPointerAction);
-window.addEventListener('blur', () => { if (algumArrasteAtivo()) finishPointerAction(); });
+window.addEventListener('blur', () => {
+  if (algumArrasteAtivo()) finishPointerAction();
+  if (_spacePan) endSpacePan(); // o Espaço solto fora da janela não gera keyup
+});
 
 canvas.addEventListener('dblclick', e => {
   if (state.tool === 'utility') {
@@ -533,8 +540,10 @@ canvas.addEventListener('dblclick', e => {
   }
   if (state.tool !== 'draw') return;
   _justDblClicked = true;
-  // Remove the last vertex added by the second click of dblclick
-  if (state.drawing.vertices.length > 3) state.drawing.vertices.pop();
+  // O vértice do segundo clique sempre sobra, mesmo que o mouse tenha tremido
+  // e ele tenha caído em outra célula
+  if (_pressAddedVertex) state.drawing.vertices.pop();
+  _pressAddedVertex = false;
   finalizePolygon();
 });
 
@@ -575,7 +584,9 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     // botão em foco seria clicado pelo navegador no Espaço: tira o foco antes do pan
     if (tag === 'BUTTON') e.target.blur();
-    if (!state.pan.active) {
+    // a repetição da tecla segurada não troca a ferramenta a restaurar
+    if (!_spacePan && !state.pan.active) {
+      _spacePan = true;
       state.pan.prevTool = state.tool;
       state.tool = 'pan';
       canvas.style.cursor = 'grab';
@@ -609,13 +620,18 @@ document.addEventListener('keydown', e => {
 });
 
 document.addEventListener('keyup', e => {
-  if (e.key === ' ' && !shortcutsOpen()) {
-    state.tool = state.pan.prevTool || 'select';
-    canvas.style.cursor = state.tool === 'draw' ? 'crosshair' : 'default';
-    state.pan.active = false;
-    scheduleRender();
-  }
+  if (e.key === ' ' && _spacePan) endSpacePan();
 });
+
+// Solta o Mover temporário do Espaço e volta à ferramenta de antes. Não passa
+// por setTool, que cancelaria um desenho em andamento.
+function endSpacePan() {
+  _spacePan = false;
+  state.tool = state.pan.prevTool || 'select';
+  canvas.style.cursor = toolCursor(state.tool);
+  state.pan.active = false;
+  scheduleRender();
+}
 
 function finalizeUtility() {
   const pts = state.drawing.utilityPoints;
@@ -631,12 +647,21 @@ function finalizeUtility() {
   renderSidebar();
 }
 
+// Fecha o desenho em um polígono. Sem três pontos que formem uma área, nada é
+// criado e o desenho continua (Esc cancela).
 function finalizePolygon() {
   const d = state.drawing;
-  if (d.vertices.length < 3) { d.active = false; d.vertices = []; scheduleRender(); return; }
+  const igual = (a, b) => a.x === b.x && a.y === b.y;
+  const limpos = d.vertices.filter((v, i, vs) => i === 0 || !igual(v, vs[i - 1]));
+  if (limpos.length > 1 && igual(limpos[limpos.length - 1], limpos[0])) limpos.pop();
+  if (limpos.length < 3 || polygonAreaM2(limpos) === 0) {
+    d.vertices = limpos;
+    scheduleRender();
+    return;
+  }
   let poly;
   historyGroup(null, () => {
-    poly = createPolygon(d.vertices, newObjectFields('polygon'));
+    poly = createPolygon(limpos, newObjectFields('polygon'));
     addPolygon(poly);
   });
   d.active = false; d.vertices = [];

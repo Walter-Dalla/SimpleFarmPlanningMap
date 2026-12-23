@@ -41,7 +41,7 @@ function renderSidebarForms() {
     multiForm.style.display = '';
     title.textContent = selectionSummary() + ' selecionadas';
     // a camada só aparece marcada quando todos os elementos com camada estão nela
-    const comCamada = selectedShapes().filter(s => s.type === 'polygon' || s.type === 'circle' || s.type === 'door');
+    const comCamada = selectedShapes().filter(s => s.type === 'polygon' || s.type === 'circle' || s.type === 'door' || s.type === 'utility');
     const camadas = [...new Set(comCamada.map(s => s.shape.tab || 'atual'))];
     markPills('sb-multi-tab', camadas.length === 1 ? camadas[0] : null);
     return;
@@ -62,6 +62,7 @@ function renderSidebarForms() {
     document.getElementById('sb-utility-color').value = shape.color || utilityKindInfo(shape.kind).color;
     document.getElementById('sb-utility-description').value = shape.description || '';
     document.getElementById('sb-utility-length').textContent = `Comprimento: ${formatMeters(utilityLengthM(shape))}`;
+    markPills('sb-utility-tab', shape.tab || 'atual');
     return;
   }
 
@@ -107,7 +108,10 @@ function renderSidebarForms() {
 
   const mergeBtn = document.getElementById('sb-merge-btn');
   const mergeHint = document.getElementById('sb-merge-hint');
-  if (mergeBtn) { mergeBtn.textContent = 'Fundir'; mergeBtn.onclick = enterMergeMode; }
+  if (mergeBtn) {
+    mergeBtn.textContent = state.mergeMode ? 'Cancelar fusão' : 'Fundir';
+    mergeBtn.onclick = state.mergeMode ? cancelMergeMode : enterMergeMode;
+  }
   if (mergeHint) mergeHint.style.display = state.mergeMode ? '' : 'none';
 
   const radiusRow = document.getElementById('sb-circle-radius-row');
@@ -153,19 +157,40 @@ function updateLegend() {
   document.getElementById('count-arvores').textContent = porCategoria('arvore', 'arvore_frutifera');
   document.getElementById('count-reguas').textContent = state.rulers.length;
   document.getElementById('count-instalacoes').textContent = state.utilities.length;
+  document.getElementById('count-portas').textContent = state.doors.length;
+}
+
+// Colunas ou linhas dentro dos limites da grade; o que não é número vira fallback
+function gridSizeValue(raw, fallback) {
+  const n = parseInt(raw, 10);
+  return Number.isFinite(n) ? clamp(n, GRID_MIN, GRID_MAX) : fallback;
+}
+
+// O tamanho que os campos dariam ao aplicar
+function gridSizeFromFields() {
+  return {
+    cols: gridSizeValue(document.getElementById('grid-cols').value, state.gridCols),
+    rows: gridSizeValue(document.getElementById('grid-rows').value, state.gridRows)
+  };
 }
 
 function updateGridHint() {
-  const cols = parseInt(document.getElementById('grid-cols').value) || DEFAULT_COLS;
-  const rows = parseInt(document.getElementById('grid-rows').value) || DEFAULT_ROWS;
+  const { cols, rows } = gridSizeFromFields();
   const w = (cols * CELL_M).toFixed(1), h = (rows * CELL_M).toFixed(1), a = Math.round(cols * rows * CELL_M * CELL_M);
   document.getElementById('grid-size-hint').textContent = `${w}m × ${h}m ≈ ${a}m²`;
 }
 
 function applyGridSize() {
+  const { cols, rows } = gridSizeFromFields();
+  document.getElementById('grid-cols').value = cols;
+  document.getElementById('grid-rows').value = rows;
+  if (cols === state.gridCols && rows === state.gridRows) { updateGridHint(); return; }
   pushHistory(null);
-  state.gridCols = parseInt(document.getElementById('grid-cols').value) || DEFAULT_COLS;
-  state.gridRows = parseInt(document.getElementById('grid-rows').value) || DEFAULT_ROWS;
+  state.gridCols = cols;
+  state.gridRows = rows;
+  state.dirty = true;
+  scheduleAutosave();
   updateGridHint();
+  updateCoordDisplay(); // o rodapé mostra o tamanho do terreno
   scheduleRender();
 }

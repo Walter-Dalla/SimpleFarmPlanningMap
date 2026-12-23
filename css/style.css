@@ -115,6 +115,7 @@ textarea.input{min-height:64px;padding:10px 12px;resize:vertical}
 .sw-regua,.sw-instal{height:3px;border-radius:2px}
 .sw-regua{background:#C2410C}
 .sw-instal{background:#0284C7}
+.sw-porta{border-radius:0;background:transparent;border-left:3px solid #1f2937;border-right:3px solid #1f2937}
 
 /* ── 4. APP ────────────────────────────────────────────────────────── */
 html,body{height:100%;overflow:hidden}
@@ -158,5 +159,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
 
 /* diálogos modais (askConfirm e os das telas novas): mesmo fundo do "Todos os atalhos" */
 .overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(28,36,32,.45)}
+#dialog .row{flex-wrap:wrap}
+#dialog .dialog{max-width:460px}
 /* avisos: coluna no centro de baixo, acima do rodapé */
 #toasts{position:fixed;left:50%;bottom:48px;transform:translateX(-50%);z-index:9;display:flex;flex-direction:column;align-items:center;gap:8px;width:380px;max-width:calc(100vw - 40px)}
