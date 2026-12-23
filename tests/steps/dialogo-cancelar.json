@@ -1,0 +1,28 @@
+[
+ {
+  "goto": "file://@ROOT@/index.html"
+ },
+ {
+  "wait": "typeof state === 'object' && typeof render === 'function' && document.getElementById('canvas')"
+ },
+ {
+  "eval": "@HELPER@"
+ },
+ {
+  "eval": "(askConfirm({title: 'T', ok: 'Sim', cancel: 'Agora não'}), {cancel: document.getElementById('dialog-cancel').textContent, ok: document.getElementById('dialog-ok').textContent})",
+  "expect": {
+   "cancel": "Agora não",
+   "ok": "Sim"
+  },
+  "name": "cancel label"
+ },
+ {
+  "eval": "(closeDialog(false), askConfirm({title: 'T', ok: 'Sim'}), document.getElementById('dialog-cancel').textContent)",
+  "expect": "Cancelar",
+  "name": "default comes back"
+ },
+ {
+  "eval": "(closeDialog(false), dialogOpen())",
+  "expect": false
+ }
+]

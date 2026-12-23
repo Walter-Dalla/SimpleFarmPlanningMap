@@ -1,0 +1,43 @@
+[
+ {
+  "goto": "file://@ROOT@/index.html"
+ },
+ {
+  "wait": "typeof state === 'object' && typeof render === 'function' && document.getElementById('canvas')"
+ },
+ {
+  "eval": "@HELPER@"
+ },
+ {
+  "eval": "(setTool('door'), qa.click(60,60), {sel: findSelected().type, max: document.getElementById('sb-door-width').max, cap: DOOR_MAX_M})",
+  "expect": {
+   "sel": "door",
+   "max": "10",
+   "cap": 10
+  },
+  "name": "door selected, field max"
+ },
+ {
+  "eval": "(updateDoorWidth('200'), Math.round(doorWidthM(findSelected().shape) * 100) / 100)",
+  "expect": 10,
+  "name": "200 m becomes 10 m"
+ },
+ {
+  "eval": "(updateDoorWidth('2.5'), Math.round(doorWidthM(findSelected().shape) * 100) / 100)",
+  "expect": 2.5,
+  "name": "2.5 m stays"
+ },
+ {
+  "eval": "(updateDoorWidth('0.05'), Math.round(doorWidthM(findSelected().shape) * 100) / 100)",
+  "expect": 2.5,
+  "name": "below 0.1 m still ignored"
+ },
+ {
+  "eval": "(window.qaW = document.getElementById('sb-door-width'), qaW.value = '200', qaW.dispatchEvent(new Event('input', {bubbles: true})), qaW.dispatchEvent(new Event('change', {bubbles: true})), {field: parseFloat(qaW.value), door: Math.round(doorWidthM(findSelected().shape) * 100) / 100})",
+  "expect": {
+   "field": 10,
+   "door": 10
+  },
+  "name": "leaving the field shows the capped width"
+ }
+]

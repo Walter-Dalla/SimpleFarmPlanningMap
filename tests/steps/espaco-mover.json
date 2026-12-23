@@ -1,0 +1,56 @@
+[
+ {
+  "goto": "file://@ROOT@/index.html"
+ },
+ {
+  "wait": "typeof state === 'object' && typeof render === 'function' && document.getElementById('canvas')"
+ },
+ {
+  "eval": "@HELPER@"
+ },
+ {
+  "eval": "(setTool('draw'), qa.kd(' ', document.getElementById('grid-cols')), qa.ku(' ', document.getElementById('grid-cols')), state.tool)",
+  "expect": "draw",
+  "name": "Space typed in a field keeps the tool"
+ },
+ {
+  "eval": "(setTool('select'), qa.kd(' '), state.tool)",
+  "expect": "pan",
+  "name": "Space down on the map pans"
+ },
+ {
+  "eval": "(qa.kd(' '), qa.kd(' '), qa.ku(' '), state.tool)",
+  "expect": "select",
+  "name": "key repeat does not overwrite the tool to restore"
+ },
+ {
+  "eval": "(setTool('draw'), qa.key(' '), {tool: state.tool, cursor: canvas.style.cursor})",
+  "expect": {
+   "tool": "draw",
+   "cursor": "crosshair"
+  },
+  "name": "plain Space from Polígono"
+ },
+ {
+  "eval": "(setTool('drawCircle'), qa.key(' '), {tool: state.tool, cursor: canvas.style.cursor})",
+  "expect": {
+   "tool": "drawCircle",
+   "cursor": "crosshair"
+  },
+  "name": "cursor follows toolCursor"
+ },
+ {
+  "eval": "(setTool('ruler'), qa.ku(' '), state.tool)",
+  "expect": "ruler",
+  "name": "keyup with no keydown does nothing"
+ },
+ {
+  "eval": "(setTool('draw'), qa.kd(' '), window.qaHeld = state.tool, window.dispatchEvent(new Event('blur')), {held: qaHeld, after: state.tool, next: (setTool('select'), qa.kd(' '), qa.ku(' '), state.tool)})",
+  "expect": {
+   "held": "pan",
+   "after": "draw",
+   "next": "select"
+  },
+  "name": "window blur with Space held restores the tool"
+ }
+]

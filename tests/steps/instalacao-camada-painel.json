@@ -1,0 +1,64 @@
+[
+ {
+  "goto": "file://@ROOT@/index.html"
+ },
+ {
+  "wait": "typeof state === 'object' && typeof render === 'function' && document.getElementById('canvas')"
+ },
+ {
+  "eval": "@HELPER@"
+ },
+ {
+  "eval": "(qa.util([200,300],[250,350],[300,350]), {form: getComputedStyle(document.getElementById('sb-utility-form')).display !== 'none', on: document.querySelector('#sb-utility-tab .pill.is-on').dataset.value, pills: [...document.querySelectorAll('#sb-utility-tab .pill')].map(b => b.textContent)})",
+  "expect": {
+   "form": true,
+   "on": "atual",
+   "pills": [
+    "Atual",
+    "Futuro"
+   ]
+  },
+  "name": "Camada pills in the utility panel"
+ },
+ {
+  "click": "#sb-utility-tab .pill[data-value=\"futuro\"]"
+ },
+ {
+  "eval": "({tab: state.utilities[0].tab, proj: !!projectById(state.utilities[0].projectId), on: document.querySelector('#sb-utility-tab .pill.is-on').dataset.value, pressed: document.querySelector('#sb-utility-tab .pill.is-on').getAttribute('aria-pressed')})",
+  "expect": {
+   "tab": "futuro",
+   "proj": true,
+   "on": "futuro",
+   "pressed": "true"
+  },
+  "name": "pill Futuro gives layer and project"
+ },
+ {
+  "eval": "(duplicateSelected(), {n: state.utilities.length, tab: state.utilities[1].tab, proj: state.utilities[1].projectId === state.utilities[0].projectId})",
+  "expect": {
+   "n": 2,
+   "tab": "futuro",
+   "proj": true
+  },
+  "name": "the copy keeps the layer"
+ },
+ {
+  "eval": "(selectObjects(state.utilities.map(u => u.id)), {on: document.querySelector('#sb-multi-tab .pill.is-on').dataset.value, label: document.getElementById('sb-multi-tab').parentElement.querySelector('.field-label').textContent})",
+  "expect": {
+   "on": "futuro",
+   "label": "Camada (formas, círculos, portas e instalações)"
+  },
+  "name": "batch panel reads the utilities' layer"
+ },
+ {
+  "eval": "(applyLayerToSelection('atual'), {tabs: state.utilities.map(u => u.tab), on: document.querySelector('#sb-multi-tab .pill.is-on').dataset.value})",
+  "expect": {
+   "tabs": [
+    "atual",
+    "atual"
+   ],
+   "on": "atual"
+  },
+  "name": "batch Camada moves the utilities"
+ }
+]

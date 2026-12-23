@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Confere que tests/run.py reprova quando deve (o caminho vermelho do runner).
+
+Copia o runner para uma pasta temporária com testes ruins de propósito e compara
+as linhas e o código de saída. Fica fora de tests/run.py: os testes ruins nunca
+entram na suíte.
+
+Uso:  python3 tests/check_run.py
+Saída: 0 se o runner se comporta como esperado, 1 se não (mostra a diferença).
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+TESTES = os.path.dirname(os.path.abspath(__file__))
+BOM = [{'eval': '1 + 1', 'expect': 2}]
+ARQUIVOS = {
+    'steps/bom.json': BOM,
+    'steps/errado.json': [{'eval': '1 + 1', 'expect': 3}],
+    'steps/json-ruim.json': '[{',
+    'steps/chave-ruim.json': [{'nada': 1}],
+    'steps/preso.json': [{'eval': 'new Promise(() => {})'}],
+    'http/lista.json': BOM,
+    'http/files-ruim.json': {'files': [], 'steps': BOM},
+}
+# (nomes, prazo por arquivo em segundos, CHROME, linhas esperadas como regex, saída)
+CASOS = [
+    (['errado', 'nao-existe', 'json-ruim', 'chave-ruim', 'lista', 'files-ruim', 'bom'], 120, None,
+     [r'FAIL errado · XX 1 eval .*expected 3', r'FAIL nao-existe · no such test',
+      r'FAIL json-ruim · bad test file: .+', r'FAIL chave-ruim · bad test file: .+',
+      r'FAIL lista · bad test file: .+', r'FAIL files-ruim · bad test file: .+',
+      r'PASS bom · 1 steps', r'tests: 1 passed, 6 failed'], 1),
+    (['bom'], 120, None, [r'PASS bom · 1 steps', r'tests: 1 passed, 0 failed'], 0),
+    (['preso', 'nao-existe'], 5, None,
+     [r'FAIL preso · timeout after 5 s', r'FAIL nao-existe · no such test', r'tests: 0 passed, 2 failed'], 1),
+    (['bom', 'errado'], 120, '/nao/existe',
+     [r'FAIL bom · CDP FAILED: .+', r'CDP FAILED: .+', r'tests: 0 passed, 1 failed'], 2),
+]
+
+
+def rodar(copia, perfis, nomes, prazo, chrome):
+    codigo = 'import sys; sys.path.insert(0, %r); import run; run.PRAZO = %d; sys.exit(run.main())' % (copia, prazo)
+    # O cdp.mjs cria o perfil do navegador em TMPDIR: assim se acha o que ele deixou vivo.
+    ambiente = dict(os.environ, TMPDIR=perfis, PYTHONIOENCODING='utf-8')
+    if chrome:
+        ambiente['CHROME'] = chrome
+    r = subprocess.run([sys.executable, '-c', codigo] + nomes, env=ambiente,
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding='utf-8')
+    return r.stdout.strip().split('\n'), r.returncode
+
+
+def main():
+    temp = tempfile.mkdtemp(prefix='mapa-check-')
+    erros = []
+    try:
+        copia, perfis = os.path.join(temp, 'tests'), os.path.join(temp, 'perfis')
+        for pasta in (os.path.join(copia, 'steps'), os.path.join(copia, 'http'), perfis):
+            os.makedirs(pasta)
+        for arquivo in ('run.py', 'cdp.mjs', 'helper.js'):
+            shutil.copy(os.path.join(TESTES, arquivo), copia)
+        for arquivo, valor in ARQUIVOS.items():
+            with open(os.path.join(copia, arquivo), 'w', encoding='utf-8') as f:
+                f.write(valor if isinstance(valor, str) else json.dumps(valor))
+        for nomes, prazo, chrome, esperadas, saida in CASOS:
+            linhas, codigo = rodar(copia, perfis, nomes, prazo, chrome)
+            if codigo != saida or len(linhas) != len(esperadas) or not all(map(re.fullmatch, esperadas, linhas)):
+                erros.append('%s: exit %d, expected %d\n%s' % (' '.join(nomes), codigo, saida, '\n'.join(linhas)))
+        vivos = subprocess.run(['ps', '-A', '-ww', '-o', 'pid=,args='], stdout=subprocess.PIPE,
+                               encoding='utf-8', errors='replace').stdout
+        erros += ['still running: ' + l.strip() for l in vivos.splitlines() if perfis in l]
+    finally:
+        shutil.rmtree(temp, ignore_errors=True)
+    for erro in erros:
+        print('FAIL ' + erro)
+    print('check_run: %d case(s), %d problem(s)' % (len(CASOS), len(erros)))
+    return 1 if erros else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

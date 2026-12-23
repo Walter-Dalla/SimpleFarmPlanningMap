@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Confere os nomes globais dos scripts ligados em index.html.
+"""Confere os nomes globais dos scripts de index.html e os nomes citados nos docs.
 
 Todos os js/*.js e js/ui/*.js dividem o mesmo escopo: um nome declarado em dois
 arquivos troca o primeiro pelo segundo sem aviso, ou derruba o script. Lê os
@@ -8,11 +8,17 @@ declarados na coluna 0 por function, async function, class, const, let e var.
 Mostra uma linha DUPLICATE por nome repetido e uma linha MISSING por arquivo que
 existe na pasta e nenhum <script> carrega.
 
-Limite conhecido: não enxerga declaração fora da coluna 0 (inclusive a
-continuação de um const em outra linha) nem desestruturação (const { a } = b).
+Também lê docs/GLOSSARY.md e docs/features/*.md: cada nome entre crases feito só
+de identificadores ligados por ponto (state.selectedId) precisa ter todas as
+partes em algum js/*.js ou js/ui/*.js. Mostra uma linha STALE por citação cujo
+nome não existe mais; nomes de arquivo e outros textos entre crases são pulados.
+
+Limites conhecidos: não enxerga declaração fora da coluna 0 (inclusive a
+continuação de um const em outra linha) nem desestruturação (const { a } = b);
+um nome dos docs que só sobrou em um comentário do código passa.
 
 Uso:  python3 check_globals.py [raiz]     (padrão: a pasta deste script)
-Saída: 0 sem problemas, 1 com DUPLICATE ou MISSING, 2 se não conseguiu ler.
+Saída: 0 sem problemas, 1 com DUPLICATE, MISSING ou STALE, 2 se não conseguiu ler.
 """
 import glob
 import io
@@ -23,6 +29,9 @@ import sys
 NOME = re.compile(r'[A-Za-z_$][\w$]*')
 FUNCAO_OU_CLASSE = re.compile(r'(?:(?:async\s+)?function\b\s*\*?|class\b)\s*([A-Za-z_$][\w$]*)')
 VARIAVEL = re.compile(r'(?:const|let|var)\s+(.*)')
+ENTRE_CRASES = re.compile(r'`([^`]+)`')
+NOME_COM_PONTOS = re.compile(r'[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*')
+NOME_DE_ARQUIVO = re.compile(r'\.(?:js|json|md|css|html|py|png)$')
 
 
 def ler(raiz, caminho):
@@ -68,6 +77,28 @@ def nomes_da_linha(linha):
     return nomes_da_lista(m.group(1)) if m else []
 
 
+def arquivos(raiz, *padrao):
+    """Caminhos relativos à raiz, com barra normal, em ordem."""
+    return sorted(os.path.relpath(p, raiz).replace(os.sep, '/')
+                  for p in glob.glob(os.path.join(glob.escape(raiz), *padrao)))
+
+
+def nomes_velhos(raiz, fontes):
+    """Pares (nome, 'doc:linha') dos nomes citados nos docs que não estão nas fontes."""
+    palavras = set()
+    for caminho in fontes:
+        palavras.update(NOME.findall(ler(raiz, caminho)))
+    velhos = []
+    for doc in arquivos(raiz, 'docs', 'GLOSSARY.md') + arquivos(raiz, 'docs', 'features', '*.md'):
+        for num, linha in enumerate(ler(raiz, doc).split('\n'), 1):
+            for nome in ENTRE_CRASES.findall(linha):
+                if not NOME_COM_PONTOS.fullmatch(nome) or NOME_DE_ARQUIVO.search(nome):
+                    continue
+                if not palavras.issuperset(nome.split('.')):
+                    velhos.append((nome, '%s:%d' % (doc, num)))
+    return velhos
+
+
 def main():
     raiz = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__)))
     onde = {}
@@ -77,23 +108,24 @@ def main():
             for num, linha in enumerate(ler(raiz, caminho).split('\n'), 1):
                 for nome in nomes_da_linha(linha):
                     onde.setdefault(nome, []).append('%s:%d' % (caminho, num))
+        na_pasta = arquivos(raiz, 'js', '*.js') + arquivos(raiz, 'js', 'ui', '*.js')
+        velhos = nomes_velhos(raiz, na_pasta)
     except (OSError, UnicodeDecodeError) as e:
         print('erro: não consegui ler os fontes: %s' % e, file=sys.stderr)
         return 2
 
     repetidos = sorted(nome for nome in onde if len(onde[nome]) > 1)
-    na_pasta = [os.path.relpath(p, raiz).replace(os.sep, '/')
-                for padrao in (('js', '*.js'), ('js', 'ui', '*.js'))
-                for p in glob.glob(os.path.join(glob.escape(raiz), *padrao))]
     faltando = sorted(set(na_pasta) - set(scripts))
 
     for nome in repetidos:
         print('DUPLICATE %s: %s' % (nome, ', '.join(onde[nome])))
     for caminho in faltando:
         print('MISSING %s: not loaded by index.html' % caminho)
-    print('check_globals: %d script(s), %d name(s), %d duplicate(s), %d missing'
-          % (len(scripts), len(onde), len(repetidos), len(faltando)))
-    return 1 if repetidos or faltando else 0
+    for nome, lugar in velhos:
+        print('STALE %s: %s' % (nome, lugar))
+    print('check_globals: %d script(s), %d name(s), %d duplicate(s), %d missing, %d stale doc name(s)'
+          % (len(scripts), len(onde), len(repetidos), len(faltando), len(velhos)))
+    return 1 if repetidos or faltando or velhos else 0
 
 
 if __name__ == '__main__':

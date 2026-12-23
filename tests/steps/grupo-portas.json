@@ -1,0 +1,56 @@
+[
+ {
+  "goto": "file://@ROOT@/index.html"
+ },
+ {
+  "wait": "typeof state === 'object' && typeof render === 'function' && document.getElementById('canvas')"
+ },
+ {
+  "eval": "@HELPER@"
+ },
+ {
+  "eval": "({key: state.activeLayers.portas, count: document.getElementById('count-portas').textContent, pressed: document.getElementById('tab-portas').getAttribute('aria-pressed'), label: document.getElementById('tab-portas').getAttribute('aria-label'), name: document.getElementById('tab-portas').closest('.cat').querySelector('.cat-name').textContent, sw: getComputedStyle(document.querySelector('.cat .sw-porta')).borderLeftWidth})",
+  "expect": {
+   "key": true,
+   "count": "0",
+   "pressed": "true",
+   "label": "Mostrar Portas",
+   "name": "Portas",
+   "sw": "3px"
+  },
+  "name": "the Portas row"
+ },
+ {
+  "eval": "(setTool('door'), qa.click(100,50), {count: document.getElementById('count-portas').textContent, vis: getVisibleDoors().length})",
+  "expect": {
+   "count": "1",
+   "vis": 1
+  },
+  "name": "one door counted"
+ },
+ {
+  "click": "#tab-portas"
+ },
+ {
+  "eval": "({on: state.activeLayers.portas, vis: getVisibleDoors().length, hit: doorHitTest(100,50), pressed: document.getElementById('tab-portas').getAttribute('aria-pressed'), off: document.getElementById('tab-portas').classList.contains('is-off'), count: document.getElementById('count-portas').textContent})",
+  "expect": {
+   "on": false,
+   "vis": 0,
+   "hit": null,
+   "pressed": "false",
+   "off": true,
+   "count": "1"
+  },
+  "name": "eye off hides the doors"
+ },
+ {
+  "eval": "(setTool('door'), qa.click(200,200), {on: state.activeLayers.portas, vis: getVisibleDoors().length, pressed: document.getElementById('tab-portas').getAttribute('aria-pressed'), count: document.getElementById('count-portas').textContent})",
+  "expect": {
+   "on": true,
+   "vis": 2,
+   "pressed": "true",
+   "count": "2"
+  },
+  "name": "a new door turns the group back on"
+ }
+]

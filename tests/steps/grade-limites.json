@@ -1,0 +1,113 @@
+[
+ {
+  "goto": "file://@ROOT@/index.html"
+ },
+ {
+  "wait": "typeof state === 'object' && typeof render === 'function' && document.getElementById('canvas')"
+ },
+ {
+  "eval": "@HELPER@"
+ },
+ {
+  "eval": "(document.getElementById('grid-cols').value='-5', document.getElementById('grid-rows').value='500', applyGridSize(), {cols: state.gridCols, rows: state.gridRows, fc: document.getElementById('grid-cols').value, fr: document.getElementById('grid-rows').value, hint: document.getElementById('grid-size-hint').textContent})",
+  "expect": {
+   "cols": 10,
+   "rows": 500,
+   "fc": "10",
+   "fr": "500",
+   "hint": "1.0m × 50.0m ≈ 50m²"
+  },
+  "name": "Colunas -5"
+ },
+ {
+  "eval": "(document.getElementById('grid-cols').value='400', document.getElementById('grid-rows').value='0', applyGridSize(), {cols: state.gridCols, rows: state.gridRows, fc: document.getElementById('grid-cols').value, fr: document.getElementById('grid-rows').value, hint: document.getElementById('grid-size-hint').textContent})",
+  "expect": {
+   "cols": 400,
+   "rows": 10,
+   "fc": "400",
+   "fr": "10",
+   "hint": "40.0m × 1.0m ≈ 40m²"
+  },
+  "name": "Linhas 0"
+ },
+ {
+  "eval": "(document.getElementById('grid-cols').value='3', document.getElementById('grid-rows').value='3', applyGridSize(), {cols: state.gridCols, rows: state.gridRows, fc: document.getElementById('grid-cols').value, fr: document.getElementById('grid-rows').value, hint: document.getElementById('grid-size-hint').textContent})",
+  "expect": {
+   "cols": 10,
+   "rows": 10,
+   "fc": "10",
+   "fr": "10",
+   "hint": "1.0m × 1.0m ≈ 1m²"
+  },
+  "name": "3 x 3"
+ },
+ {
+  "eval": "(document.getElementById('grid-cols').value='7000', document.getElementById('grid-rows').value='500', applyGridSize(), {cols: state.gridCols, rows: state.gridRows, fc: document.getElementById('grid-cols').value, fr: document.getElementById('grid-rows').value, hint: document.getElementById('grid-size-hint').textContent})",
+  "expect": {
+   "cols": 6000,
+   "rows": 500,
+   "fc": "6000",
+   "fr": "500",
+   "hint": "600.0m × 50.0m ≈ 30000m²"
+  },
+  "name": "Colunas 7000"
+ },
+ {
+  "eval": "(document.getElementById('grid-cols').value='', document.getElementById('grid-rows').value='abc', applyGridSize(), {cols: state.gridCols, rows: state.gridRows, fc: document.getElementById('grid-cols').value, fr: document.getElementById('grid-rows').value, hint: document.getElementById('grid-size-hint').textContent})",
+  "expect": {
+   "cols": 6000,
+   "rows": 500,
+   "fc": "6000",
+   "fr": "500",
+   "hint": "600.0m × 50.0m ≈ 30000m²"
+  },
+  "name": "empty and text keep the current size"
+ },
+ {
+  "eval": "(document.getElementById('grid-cols').value='-5', updateGridHint(), document.getElementById('grid-size-hint').textContent)",
+  "expect": "1.0m × 50.0m ≈ 50m²",
+  "name": "the hint shows what Aplicar would give"
+ },
+ {
+  "eval": "(document.getElementById('grid-cols').value='400', document.getElementById('grid-rows').value='500', applyGridSize(), document.getElementById('terrain-hint').textContent)",
+  "expect": "Terreno 40 × 50 m · grade de 10 cm",
+  "name": "footer follows Aplicar without a mouse move"
+ },
+ {
+  "eval": "(window.qaUndo = editHistory.undo.length, applyGridSize(), editHistory.undo.length - window.qaUndo)",
+  "expect": 0,
+  "name": "same size: no undo step"
+ },
+ {
+  "eval": "(document.getElementById('grid-cols').value='420', applyGridSize(), editHistory.undo.length - window.qaUndo)",
+  "expect": 1,
+  "name": "new size: one undo step"
+ },
+ {
+  "eval": "new Promise(r => setTimeout(() => r({state: state.gridCols, autosave: qa.ls().gridCols}), 1800))",
+  "expect": {
+   "state": 420,
+   "autosave": 420
+  },
+  "name": "grid alone reaches the autosave",
+  "timeout": 5000
+ },
+ {
+  "eval": "(deserializeState({version: 2, gridCols: -5, gridRows: true, polygons: []}), {cols: state.gridCols, rows: state.gridRows, fc: document.getElementById('grid-cols').value, alerts: qaAlerts.length})",
+  "expect": {
+   "cols": 10,
+   "rows": 500,
+   "fc": "10",
+   "alerts": 0
+  },
+  "name": "a file with a bad grid loads clamped"
+ },
+ {
+  "eval": "(deserializeState({version: 2, gridCols: 1e999, gridRows: 9000, polygons: []}), {cols: state.gridCols, rows: state.gridRows})",
+  "expect": {
+   "cols": 400,
+   "rows": 6000
+  },
+  "name": "infinite falls back, huge clamps"
+ }
+]
