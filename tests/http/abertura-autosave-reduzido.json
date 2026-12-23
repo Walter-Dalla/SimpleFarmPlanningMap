@@ -1,0 +1,143 @@
+{
+ "files": {
+  "chacara.json": {
+   "version": 2,
+   "gridCols": 400,
+   "gridRows": 500,
+   "polygons": [
+    {
+     "vertices": [
+      {
+       "x": 10,
+       "y": 10
+      },
+      {
+       "x": 30,
+       "y": 10
+      },
+      {
+       "x": 30,
+       "y": 30
+      },
+      {
+       "x": 10,
+       "y": 30
+      }
+     ],
+     "id": "a"
+    }
+   ],
+   "circles": [],
+   "rulers": [],
+   "doors": [],
+   "utilities": [],
+   "satellite": {
+    "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+    "opacity": 0.5,
+    "visible": false
+   },
+   "projects": [
+    {
+     "id": "p1",
+     "name": "Horta",
+     "visible": true,
+     "file": "projeto-horta.json"
+    }
+   ],
+   "savedAt": "2026-01-01T10:00:00.000Z"
+  },
+  "projeto-horta.json": {
+   "version": 2,
+   "kind": "project",
+   "project": {
+    "id": "p1",
+    "name": "Horta",
+    "gallery": [
+     {
+      "imageId": "i1",
+      "caption": "x",
+      "date": null
+     }
+    ]
+   },
+   "polygons": [
+    {
+     "vertices": [
+      {
+       "x": 50,
+       "y": 10
+      },
+      {
+       "x": 70,
+       "y": 10
+      },
+      {
+       "x": 70,
+       "y": 30
+      },
+      {
+       "x": 50,
+       "y": 30
+      }
+     ],
+     "id": "b",
+     "projectId": "p1",
+     "tab": "futuro"
+    }
+   ],
+   "circles": [],
+   "rulers": [],
+   "doors": [],
+   "utilities": [],
+   "species": [],
+   "images": {
+    "i1": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+   },
+   "savedAt": "2026-01-01T10:00:00.000Z"
+  }
+ },
+ "steps": [
+  {
+   "storage": {
+    "chacara_autosave": "{\"version\": 2, \"gridCols\": 400, \"gridRows\": 500, \"polygons\": [{\"vertices\": [{\"x\": 10, \"y\": 10}, {\"x\": 30, \"y\": 10}, {\"x\": 30, \"y\": 30}, {\"x\": 10, \"y\": 30}], \"id\": \"a\"}, {\"vertices\": [{\"x\": 100, \"y\": 10}, {\"x\": 120, \"y\": 10}, {\"x\": 120, \"y\": 30}, {\"x\": 100, \"y\": 30}], \"id\": \"a2\"}], \"circles\": [], \"rulers\": [], \"doors\": [], \"utilities\": [], \"satellite\": {\"dataUrl\": null, \"opacity\": 0.5, \"visible\": false}, \"projects\": [{\"id\": \"p1\", \"name\": \"Horta\", \"visible\": true, \"file\": \"projeto-horta.json\"}], \"savedAt\": \"2026-02-01T10:00:00.000Z\", \"projectFiles\": [{\"version\": 2, \"kind\": \"project\", \"project\": {\"id\": \"p1\", \"name\": \"Horta\", \"gallery\": [{\"imageId\": \"i1\", \"caption\": \"x\", \"date\": null}]}, \"polygons\": [{\"vertices\": [{\"x\": 50, \"y\": 10}, {\"x\": 70, \"y\": 10}, {\"x\": 70, \"y\": 30}, {\"x\": 50, \"y\": 30}], \"id\": \"b\", \"projectId\": \"p1\", \"tab\": \"futuro\"}, {\"vertices\": [{\"x\": 130, \"y\": 10}, {\"x\": 150, \"y\": 10}, {\"x\": 150, \"y\": 30}, {\"x\": 130, \"y\": 30}], \"id\": \"b2\", \"projectId\": \"p1\", \"tab\": \"futuro\"}], \"circles\": [], \"rulers\": [], \"doors\": [], \"utilities\": [], \"species\": [], \"images\": {}, \"savedAt\": \"2026-01-01T10:00:00.000Z\", \"unsaved\": true}]}",
+    "chacara_autosave_ts": "2026-02-01T10:00:00.000Z"
+   }
+  },
+  {
+   "goto": "@URL@/index.html"
+  },
+  {
+   "wait": "(()=>{const d=document.getElementById('dialog-cancel');return !!d&&d.offsetParent!==null&&d.textContent==='Usar arquivos da pasta'})()"
+  },
+  {
+   "eval": "state.polygons.length",
+   "expect": 0,
+   "name": "nothing applied yet"
+  },
+  {
+   "click": "#dialog-ok"
+  },
+  {
+   "eval": "new Promise(r=>setTimeout(()=>r(1),1200))"
+  },
+  {
+   "eval": "(()=>{const d=document.getElementById('dialog-cancel');return !!d&&d.offsetParent!==null&&d.textContent==='Usar arquivos da pasta'})()",
+   "expect": false,
+   "name": "no question left"
+  },
+  {
+   "eval": "(()=>({poly:state.polygons.map(p=>p.id).sort().join(),proj:projectById('p1')?[!!isProjectLoaded(projectById('p1')),projectChanged('p1'),!!projectById('p1').missing]:null,sat:!!state.satellite.dataUrl,img:!!state.images.i1}))()",
+   "expect": {
+    "poly": "a,a2,b,b2",
+    "proj": [
+     true,
+     true,
+     false
+    ],
+    "sat": true,
+    "img": true
+   },
+   "name": "state"
+  }
+ ]
+}
