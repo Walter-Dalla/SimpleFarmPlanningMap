@@ -41,6 +41,7 @@ function buildAutosaveData() {
     if (projectChanged(p.id)) arq.unsaved = true;
     return arq;
   });
+  data.reduced = false; // só no localStorage: aqui estão o satélite e todas as imagens
   return data;
 }
 
@@ -57,7 +58,7 @@ function applyAutosaveProjectFiles(list) {
 
 // Versão menor para quando o localStorage não comporta tudo
 function slimAutosaveData(data) {
-  const slim = { ...data };
+  const slim = { ...data, reduced: true };
   if (data.satellite) slim.satellite = { ...data.satellite, dataUrl: null };
   // as fotos das galerias também ficam de fora
   if (Array.isArray(data.projectFiles)) slim.projectFiles = data.projectFiles.map(f => ({ ...f, images: {} }));
@@ -374,6 +375,7 @@ function normalizeForHash(data) {
   const d = migrateLegacyGrid(JSON.parse(JSON.stringify(data)));
   delete d.savedAt;
   delete d.projectFiles; // compara só o base com o base
+  delete d.reduced;
   if (d.satellite) d.satellite.dataUrl = null;
   if (d.polygons) d.polygons.sort((a, b) => a.id.localeCompare(b.id));
   if (d.circles) d.circles.sort((a, b) => a.id.localeCompare(b.id));
@@ -486,7 +488,7 @@ async function askLocalOrFolder(local, data) {
   try { files = await fetchProjectFilesData(data); }
   finally { clearTimeout(aviso); closeToast('lendo-pasta'); }
   const changed = locallyChangedProjects(local.data, files);
-  if (!changed.length && sameBaseMap(local.data, data)) return null;
+  if (!changed.length && sameBaseMap(local.data, data) && sameSatelliteImage(local.data, data)) return null;
   const quando = d => new Date(d).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
   const usarLocal = await askConfirm({
     title: 'Usar as alterações locais?',
@@ -502,6 +504,13 @@ async function askLocalOrFolder(local, data) {
 function sameBaseMap(a, b) {
   try { return normalizeForHash(a) === normalizeForHash(b); }
   catch (e) { return false; }
+}
+
+// Autosave completo: a foto de satélite também conta. O reduzido (ou sem a marca) pode não a ter guardado
+function sameSatelliteImage(autosave, data) {
+  if (autosave.reduced !== false) return true;
+  const url = d => (d.satellite && d.satellite.dataUrl) || null;
+  return url(autosave) === url(data);
 }
 
 // Arquivos dos projetos listados no mapa base, só lidos (id → dado); o que não abre fica de fora
@@ -534,17 +543,19 @@ function locallyChangedProjects(autosave, files) {
 }
 
 // Aplica o autosave no lugar dos arquivos da pasta. O que um autosave reduzido
-// não guardou (satélite, imagens) vem deles.
+// (ou sem a marca) não guardou (satélite, imagens) vem deles.
 async function applyLocalAutosave(autosave, data, { files, changed }) {
-  if (data.satellite && data.satellite.dataUrl && !(autosave.satellite && autosave.satellite.dataUrl)) {
-    autosave.satellite = { ...(autosave.satellite || data.satellite), dataUrl: data.satellite.dataUrl };
-  }
-  autosave.images = { ...data.images, ...autosave.images };
   const guardados = (Array.isArray(autosave.projectFiles) ? autosave.projectFiles : []).filter(f => f && f.project);
-  guardados.forEach(f => {
-    const arq = files.get(f.project.id);
-    if (arq) f.images = { ...arq.images, ...f.images };
-  });
+  if (autosave.reduced !== false) {
+    if (data.satellite && data.satellite.dataUrl && !(autosave.satellite && autosave.satellite.dataUrl)) {
+      autosave.satellite = { ...(autosave.satellite || data.satellite), dataUrl: data.satellite.dataUrl };
+    }
+    autosave.images = { ...data.images, ...autosave.images };
+    guardados.forEach(f => {
+      const arq = files.get(f.project.id);
+      if (arq) f.images = { ...arq.images, ...f.images };
+    });
+  }
   deserializeState(autosave);
   await loadListedProjectFiles();
   // sem arquivo na pasta o projeto também fica alterado, para o Salvar gravá-lo
