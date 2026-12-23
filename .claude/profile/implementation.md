@@ -25,7 +25,7 @@ No server state. The app state is the browser's `localStorage` per origin, so ea
 
 ## Contract
 The saved file, `version: 2` (base `chacara.json` with a `projects` manifest, plus one `projeto-<nome>.json` per project, `kind: 'project'`; old version-1 files still load): written by `buildSaveData`, read by `deserializeState`; the owner's existing `./chacara.json` and `localStorage` must keep loading. [js/persistence.js]
-Documented in `README.md` (section "Formato chacara.json"); that block omits `circles`, which the code saves. [README]
+Documented in `README.md` (section "Formato chacara.json"). [README]
 `localStorage` keys `chacara_autosave` and `chacara_autosave_ts`. [js/persistence.js]
 No contract fixture and no producer/consumer test. [git ls-files]
 

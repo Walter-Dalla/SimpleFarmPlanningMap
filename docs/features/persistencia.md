@@ -13,6 +13,7 @@ Exporta e importa o mapa base como `chacara.json` (`version: 2`, lê também `ve
 - `replaceBaseMap`, `baseMapError`, `loadListedProjectFiles`, `autosaveProjectFiles`
 - `reloadFromJSONFile`, `normalizeForHash`, `sortedStringify`, `simpleHash`
 - `scheduleAutosave`, `tryLoadDefaultFile`, `restoreFromLocalStorage`
+- `askLocalOrFolder`, `locallyChangedProjects`, `applyLocalAutosave`
 
 ## Invariantes
 
@@ -20,6 +21,8 @@ Exporta e importa o mapa base como `chacara.json` (`version: 2`, lê também `ve
 - Só um cancelamento real (`AbortError`) interrompe o salvar; outro erro da janela de salvar baixa o arquivo.
 - "Carregar" e "Recarregar JSON" passam por `replaceBaseMap`: com projeto alterado, perguntam antes de descartar.
 - Por HTTP, um projeto listado cujo arquivo não abre volta do autosave, marcado como alterado.
+- Na abertura por HTTP, autosave mais novo que a pasta e diferente dela abre a pergunta "alterações locais ou arquivos da pasta"; até a resposta nada é aplicado e o autosave fica parado (`_autosaveHeld`).
+- Um campo novo com valor padrão precisa contar como igual ao ausente em `normalizeForHash` e em `locallyChangedProjects`; senão um arquivo antigo abre a pergunta sem motivo.
 
 ## Interações
 

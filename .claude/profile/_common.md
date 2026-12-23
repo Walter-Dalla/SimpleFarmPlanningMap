@@ -26,7 +26,7 @@ Entry symbols per area: `docs/features/README.md`. [docs/features]
 
 ## Docs
 `CLAUDE.md` — repo map: layers, how to run, which doc to read.
-`README.md` — user doc: tools, shortcuts, shape properties, the saved file format. Still names the page `mapa_chacara.html`.
+`README.md` — user doc: tools, shortcuts, shape properties, the saved file format.
 `docs/GLOSSARY.md` — business name ↔ identifier, and the pitfalls.
 `docs/features/README.md` — feature map (index + one file per feature).
 `pending/` — the owner's open items and the intake of `/wh:implementation` (local, gitignored).

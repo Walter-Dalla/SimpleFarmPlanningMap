@@ -9,7 +9,7 @@ Criar, selecionar, mover, redimensionar e apagar polígonos e círculos no canva
 
 - `createPolygon`, `addPolygon`, `updatePolygon`, `deletePolygon`
 - `createCircle`, `addCircle`, `updateCircle`, `deleteCircle`, `updateCircleRadius`
-- `finalizePolygon`, `deleteSelected`, `enterVertexEdit`
+- `finalizePolygon`, `deleteSelected`, `state.vertexDrag`
 - `polygonHitTest`, `circleHitTest`, `findShapeById`, `findSelected`
 - `drawPolygon`, `drawCircle`, `drawDrawingPreview`
 - `setTool`
