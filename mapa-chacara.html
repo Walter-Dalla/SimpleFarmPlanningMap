@@ -125,6 +125,7 @@ textarea.input{min-height:64px;padding:10px 12px;resize:vertical}
 .sw-regua,.sw-instal{height:3px;border-radius:2px}
 .sw-regua{background:#C2410C}
 .sw-instal{background:#0284C7}
+.sw-porta{border-radius:0;background:transparent;border-left:3px solid #1f2937;border-right:3px solid #1f2937}
 
 /* ── 4. APP ────────────────────────────────────────────────────────── */
 html,body{height:100%;overflow:hidden}
@@ -346,6 +347,7 @@ mountUI('panel-left', `
         <div class="cat"><span class="cat-swatch sw-arvore"></span><span class="cat-name">Árvores</span><span class="muted small" id="count-arvores">0</span><button class="icon-btn" id="tab-arvores" aria-pressed="true" aria-label="Mostrar Árvores" title="Mostrar/esconder Árvores" onclick="toggleLayer('arvores')"><svg class="icon eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg><svg class="icon eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.5 10.5 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.5 6.6A17 17 0 0 0 2 12s4 7 10 7a9.8 9.8 0 0 0 4.3-1"></path></svg></button></div>
         <div class="cat"><span class="cat-swatch sw-regua"></span><span class="cat-name">Réguas</span><span class="muted small" id="count-reguas">0</span><button class="icon-btn" id="tab-reguas" aria-pressed="true" aria-label="Mostrar Réguas" title="Mostrar/esconder Réguas" onclick="toggleLayer('reguas')"><svg class="icon eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg><svg class="icon eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.5 10.5 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.5 6.6A17 17 0 0 0 2 12s4 7 10 7a9.8 9.8 0 0 0 4.3-1"></path></svg></button></div>
         <div class="cat"><span class="cat-swatch sw-instal"></span><span class="cat-name">Instalações</span><span class="muted small" id="count-instalacoes">0</span><button class="icon-btn" id="tab-instalacoes" aria-pressed="true" aria-label="Mostrar Instalações" title="Mostrar/esconder Instalações" onclick="toggleLayer('instalacoes')"><svg class="icon eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg><svg class="icon eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.5 10.5 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.5 6.6A17 17 0 0 0 2 12s4 7 10 7a9.8 9.8 0 0 0 4.3-1"></path></svg></button></div>
+        <div class="cat"><span class="cat-swatch sw-porta"></span><span class="cat-name">Portas</span><span class="muted small" id="count-portas">0</span><button class="icon-btn" id="tab-portas" aria-pressed="true" aria-label="Mostrar Portas" title="Mostrar/esconder Portas" onclick="toggleLayer('portas')"><svg class="icon eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg><svg class="icon eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.5 10.5 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.5 6.6A17 17 0 0 0 2 12s4 7 10 7a9.8 9.8 0 0 0 4.3-1"></path></svg></button></div>
         <div class="cat"><span class="cat-swatch sw-foto"></span><span class="cat-name">Fotos</span><span class="muted small" id="count-fotos">0</span><button class="icon-btn" id="tab-fotos" aria-pressed="true" aria-label="Mostrar Fotos" title="Mostrar/esconder Fotos" onclick="toggleLayer('fotos')"><svg class="icon eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z"></path></svg><svg class="icon eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.5 10.5 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.5 6.6A17 17 0 0 0 2 12s4 7 10 7a9.8 9.8 0 0 0 4.3-1"></path></svg></button></div>
       </div>
     </div>
@@ -509,7 +511,7 @@ mountUI('sb-polygon', `
         </label>
         <label class="field">
           <span class="field-label">Categoria</span>
-          <select class="input" id="sb-category" onchange="updateSelected('category',this.value);applyDefaultColor()">
+          <select class="input" id="sb-category" onchange="updateSelected('category',this.value);applyDefaultColor();renderSidebar()">
             <option value="construcao">Construção</option>
             <option value="arvore">Árvore</option>
             <option value="arvore_frutifera">Árvore frutífera</option>
@@ -638,7 +640,7 @@ mountUI('sb-polygon', `
           </select>
         </label>
         <div class="field">
-          <span class="field-label">Camada (formas, círculos e portas)</span>
+          <span class="field-label">Camada (formas, círculos, portas e instalações)</span>
           <div class="pills" id="sb-multi-tab" role="group" aria-label="Camada">
             <button class="pill" data-value="atual" aria-pressed="false" onclick="applyLayerToSelection('atual')">Atual</button>
             <button class="pill" data-value="futuro" aria-pressed="false" onclick="applyLayerToSelection('futuro')">Futuro</button>
@@ -671,6 +673,13 @@ mountUI('sb-polygon', `
           <span class="field-label">Nome</span>
           <input class="input" id="sb-utility-label" type="text" placeholder="ex: ramal da horta" oninput="updateSelected('label',this.value)">
         </label>
+        <div class="field">
+          <span class="field-label">Camada</span>
+          <div class="pills" id="sb-utility-tab" role="group" aria-label="Camada">
+            <button class="pill" data-value="atual" aria-pressed="false" onclick="updateSelected('tab','atual');renderSidebar()">Atual</button>
+            <button class="pill" data-value="futuro" aria-pressed="false" onclick="updateSelected('tab','futuro');renderSidebar()">Futuro</button>
+          </div>
+        </div>
         <label class="field">
           <span class="field-label">Projeto <span class="req">*</span></span>
           <select class="input" id="sb-utility-project" onchange="pickSelectedProject(this)"></select>
@@ -715,7 +724,7 @@ mountUI('sb-polygon', `
         <div class="field">
           <span class="field-label">Largura do vão</span>
           <div class="row">
-            <input class="input" id="sb-door-width" type="number" min="0.1" step="0.05" aria-label="Largura do vão em metros" oninput="updateDoorWidth(this.value)">
+            <input class="input" id="sb-door-width" type="number" min="0.1" max="10" step="0.05" aria-label="Largura do vão em metros" oninput="updateDoorWidth(this.value)" onchange="renderSidebar()">
             <span class="muted small">metros</span>
           </div>
         </div>
@@ -854,6 +863,7 @@ const MIN_ZOOM = 0.25, MAX_ZOOM = 14;
 
 // Terreno padrão: 40m × 50m (frente × lateral)
 const DEFAULT_COLS = 400, DEFAULT_ROWS = 500;
+const GRID_MIN = 10, GRID_MAX = 6000; // limites de colunas e linhas
 // Tolerâncias em células (mantidas em medida real, não em número de células)
 const PICK_CELLS = Math.round(0.45 / CELL_M);       // ~45cm para clicar/encaixar
 const MIN_RADIUS_CELLS = Math.round(0.15 / CELL_M); // círculo mínimo: raio 15cm
@@ -908,7 +918,7 @@ const state = {
   photoDrag: { active: false, id: null, startMouse: null, moved: false, pushed: false, pan: false },
   mergeMode: false,
   pan: { active: false, startMouse: null, startPan: null, prevTool: 'select' },
-  activeLayers: { atual: true, futuro: true, construcao: true, arvores: true, reguas: true, instalacoes: true, fotos: true },
+  activeLayers: { atual: true, futuro: true, construcao: true, arvores: true, reguas: true, instalacoes: true, portas: true, fotos: true },
   satellite: { dataUrl: null, image: null, opacity: 0.5, visible: false },
   dirty: false
 };
@@ -1073,8 +1083,14 @@ function drawGridLines() {
   ctx.strokeRect(0, 0, gW, gH);
 }
 
+// Metros com vírgula decimal e sem ",0" (40, 40,5)
+function metersLabel(v) {
+  return String(Math.round(v * 10) / 10).replace('.', ',');
+}
+
 function drawBorderLabels() {
   if (pixelsPerMeter() < 5) return;
+  const largura = metersLabel(state.gridCols * CELL_M), altura = metersLabel(state.gridRows * CELL_M);
   const gW = state.gridCols * CELL_PX, gH = state.gridRows * CELL_PX;
   const fs = clamp(10 / state.zoom, 5, 18);
   ctx.save();
@@ -1083,17 +1099,17 @@ function drawBorderLabels() {
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'bottom';
-  ctx.fillText('Rua Adolfo Germano Rogge — frente (40m)', gW / 2, -4 / state.zoom);
+  ctx.fillText(`Rua Adolfo Germano Rogge — frente (${largura}m)`, gW / 2, -4 / state.zoom);
 
   ctx.textBaseline = 'top';
-  ctx.fillText('Vizinho Campo de Futebol — fundo (40m)', gW / 2, gH + 4 / state.zoom);
+  ctx.fillText(`Vizinho Campo de Futebol — fundo (${largura}m)`, gW / 2, gH + 4 / state.zoom);
 
   ctx.save();
   ctx.translate(-10 / state.zoom, gH / 2);
   ctx.rotate(-Math.PI / 2);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'bottom';
-  ctx.fillText('Rua Nalim Sobrinho (50m)', 0, 0);
+  ctx.fillText(`Rua Nalim Sobrinho (${altura}m)`, 0, 0);
   ctx.restore();
 
   ctx.save();
@@ -1101,7 +1117,7 @@ function drawBorderLabels() {
   ctx.rotate(Math.PI / 2);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'bottom';
-  ctx.fillText('Vizinho Chiquinho (50m)', 0, 0);
+  ctx.fillText(`Vizinho Chiquinho (${altura}m)`, 0, 0);
   ctx.restore();
 
   ctx.restore();
@@ -1114,9 +1130,14 @@ function layerVisible(s) {
   if (objectHiddenByProject(s)) return false;
   const L = state.activeLayers;
   if (!((s.tab || 'atual') === 'futuro' ? L.futuro : L.atual)) return false;
-  if (s.category === 'construcao') return L.construcao;
-  if (s.category === 'arvore' || s.category === 'arvore_frutifera') return L.arvores;
-  return true;
+  const grupo = categoryGroupKey(s.category);
+  return !grupo || L[grupo];
+}
+
+// Grupo de "Mostrar no mapa" de uma categoria; null se ela não tem (Plantio)
+function categoryGroupKey(cat) {
+  if (cat === 'construcao') return 'construcao';
+  return cat === 'arvore' || cat === 'arvore_frutifera' ? 'arvores' : null;
 }
 
 function getVisiblePolygons() {
@@ -1413,6 +1434,9 @@ function drawSideNumbers(poly) {
   ctx.restore();
 }
 
+// Opacidade das portas e instalações da camada Futuro
+const FUTURE_OBJECT_ALPHA = 0.5;
+
 // ── INSTALAÇÕES ──
 function drawUtilities() {
   const vis = getVisibleUtilities();
@@ -1458,6 +1482,7 @@ function drawUtility(util, isSelected) {
   const w = pts.map(p => cellToWorld(p.x, p.y));
 
   ctx.save();
+  if (util.tab === 'futuro') ctx.globalAlpha = FUTURE_OBJECT_ALPHA;
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
 
@@ -1548,7 +1573,10 @@ function drawDoor(door, isSelected) {
   const jamb = clamp(len * 0.3, 1.5 * CELL_PX, 5 * CELL_PX); // haste de 15cm a 50cm
   const serif = jamb * 0.5;
 
+  // relativo ao alfa de quem chama: a prévia da ferramenta Porta já chega translúcida
+  const base = ctx.globalAlpha * (door.tab === 'futuro' ? FUTURE_OBJECT_ALPHA : 1);
   ctx.save();
+  ctx.globalAlpha = base;
   ctx.setLineDash([]);
   ctx.lineCap = 'butt';
 
@@ -1580,7 +1608,7 @@ function drawDoor(door, isSelected) {
     const H = cellToWorld(sw.dobradica.x, sw.dobradica.y);
     const F = cellToWorld(sw.aberta.x, sw.aberta.y);
     const raio = sw.raio * CELL_PX;
-    ctx.globalAlpha = 0.6;
+    ctx.globalAlpha = 0.6 * base;
     ctx.lineWidth = 1.2 / state.zoom;
     ctx.beginPath();
     ctx.arc(H.x, H.y, raio, sw.anguloFechada, sw.anguloAberta, sw.lado < 0);
@@ -1589,7 +1617,7 @@ function drawDoor(door, isSelected) {
     ctx.moveTo(H.x, H.y);
     ctx.lineTo(F.x, F.y);
     ctx.stroke();
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = base;
   }
 
   if (isSelected && selecaoUnica()) {
@@ -1966,10 +1994,8 @@ function updateCoordDisplay() {
   const mx = (c.x * CELL_M).toFixed(1), my = (c.y * CELL_M).toFixed(1);
   document.getElementById('coord-display').textContent = `x:${mx}m y:${my}m | ${state.zoom.toFixed(1)}×`;
   document.getElementById('zoom-val').textContent = Math.round(state.zoom * 100) + '%';
-  // metros com vírgula decimal e sem ",0" (40, 40,5)
-  const m = v => String(Math.round(v * 10) / 10).replace('.', ',');
   document.getElementById('terrain-hint').textContent =
-    `Terreno ${m(state.gridCols * CELL_M)} × ${m(state.gridRows * CELL_M)} m · grade de ${Math.round(CELL_M * 100)} cm`;
+    `Terreno ${metersLabel(state.gridCols * CELL_M)} × ${metersLabel(state.gridRows * CELL_M)} m · grade de ${Math.round(CELL_M * 100)} cm`;
 }
 </script>
 <script>
@@ -2128,7 +2154,7 @@ function shapeIsVisible(sel) {
   if (sel.type === 'circle') return getVisibleCircles().indexOf(sel.shape) !== -1;
   if (sel.type === 'ruler') return !!state.activeLayers.reguas && !objectHiddenByProject(sel.shape);
   if (sel.type === 'door') return doorIsVisible(sel.shape);
-  return !!state.activeLayers.instalacoes && !objectHiddenByProject(sel.shape);
+  return utilityIsVisible(sel.shape);
 }
 
 function todasAsFormas() {
@@ -2166,7 +2192,7 @@ function applyGroupDelta(snap, dx, dy) {
 }
 
 function applyLayerToSelection(tab) {
-  const alvos = selectedShapes().filter(s => s.type === 'polygon' || s.type === 'circle' || s.type === 'door');
+  const alvos = selectedShapes().filter(s => s.type === 'polygon' || s.type === 'circle' || s.type === 'door' || s.type === 'utility');
   if (!alvos.length) return;
   historyGroup(null, () => alvos.forEach(sel => {
     const patch = { tab };
@@ -2174,6 +2200,7 @@ function applyLayerToSelection(tab) {
     if (tab === 'futuro' && !projectById(sel.shape.projectId)) patch.projectId = ensureProjectFor('futuro');
     if (sel.type === 'polygon') updatePolygon(sel.shape.id, patch);
     else if (sel.type === 'circle') updateCircle(sel.shape.id, patch);
+    else if (sel.type === 'utility') updateUtility(sel.shape.id, patch);
     else updateDoor(sel.shape.id, patch);
   }));
   renderSidebar();
@@ -2341,9 +2368,10 @@ function updateSelected(field, value) {
       patch.projectId = ensureProjectFor('futuro');
       aplica();
     });
-    return;
+  } else {
+    aplica();
   }
-  aplica();
+  if (field === 'category') updateLegend(); // contagens dos grupos e legenda
 }
 
 // Campos extras que acompanham a forma ao duplicar e ao fundir
@@ -2584,7 +2612,7 @@ function duplicateShape(sel) {
     addCircle(copia);
   } else if (sel.type === 'utility') {
     copia = createUtility(s.points.map(p => ({ x: p.x + off, y: p.y + off })), {
-      kind: s.kind, label: s.label, gauge: s.gauge, description: s.description, color: s.color,
+      kind: s.kind, label: s.label, gauge: s.gauge, description: s.description, color: s.color, tab: s.tab,
       ...copyShapeExtras(s)
     });
     addUtility(copia);
@@ -2811,6 +2839,7 @@ function rulerEndpointHit(r, cx, cy) {
 // serifas nas pontas, e o vão entre elas é a largura da porta.
 const DOOR_COLOR = '#1f2937';
 const DOOR_DEFAULT_M = 1;
+const DOOR_MAX_M = 10; // maior vão digitado no painel; arrastar a ponta não tem limite
 
 function createDoor(a, b, overrides) {
   return Object.assign({
@@ -2884,6 +2913,8 @@ function rotateDoorTool(dir) {
 function addDoor(d) {
   pushHistory(null);
   state.doors.push(d);
+  // A porta nasce visível mesmo que o grupo esteja escondido
+  if (!state.activeLayers.portas) toggleLayer('portas');
   state.dirty = true;
   scheduleAutosave();
   scheduleRender();
@@ -2912,8 +2943,9 @@ function deleteDoor(id) {
   updateLegend();
 }
 
-// A porta pertence à sua própria camada: Atual ou Futuro; o olho do projeto vale por cima
+// A porta segue o grupo Portas e a sua própria camada (Atual ou Futuro); o olho do projeto vale por cima
 function doorIsVisible(d) {
+  if (!state.activeLayers.portas) return false;
   if (objectHiddenByProject(d)) return false;
   return (d.tab || 'atual') === 'futuro' ? !!state.activeLayers.futuro : !!state.activeLayers.atual;
 }
@@ -2951,7 +2983,7 @@ function updateDoorWidth(metrosStr) {
   const m = parseFloat(metrosStr);
   const sel = findSelected();
   if (!sel || sel.type !== 'door' || isNaN(m) || m < 0.1) return;
-  setDoorGeometry(sel.shape.id, m, doorAngleDeg(sel.shape));
+  setDoorGeometry(sel.shape.id, Math.min(m, DOOR_MAX_M), doorAngleDeg(sel.shape));
 }
 
 function updateDoorAngle(grausStr) {
@@ -3008,6 +3040,7 @@ function createUtility(points, overrides) {
     kind: kind,
     points: points.map(p => ({ x: p.x, y: p.y })),
     label: '', gauge: '', description: '',
+    tab: 'atual',
     color: utilityKindInfo(kind).color,
     createdAt: Date.now()
   }, overrides || {});
@@ -3054,9 +3087,15 @@ function utilityLengthM(u) {
   return s;
 }
 
+// A instalação segue o grupo Instalações e a sua própria camada (Atual ou Futuro); o olho do projeto vale por cima
+function utilityIsVisible(u) {
+  if (!state.activeLayers.instalacoes) return false;
+  if (objectHiddenByProject(u)) return false;
+  return (u.tab || 'atual') === 'futuro' ? !!state.activeLayers.futuro : !!state.activeLayers.atual;
+}
+
 function getVisibleUtilities() {
-  if (!state.activeLayers.instalacoes) return [];
-  return state.utilities.filter(u => !objectHiddenByProject(u));
+  return state.utilities.filter(utilityIsVisible);
 }
 
 function utilityHitTest(cx, cy) {
@@ -3316,6 +3355,7 @@ function toggleLayer(v) {
   btn.setAttribute('aria-pressed', state.activeLayers[v] ? 'true' : 'false');
   if (v === 'fotos') photoLayerToggled();
   scheduleRender();
+  renderSidebar(); // o aviso de elemento oculto aparece ou some na hora
 }
 
 // Modo das camadas: 'ambos', 'atual' ou 'futuro'
@@ -3328,6 +3368,7 @@ function setLayerMode(m) {
     b.setAttribute('aria-pressed', modo === m ? 'true' : 'false');
   });
   scheduleRender();
+  renderSidebar(); // o aviso de elemento oculto aparece ou some na hora
 }
 
 // Diálogo "Todos os atalhos"
@@ -3395,19 +3436,21 @@ function dialogOpen() {
 
 // Pergunta sim/não. Resolve true no botão de confirmar; false em Cancelar,
 // Esc ou clique fora do cartão. Um diálogo por vez: abrir outro responde false ao anterior.
-function askConfirm({ title, text, ok, danger } = {}) {
+function askConfirm({ title, text, ok, cancel, danger } = {}) {
   if (dialogOpen() || dialogResolve) closeDialog(false);
   const okBtn = document.getElementById('dialog-ok');
+  const cancelBtn = document.getElementById('dialog-cancel');
   const textEl = document.getElementById('dialog-text');
   document.getElementById('dialog-title').textContent = title || '';
   textEl.textContent = text || '';
   textEl.style.display = text ? '' : 'none';
   okBtn.textContent = ok || 'OK';
+  cancelBtn.textContent = cancel || 'Cancelar';
   okBtn.classList.toggle('primary', !danger);
   okBtn.classList.toggle('danger-solid', !!danger);
   dialogReturnFocus = document.activeElement;
   document.getElementById('dialog').style.display = '';
-  document.getElementById('dialog-cancel').focus();
+  cancelBtn.focus();
   return new Promise(resolve => { dialogResolve = resolve; });
 }
 
@@ -3555,7 +3598,7 @@ function renderSidebarForms() {
     multiForm.style.display = '';
     title.textContent = selectionSummary() + ' selecionadas';
     // a camada só aparece marcada quando todos os elementos com camada estão nela
-    const comCamada = selectedShapes().filter(s => s.type === 'polygon' || s.type === 'circle' || s.type === 'door');
+    const comCamada = selectedShapes().filter(s => s.type === 'polygon' || s.type === 'circle' || s.type === 'door' || s.type === 'utility');
     const camadas = [...new Set(comCamada.map(s => s.shape.tab || 'atual'))];
     markPills('sb-multi-tab', camadas.length === 1 ? camadas[0] : null);
     return;
@@ -3576,6 +3619,7 @@ function renderSidebarForms() {
     document.getElementById('sb-utility-color').value = shape.color || utilityKindInfo(shape.kind).color;
     document.getElementById('sb-utility-description').value = shape.description || '';
     document.getElementById('sb-utility-length').textContent = `Comprimento: ${formatMeters(utilityLengthM(shape))}`;
+    markPills('sb-utility-tab', shape.tab || 'atual');
     return;
   }
 
@@ -3621,7 +3665,10 @@ function renderSidebarForms() {
 
   const mergeBtn = document.getElementById('sb-merge-btn');
   const mergeHint = document.getElementById('sb-merge-hint');
-  if (mergeBtn) { mergeBtn.textContent = 'Fundir'; mergeBtn.onclick = enterMergeMode; }
+  if (mergeBtn) {
+    mergeBtn.textContent = state.mergeMode ? 'Cancelar fusão' : 'Fundir';
+    mergeBtn.onclick = state.mergeMode ? cancelMergeMode : enterMergeMode;
+  }
   if (mergeHint) mergeHint.style.display = state.mergeMode ? '' : 'none';
 
   const radiusRow = document.getElementById('sb-circle-radius-row');
@@ -3667,20 +3714,41 @@ function updateLegend() {
   document.getElementById('count-arvores').textContent = porCategoria('arvore', 'arvore_frutifera');
   document.getElementById('count-reguas').textContent = state.rulers.length;
   document.getElementById('count-instalacoes').textContent = state.utilities.length;
+  document.getElementById('count-portas').textContent = state.doors.length;
+}
+
+// Colunas ou linhas dentro dos limites da grade; o que não é número vira fallback
+function gridSizeValue(raw, fallback) {
+  const n = parseInt(raw, 10);
+  return Number.isFinite(n) ? clamp(n, GRID_MIN, GRID_MAX) : fallback;
+}
+
+// O tamanho que os campos dariam ao aplicar
+function gridSizeFromFields() {
+  return {
+    cols: gridSizeValue(document.getElementById('grid-cols').value, state.gridCols),
+    rows: gridSizeValue(document.getElementById('grid-rows').value, state.gridRows)
+  };
 }
 
 function updateGridHint() {
-  const cols = parseInt(document.getElementById('grid-cols').value) || DEFAULT_COLS;
-  const rows = parseInt(document.getElementById('grid-rows').value) || DEFAULT_ROWS;
+  const { cols, rows } = gridSizeFromFields();
   const w = (cols * CELL_M).toFixed(1), h = (rows * CELL_M).toFixed(1), a = Math.round(cols * rows * CELL_M * CELL_M);
   document.getElementById('grid-size-hint').textContent = `${w}m × ${h}m ≈ ${a}m²`;
 }
 
 function applyGridSize() {
+  const { cols, rows } = gridSizeFromFields();
+  document.getElementById('grid-cols').value = cols;
+  document.getElementById('grid-rows').value = rows;
+  if (cols === state.gridCols && rows === state.gridRows) { updateGridHint(); return; }
   pushHistory(null);
-  state.gridCols = parseInt(document.getElementById('grid-cols').value) || DEFAULT_COLS;
-  state.gridRows = parseInt(document.getElementById('grid-rows').value) || DEFAULT_ROWS;
+  state.gridCols = cols;
+  state.gridRows = rows;
+  state.dirty = true;
+  scheduleAutosave();
   updateGridHint();
+  updateCoordDisplay(); // o rodapé mostra o tamanho do terreno
   scheduleRender();
 }
 </script>
@@ -3977,8 +4045,8 @@ function deserializeState(data) {
   state.rulers = (data.rulers || []).map(r => createRuler(r.a, r.b, r));
   state.doors = (data.doors || []).map(d => createDoor(d.a, d.b, d));
   state.utilities = (data.utilities || []).map(u => createUtility(u.points || [], u));
-  state.gridCols = data.gridCols || DEFAULT_COLS;
-  state.gridRows = data.gridRows || DEFAULT_ROWS;
+  state.gridCols = gridSizeValue(data.gridCols, DEFAULT_COLS);
+  state.gridRows = gridSizeValue(data.gridRows, DEFAULT_ROWS);
   document.getElementById('grid-cols').value = state.gridCols;
   document.getElementById('grid-rows').value = state.gridRows;
   updateGridHint();
@@ -4014,10 +4082,14 @@ function deserializeState(data) {
 }
 
 let _autosaveTimer = null;
+// Na partida, até o dono escolher entre as alterações locais e os arquivos da
+// pasta: nada é gravado, senão o autosave guardado se perderia
+let _autosaveHeld = false;
 function scheduleAutosave() {
   docChangeListeners.forEach(fn => {
     try { fn(); } catch (e) { console.error(e); }
   });
+  if (_autosaveHeld) return;
   clearTimeout(_autosaveTimer);
   _autosaveTimer = setTimeout(async () => {
     // 1. Regrava cada alvo do Salvar que já tem handle (projetos alterados e o base)
@@ -4062,6 +4134,11 @@ function sortedStringify(obj) {
   return JSON.stringify(obj);
 }
 
+// Instalação salva antes de existir a camada conta como Atual (só nas cópias comparadas)
+function fillUtilityLayer(list) {
+  if (Array.isArray(list)) list.forEach(u => { if (u && u.tab === undefined) u.tab = 'atual'; });
+}
+
 function normalizeForHash(data) {
   const d = migrateLegacyGrid(JSON.parse(JSON.stringify(data)));
   delete d.savedAt;
@@ -4072,6 +4149,7 @@ function normalizeForHash(data) {
   if (d.rulers) d.rulers.sort((a, b) => a.id.localeCompare(b.id));
   if (d.doors) d.doors.sort((a, b) => a.id.localeCompare(b.id));
   if (d.utilities) d.utilities.sort((a, b) => a.id.localeCompare(b.id));
+  fillUtilityLayer(d.utilities);
   docSections.forEach(s => { if (s.strip) s.strip(d); });
   return sortedStringify(d);
 }
@@ -4116,18 +4194,117 @@ function reloadFromJSONFile(input) {
 
 // Try to load chacara.json from same directory (works on HTTP servers; blocked on file:// in Chrome)
 // Depois do base, abre ao lado dele o arquivo de cada projeto da lista, em ordem.
+// Se o navegador guardou alterações mais novas que a pasta, pergunta antes de aplicar.
 async function tryLoadDefaultFile() {
+  const local = readStoredAutosave();
+  _autosaveHeld = true;
+  clearTimeout(_autosaveTimer);
+  let data, escolha;
   try {
     const res = await fetch('./chacara.json');
     if (!res.ok) return false;
-    const data = await res.json();
-    if (data && data.kind !== 'project' && (data.version === 1 || data.version === 2)) {
+    data = await res.json();
+    if (baseMapError(data)) return false;
+    escolha = await askLocalOrFolder(local, data);
+  } catch (e) { /* file:// CORS block or file not found */
+    return false;
+  } finally {
+    // antes de aplicar: a carga da pasta precisa poder gravar a própria migração
+    _autosaveHeld = false;
+  }
+  try {
+    if (escolha) await applyLocalAutosave(local.data, data, escolha);
+    else {
       deserializeState(data);
       await loadListedProjectFiles();
-      return true;
     }
-  } catch (e) { /* file:// CORS block or file not found */ }
-  return false;
+    return true;
+  } catch (e) { return false; }
+}
+
+// O autosave do navegador como dado: { data, ts }; null se não há ou não é um mapa
+function readStoredAutosave() {
+  try {
+    const data = JSON.parse(localStorage.getItem('chacara_autosave'));
+    if (baseMapError(data)) return null;
+    return { data, ts: localStorage.getItem('chacara_autosave_ts') };
+  } catch (e) { return null; }
+}
+
+function autosaveHasContent(data) {
+  return !!((data.polygons || []).length || (data.circles || []).length
+    || (data.rulers || []).length || (data.doors || []).length || (data.utilities || []).length
+    || docSections.some(s => s.hasContent && s.hasContent(data))
+    || (Array.isArray(data.projectFiles) && data.projectFiles.length > 0));
+}
+
+// Compara o autosave com os arquivos da pasta, sem aplicar nada, e pergunta qual
+// usar quando ele é mais novo e diferente. null = arquivos da pasta; senão
+// { files, changed }: os arquivos de projeto lidos e os ids que diferem deles.
+async function askLocalOrFolder(local, data) {
+  if (!local || !autosaveHasContent(local.data)) return null;
+  // data ausente ou inválida vira NaN e a comparação dá false
+  if (!(Date.parse(local.ts) > Date.parse(data.savedAt))) return null;
+  const files = await fetchProjectFilesData(data);
+  const changed = locallyChangedProjects(local.data, files);
+  if (!changed.length && normalizeForHash(local.data) === normalizeForHash(data)) return null;
+  const quando = d => new Date(d).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+  const usarLocal = await askConfirm({
+    title: 'Usar as alterações locais?',
+    text: 'O navegador guardou alterações de ' + quando(local.ts)
+      + ' que não estão nos arquivos da pasta (chacara.json salvo em ' + quando(data.savedAt) + ').',
+    ok: 'Usar alterações locais',
+    cancel: 'Usar arquivos da pasta'
+  });
+  return usarLocal ? { files, changed } : null;
+}
+
+// Arquivos dos projetos listados no mapa base, só lidos (id → dado); o que não abre fica de fora
+async function fetchProjectFilesData(data) {
+  const lidos = new Map();
+  for (const [id, name] of projectFileMap(sanitizeProjects(data.projects))) {
+    try {
+      const res = await fetch('./' + encodeURIComponent(name));
+      const arq = res.ok ? await res.json() : null;
+      if (arq && arq.project && arq.project.id === id) lidos.set(id, arq);
+    } catch (e) { /* arquivo ausente ou ilegível */ }
+  }
+  return lidos;
+}
+
+// Ids dos projetos do autosave com alteração não salva ou diferentes do arquivo da pasta
+function locallyChangedProjects(autosave, files) {
+  const conteudo = arq => {
+    const d = JSON.parse(JSON.stringify(arq));
+    delete d.savedAt; delete d.images; delete d.unsaved;
+    fillUtilityLayer(d.utilities);
+    return sortedStringify(d);
+  };
+  return (Array.isArray(autosave.projectFiles) ? autosave.projectFiles : [])
+    .filter(f => f && f.project && (f.unsaved === true
+      || (files.has(f.project.id) && conteudo(f) !== conteudo(files.get(f.project.id)))))
+    .map(f => f.project.id);
+}
+
+// Aplica o autosave no lugar dos arquivos da pasta. O que um autosave reduzido
+// não guardou (satélite, imagens) vem deles.
+async function applyLocalAutosave(autosave, data, { files, changed }) {
+  if (data.satellite && data.satellite.dataUrl && !(autosave.satellite && autosave.satellite.dataUrl)) {
+    autosave.satellite = { ...(autosave.satellite || data.satellite), dataUrl: data.satellite.dataUrl };
+  }
+  autosave.images = { ...data.images, ...autosave.images };
+  const guardados = (Array.isArray(autosave.projectFiles) ? autosave.projectFiles : []).filter(f => f && f.project);
+  guardados.forEach(f => {
+    const arq = files.get(f.project.id);
+    if (arq) f.images = { ...arq.images, ...f.images };
+  });
+  deserializeState(autosave);
+  await loadListedProjectFiles();
+  // sem arquivo na pasta o projeto também fica alterado, para o Salvar gravá-lo
+  const semArquivo = guardados.map(f => f.project.id).filter(id => !files.has(id));
+  [...changed, ...semArquivo].forEach(forgetProjectSaved);
+  state.dirty = true;
+  renderSidebar();
 }
 
 // Arquivos de projeto guardados no autosave (projectFiles); [] se não há ou não é JSON
@@ -4173,12 +4350,7 @@ function restoreFromLocalStorage() {
     const raw = localStorage.getItem('chacara_autosave');
     if (!raw) return false;
     const data = JSON.parse(raw);
-    if (!data) return false;
-    const temConteudo = (data.polygons || []).length || (data.circles || []).length
-      || (data.rulers || []).length || (data.doors || []).length || (data.utilities || []).length
-      || docSections.some(s => s.hasContent && s.hasContent(data))
-      || (Array.isArray(data.projectFiles) && data.projectFiles.length > 0);
-    if (!temConteudo) return false;
+    if (!data || !autosaveHasContent(data)) return false;
     deserializeState(data);
     return true;
   } catch (e) { return false; }
@@ -4447,7 +4619,7 @@ function newObjectFields(kind) {
   else if (L.atual && !L.futuro) tab = 'atual';
   else tab = ativo ? 'futuro' : 'atual';
   const projectId = ativo ? ativo.id : ensureProjectFor(tab);
-  if (kind === 'ruler' || kind === 'utility') return { projectId };
+  if (kind === 'ruler') return { projectId }; // a régua não tem camada
   return { tab, projectId };
 }
 
@@ -4559,11 +4731,11 @@ function projectSlug(name) {
 }
 
 // Arquivo de cada projeto da lista, na ordem: o guardado ou um novo pelo nome;
-// dois nomes iguais viram -2, -3…
-function projectFileMap() {
-  const usados = new Set(state.projects.filter(p => p.file).map(p => p.file.toLowerCase()));
+// dois nomes iguais viram -2, -3… list: outra lista de projetos (a de um arquivo ainda não aplicado)
+function projectFileMap(list = state.projects) {
+  const usados = new Set(list.filter(p => p.file).map(p => p.file.toLowerCase()));
   const mapa = new Map();
-  state.projects.forEach(p => {
+  list.forEach(p => {
     if (p.file) { mapa.set(p.id, p.file); return; }
     const nome = projectFileBase(p);
     let arq = nome + '.json';
@@ -5406,23 +5578,59 @@ function pickSelectionProject(select) {
 }
 
 // ── Aviso de elemento oculto ──
-// Um elemento selecionado cujo projeto (ou o mapa base) está oculto: o aviso
-// fica acima do formulário, que continua à vista
+// Um elemento selecionado que não aparece no mapa: o aviso fica acima do
+// formulário, que continua à vista
+const HIDDEN_GROUP_NAMES = {
+  construcao: 'Construção', arvores: 'Árvores', reguas: 'Réguas', instalacoes: 'Instalações', portas: 'Portas'
+};
+
+// Olho de "Mostrar no mapa" que vale para o elemento; null se nenhum (Plantio)
+function groupKeyOf(sel) {
+  if (sel.type === 'door') return 'portas';
+  if (sel.type === 'utility') return 'instalacoes';
+  if (sel.type === 'ruler') return 'reguas';
+  return categoryGroupKey(sel.shape.category);
+}
+
+// Por que o elemento está oculto: projeto (ou mapa base), camada ou grupo, nessa ordem; null se aparece
+function hiddenSelectionReason(sel) {
+  if (objectHiddenByProject(sel.shape)) return { kind: 'project' };
+  const tab = sel.shape.tab || 'atual';
+  const camadaLigada = tab === 'futuro' ? state.activeLayers.futuro : state.activeLayers.atual;
+  if (sel.type !== 'ruler' && !camadaLigada) return { kind: 'layer', tab }; // a régua não tem camada
+  const key = groupKeyOf(sel);
+  return key && !state.activeLayers[key] ? { kind: 'group', key } : null;
+}
+
 function renderHiddenNotice() {
   const box = document.getElementById('sb-hidden-notice');
   const sel = state.selectedIds.length === 1 ? findSelected() : null;
-  if (!sel || !objectHiddenByProject(sel.shape)) { box.style.display = 'none'; return; }
-  const p = projectById(sel.shape.projectId);
-  document.getElementById('sb-hidden-text').textContent = p
-    ? 'Este elemento é do projeto “' + p.name + '”, que está oculto. Ele segue selecionado, mas não aparece no mapa.'
-    : 'Este elemento é do mapa base, que está oculto. Ele segue selecionado, mas não aparece no mapa.';
-  document.getElementById('sb-hidden-show').textContent = p ? 'Mostrar projeto' : 'Mostrar mapa base';
+  const motivo = sel ? hiddenSelectionReason(sel) : null;
+  if (!motivo) { box.style.display = 'none'; return; }
+  let dono, botao;
+  if (motivo.kind === 'layer') {
+    dono = 'da camada ' + (motivo.tab === 'futuro' ? 'Futuro' : 'Atual') + ', que está oculta';
+    botao = 'Mostrar camada';
+  } else if (motivo.kind === 'group') {
+    dono = 'do grupo ' + HIDDEN_GROUP_NAMES[motivo.key] + ', que está oculto';
+    botao = 'Mostrar grupo';
+  } else {
+    const p = projectById(sel.shape.projectId);
+    dono = (p ? 'do projeto “' + p.name + '”' : 'do mapa base') + ', que está oculto';
+    botao = p ? 'Mostrar projeto' : 'Mostrar mapa base';
+  }
+  document.getElementById('sb-hidden-text').textContent =
+    'Este elemento é ' + dono + '. Ele segue selecionado, mas não aparece no mapa.';
+  document.getElementById('sb-hidden-show').textContent = botao;
   box.style.display = '';
 }
 
 function showHiddenSelectionOwner() {
   const sel = findSelected();
-  if (!sel) return;
+  const motivo = sel ? hiddenSelectionReason(sel) : null;
+  if (!motivo) return;
+  if (motivo.kind === 'layer') { setLayerMode('ambos'); return; }
+  if (motivo.kind === 'group') { toggleLayer(motivo.key); return; }
   const p = projectById(sel.shape.projectId);
   if (p) setProjectVisible(p.id, true);
   else setBaseVisible(true);
@@ -7022,6 +7230,8 @@ registerEscape(() => photoViewerOpen() && !overlayOpen() && !projectMenuOpen() &
 </script>
 <script>
 let _justDblClicked = false;
+let _pressAddedVertex = false; // o último clique acrescentou um vértice ao desenho
+let _spacePan = false; // Espaço segurado: Mover temporário ligado
 
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
@@ -7179,6 +7389,7 @@ canvas.addEventListener('mousemove', e => {
 
 canvas.addEventListener('mousedown', e => {
   _justDblClicked = false;
+  _pressAddedVertex = false;
   // Clicar no mapa devolve o teclado para o mapa: se o foco tinha ficado num
   // campo da barra lateral ou no seletor do topo, as setas e os atalhos
   // (M, Del, Ctrl+Z...) iam para lá em vez de agir sobre a seleção.
@@ -7223,6 +7434,7 @@ canvas.addEventListener('mousedown', e => {
       if (Math.hypot(cell.x - f.x, cell.y - f.y) <= PICK_CELLS) { finalizePolygon(); return; }
     }
     state.drawing.vertices.push({ x: cell.x, y: cell.y });
+    _pressAddedVertex = true;
     scheduleRender();
     return;
   }
@@ -7545,7 +7757,10 @@ function algumArrasteAtivo() {
 }
 
 window.addEventListener('mouseup', finishPointerAction);
-window.addEventListener('blur', () => { if (algumArrasteAtivo()) finishPointerAction(); });
+window.addEventListener('blur', () => {
+  if (algumArrasteAtivo()) finishPointerAction();
+  if (_spacePan) endSpacePan(); // o Espaço solto fora da janela não gera keyup
+});
 
 canvas.addEventListener('dblclick', e => {
   if (state.tool === 'utility') {
@@ -7556,8 +7771,10 @@ canvas.addEventListener('dblclick', e => {
   }
   if (state.tool !== 'draw') return;
   _justDblClicked = true;
-  // Remove the last vertex added by the second click of dblclick
-  if (state.drawing.vertices.length > 3) state.drawing.vertices.pop();
+  // O vértice do segundo clique sempre sobra, mesmo que o mouse tenha tremido
+  // e ele tenha caído em outra célula
+  if (_pressAddedVertex) state.drawing.vertices.pop();
+  _pressAddedVertex = false;
   finalizePolygon();
 });
 
@@ -7598,7 +7815,9 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     // botão em foco seria clicado pelo navegador no Espaço: tira o foco antes do pan
     if (tag === 'BUTTON') e.target.blur();
-    if (!state.pan.active) {
+    // a repetição da tecla segurada não troca a ferramenta a restaurar
+    if (!_spacePan && !state.pan.active) {
+      _spacePan = true;
       state.pan.prevTool = state.tool;
       state.tool = 'pan';
       canvas.style.cursor = 'grab';
@@ -7632,13 +7851,18 @@ document.addEventListener('keydown', e => {
 });
 
 document.addEventListener('keyup', e => {
-  if (e.key === ' ' && !shortcutsOpen()) {
-    state.tool = state.pan.prevTool || 'select';
-    canvas.style.cursor = state.tool === 'draw' ? 'crosshair' : 'default';
-    state.pan.active = false;
-    scheduleRender();
-  }
+  if (e.key === ' ' && _spacePan) endSpacePan();
 });
+
+// Solta o Mover temporário do Espaço e volta à ferramenta de antes. Não passa
+// por setTool, que cancelaria um desenho em andamento.
+function endSpacePan() {
+  _spacePan = false;
+  state.tool = state.pan.prevTool || 'select';
+  canvas.style.cursor = toolCursor(state.tool);
+  state.pan.active = false;
+  scheduleRender();
+}
 
 function finalizeUtility() {
   const pts = state.drawing.utilityPoints;
@@ -7654,12 +7878,21 @@ function finalizeUtility() {
   renderSidebar();
 }
 
+// Fecha o desenho em um polígono. Sem três pontos que formem uma área, nada é
+// criado e o desenho continua (Esc cancela).
 function finalizePolygon() {
   const d = state.drawing;
-  if (d.vertices.length < 3) { d.active = false; d.vertices = []; scheduleRender(); return; }
+  const igual = (a, b) => a.x === b.x && a.y === b.y;
+  const limpos = d.vertices.filter((v, i, vs) => i === 0 || !igual(v, vs[i - 1]));
+  if (limpos.length > 1 && igual(limpos[limpos.length - 1], limpos[0])) limpos.pop();
+  if (limpos.length < 3 || polygonAreaM2(limpos) === 0) {
+    d.vertices = limpos;
+    scheduleRender();
+    return;
+  }
   let poly;
   historyGroup(null, () => {
-    poly = createPolygon(d.vertices, newObjectFields('polygon'));
+    poly = createPolygon(limpos, newObjectFields('polygon'));
     addPolygon(poly);
   });
   d.active = false; d.vertices = [];
