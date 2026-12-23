@@ -24,7 +24,7 @@ Editor 2D em canvas para mapear e planejar um terreno (grade de 10 cm por célul
 ## Rodar e testar
 
 - Rodar: abrir `index.html` no navegador, ou `python -m http.server 8080` na raiz (necessário para o auto-carregamento de `./chacara.json`).
-- Testes: não há suíte; a verificação é manual no navegador.
+- Testes: `python3 tests/run.py [nome…]` roda a suíte no navegador (Node 22 e um Chromium; formato no cabeçalho do arquivo) e `python3 check_globals.py` confere nomes globais e nomes citados nos docs. O CI roda os dois em cada PR.
 - `./chacara.json` é dado do usuário, gerado pelo app e ignorado pelo git.
 
 ## Docs

@@ -2,7 +2,7 @@
 
 ## Commands
 build: —
-suite: —
+suite: `python3 tests/check_run.py && python3 tests/run.py` [pending-006-025]
 typecheck: `for f in js/*.js js/ui/*.js; do node --check "$f" || exit 1; done && python3 check_globals.py` [owner; js/ui added by pending-001-006 retro; check_globals by pending-008-020]
 service: `python3 -m http.server <port>` [README]
 health: `curl -fsS -o /dev/null http://127.0.0.1:<port>/index.html` [index.html]
@@ -11,12 +11,12 @@ health: `curl -fsS -o /dev/null http://127.0.0.1:<port>/index.html` [index.html]
 No build: the browser loads `index.html` and the scripts as they are. [README]
 
 ## Tests
-Area: — (no test suite in the repo). [git ls-files]
-Suite: — [git ls-files]
-Acceptance of an item = the `typecheck` key green plus the behaviour checked in the browser against the service (§ Disposable service). [owner]
+Area: `python3 tests/run.py <name…>`; a name is a file of `tests/steps/` (page opened from disk) or `tests/http/` (served with a data folder); format in the header of `tests/run.py`. Needs Node 22 and a Chromium. [pending-006-025]
+Suite: the `suite` key of § Commands (`tests/check_run.py` proves the runner fails when it must). CI runs it on every PR: `.github/workflows/ci.yml`. [pending-006-025]
+Acceptance of an item = the `typecheck` key green plus its behaviour in a test of `tests/`. [pending-006-025]
 
 ## Checks
-The `typecheck` key of § Commands: per item. It catches syntax errors, a top-level name declared by two scripts and a `js/` file no `<script>` loads (`check_globals.py`); a global used before its script loads passes it. [owner]
+The `typecheck` key of § Commands: per item. It catches syntax errors, a top-level name declared by two scripts, a `js/` file no `<script>` loads and a name cited in `docs/GLOSSARY.md` or `docs/features/` that no script has (`check_globals.py`); a global used before its script loads passes it. [owner]
 Script order: a new `js/` file needs its `<script>` tag in `index.html`, after the files whose globals it uses at load time. End of lane. [index.html]
 
 ## Disposable service
@@ -28,7 +28,7 @@ The saved file, `version: 2` (base `chacara.json` with a `projects` manifest, pl
 Documented in `README.md` (section "Formato chacara.json"). [README]
 `localStorage` keys `chacara_autosave` and `chacara_autosave_ts`. [js/persistence.js]
 A new persisted field with a default must compare equal to an absent one in `normalizeForHash` and `locallyChangedProjects`; otherwise an old file opens the startup question. [pending-008-020]
-No contract fixture and no producer/consumer test. [git ls-files]
+Startup and autosave tests: `tests/http/abertura-*.json`, `tests/steps/abertura-local-ou-pasta.json`. [pending-006-025]
 
 ## Union files
 `index.html` `js/state.js` [owner]
