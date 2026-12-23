@@ -188,7 +188,6 @@ function applyGridSize() {
   pushHistory(null);
   state.gridCols = cols;
   state.gridRows = rows;
-  state.dirty = true;
   scheduleAutosave();
   updateGridHint();
   updateCoordDisplay(); // o rodapé mostra o tamanho do terreno

@@ -98,10 +98,9 @@ function downloadJSON(name, data) {
   URL.revokeObjectURL(url);
 }
 
-// Depois de gravar um alvo: projeto marcado como salvo; o base limpa o "sujo"
+// Depois de gravar um alvo: o projeto fica marcado como salvo; o base não tem marca
 function saveTargetWritten(target) {
   if (target.projectId) projectWritten(target.projectId, target.name);
-  else state.dirty = false;
 }
 
 // Grava um alvo { name, data, projectId }. Devolve 'written' (pelo handle),
@@ -599,7 +598,6 @@ async function applyLocalAutosave(autosave, data, { files, changed }) {
   // sem arquivo na pasta o projeto também fica alterado, para o Salvar gravá-lo
   const semArquivo = guardados.map(f => f.project.id).filter(id => !files.has(id));
   [...changed, ...semArquivo].forEach(forgetProjectSaved);
-  state.dirty = true;
   renderSidebar();
 }
 

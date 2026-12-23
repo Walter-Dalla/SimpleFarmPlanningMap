@@ -19,7 +19,6 @@ function addRuler(r) {
   state.rulers.push(r);
   // A régua nasce visível mesmo que a camada esteja escondida
   if (!state.activeLayers.reguas) toggleLayer('reguas');
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   updateLegend();
@@ -30,7 +29,6 @@ function updateRuler(id, patch) {
   if (!r) return;
   pushHistory('edit:' + id);
   Object.assign(r, patch);
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
 }
@@ -41,7 +39,6 @@ function deleteRuler(id) {
   pushHistory(null);
   state.rulers.splice(idx, 1);
   forgetSelection(id);
-  state.dirty = true;
   scheduleAutosave();
   scheduleRender();
   updateLegend();
