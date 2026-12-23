@@ -50,6 +50,11 @@ ARQUIVOS = {
     'http/base-ruim.json': {'base': 'nada', 'files': {}, 'steps': BOM},
     'http/fixture-ruim.json': {'base': 'f', 'files': {}, 'steps': [{'storage': {'k': {'@fixture': 'nada.json'}}}]},
     'http/fixture-sem-base.json': {'files': {}, 'steps': [{'storage': {'k': {'@fixture': 'mapa.json'}}}]},
+    # Endereço relativo: '@URL@/index.html' viraria a própria pagina.html.
+    'http/pagina-http.json': {'files': {}, 'steps': [
+        {'goto': '@URL@/index.html'},
+        {'eval': "location.pathname.endsWith('/pagina-http/pagina.html')", 'expect': True},
+        {'eval': "fetch('index.html').then(r => r.status)", 'expect': 404}]},
     'http/lista.json': BOM,
     'http/files-ruim.json': {'files': [], 'steps': BOM},
 }
@@ -72,6 +77,7 @@ CASOS = [
     (['--jobs', '2', 'bom', 'errado'], 120, '/nao/existe', LINHAS_SEM_NAVEGADOR, 2),
     (['--jobs', '0', 'bom'], 120, None, [r'usage: .+', r'.+ error: argument --jobs: .+'], 2),
     (['--page', 'pagina.html', 'pagina'], 120, None, [r'PASS pagina · 2 steps', r'tests: 1 passed, 0 failed'], 0),
+    (['--page', 'pagina.html', 'pagina-http'], 120, None, [r'PASS pagina-http · 3 steps', r'tests: 1 passed, 0 failed'], 0),
     (['--page', 'nao-existe.html', 'pagina'], 120, None, [r'usage: .+', r'.+ error: argument --page: .+'], 2),
     (['base-patch', 'base-storage', 'base-ruim', 'fixture-ruim', 'fixture-sem-base'], 120, None,
      [r'PASS base-patch · 6 steps', r'PASS base-storage · 4 steps', r'FAIL base-ruim · bad test file: .+',
