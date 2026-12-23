@@ -109,7 +109,7 @@ Uma forma aparece quando a camada dela está ligada **e** o grupo dela em **Most
 
 Formas marcadas como **Futuro** renderizam com preenchimento transparente e borda tracejada.
 
-Portas e instalações também têm camada (**Atual** ou **Futuro**, no painel direito) e aparecem mais transparentes quando são do Futuro. Réguas e fotos não têm camada.
+Portas e instalações também têm camada (**Atual** ou **Futuro**, no painel direito) e aparecem mais transparentes quando são do Futuro. Enquanto a foto de satélite aparece, as portas ganham um contorno claro, para não sumirem sobre uma foto escura. Réguas e fotos não têm camada.
 
 Um elemento selecionado que o filtro esconde continua selecionado: o painel avisa e oferece mostrar de novo a camada ou o grupo.
 

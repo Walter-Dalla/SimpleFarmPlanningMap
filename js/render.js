@@ -24,8 +24,12 @@ function render() {
   updateCoordDisplay();
 }
 
+function satelliteShown() {
+  return !!(state.satellite.visible && state.satellite.image);
+}
+
 function drawSatellite() {
-  if (!state.satellite.visible || !state.satellite.image) return;
+  if (!satelliteShown()) return;
   ctx.globalAlpha = state.satellite.opacity;
   ctx.drawImage(state.satellite.image, 0, 0, state.gridCols * CELL_PX, state.gridRows * CELL_PX);
   ctx.globalAlpha = 1;
@@ -443,6 +447,10 @@ function drawSideNumbers(poly) {
 // Opacidade das portas e instalações da camada Futuro
 const FUTURE_OBJECT_ALPHA = 0.7;
 
+// Contorno claro das portas enquanto a foto de satélite aparece; a largura extra é em pixels de tela
+const DOOR_HALO_COLOR = 'rgba(255,255,255,0.9)';
+const DOOR_HALO_PX = 3;
+
 // ── INSTALAÇÕES ──
 function drawUtilities() {
   const vis = getVisibleUtilities();
@@ -595,28 +603,29 @@ function drawDoor(door, isSelected) {
     ctx.stroke();
   }
 
-  ctx.strokeStyle = door.color || DOOR_COLOR;
-  ctx.lineWidth = (isSelected ? 2.4 : 1.8) / state.zoom;
-  ctx.beginPath();
-  [A, B].forEach(P => {
-    const x0 = P.x + nx * jamb / 2, y0 = P.y + ny * jamb / 2;
-    const x1 = P.x - nx * jamb / 2, y1 = P.y - ny * jamb / 2;
-    ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
-    ctx.moveTo(x0 - ux * serif / 2, y0 - uy * serif / 2);
-    ctx.lineTo(x0 + ux * serif / 2, y0 + uy * serif / 2);
-    ctx.moveTo(x1 - ux * serif / 2, y1 - uy * serif / 2);
-    ctx.lineTo(x1 + ux * serif / 2, y1 + uy * serif / 2);
-  });
-  ctx.stroke();
-
-  // Arco de abertura: folha a 90° e o quarto de círculo do vão
   const sw = doorSwingGeometry({ a: door.a, b: door.b, hinge: door.hinge, swing: door.swing });
-  if (sw) {
+  const strokeDoor = (color, extra) => {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = (isSelected ? 2.4 : 1.8) / state.zoom + extra;
+    ctx.beginPath();
+    [A, B].forEach(P => {
+      const x0 = P.x + nx * jamb / 2, y0 = P.y + ny * jamb / 2;
+      const x1 = P.x - nx * jamb / 2, y1 = P.y - ny * jamb / 2;
+      ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
+      ctx.moveTo(x0 - ux * serif / 2, y0 - uy * serif / 2);
+      ctx.lineTo(x0 + ux * serif / 2, y0 + uy * serif / 2);
+      ctx.moveTo(x1 - ux * serif / 2, y1 - uy * serif / 2);
+      ctx.lineTo(x1 + ux * serif / 2, y1 + uy * serif / 2);
+    });
+    ctx.stroke();
+
+    // Arco de abertura: folha a 90° e o quarto de círculo do vão
+    if (!sw) return;
     const H = cellToWorld(sw.dobradica.x, sw.dobradica.y);
     const F = cellToWorld(sw.aberta.x, sw.aberta.y);
     const raio = sw.raio * CELL_PX;
     ctx.globalAlpha = 0.6 * base;
-    ctx.lineWidth = 1.2 / state.zoom;
+    ctx.lineWidth = 1.2 / state.zoom + extra;
     ctx.beginPath();
     ctx.arc(H.x, H.y, raio, sw.anguloFechada, sw.anguloAberta, sw.lado < 0);
     ctx.stroke();
@@ -625,7 +634,9 @@ function drawDoor(door, isSelected) {
     ctx.lineTo(F.x, F.y);
     ctx.stroke();
     ctx.globalAlpha = base;
-  }
+  };
+  if (satelliteShown()) strokeDoor(DOOR_HALO_COLOR, DOOR_HALO_PX / state.zoom);
+  strokeDoor(door.color || DOOR_COLOR, 0);
 
   if (isSelected && selecaoUnica()) {
     const HANDLE_R = 5 / state.zoom;
