@@ -1,0 +1,52 @@
+[
+ {
+  "goto": "file://@ROOT@/index.html"
+ },
+ {
+  "wait": "typeof state === 'object' && typeof render === 'function' && document.getElementById('canvas')"
+ },
+ {
+  "eval": "@HELPER@"
+ },
+ {
+  "eval": "(state.utilities = [], setTool('utility'), qa.click(10,10), qa.click(60,10), qa.click(70,10), qa.ev('dblclick',70,10), state.utilities.map(u => u.points))",
+  "expect": [
+   [
+    {
+     "x": 10,
+     "y": 10
+    },
+    {
+     "x": 60,
+     "y": 10
+    }
+   ]
+  ],
+  "name": "dblclick on the 2nd point with the second click 10 cells off keeps the 2 points clicked"
+ },
+ {
+  "eval": "(state.utilities = [], setTool('utility'), qa.click(10,30), qa.click(60,30), qa.click(62,30), qa.ev('dblclick',62,30), state.utilities.map(u => u.points.length))",
+  "expect": [
+   2
+  ],
+  "name": "dblclick on the 2nd point with the second click 2 cells off"
+ },
+ {
+  "eval": "(state.utilities = [], setTool('utility'), qa.click(10,50), qa.click(20,50), qa.ev('dblclick',20,50), {utils: state.utilities.length, pending: state.drawing.utilityPoints.length, tool: state.tool})",
+  "expect": {
+   "utils": 0,
+   "pending": 0,
+   "tool": "utility"
+  },
+  "name": "a dblclick alone, 10 cells apart, creates nothing"
+ },
+ {
+  "eval": "(state.utilities = [], setTool('utility'), qa.dbl(10,70), {utils: state.utilities.length, pending: state.drawing.utilityPoints.length, tool: state.tool})",
+  "expect": {
+   "utils": 0,
+   "pending": 0,
+   "tool": "utility"
+  },
+  "name": "a dblclick alone on one cell creates nothing"
+ }
+]
