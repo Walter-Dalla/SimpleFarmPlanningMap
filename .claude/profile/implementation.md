@@ -44,7 +44,7 @@ Code index before any grep: the feature file's "Símbolos de entrada" (no CodeGr
 
 ## Visual or e2e QA
 `node <PLUGIN_ROOT>/skills/qa-visual/scripts/cdp.mjs <steps.json> --console show` against `file://<worktree>/index.html` (headless Chromium from `~/.cache/ms-playwright`); run the layout scenarios of the touched areas. [sync-mockup-v2 retro]
-Folder fixtures (`chacara.json`, `projeto-*.json`) carry every key the app saves; a hand-written file that lacks some can open the startup question. [pending-008-020]
+Folder fixtures (`chacara.json`, `projeto-*.json`) carry every key the app saves; a hand-written file that lacks some can open the startup question. [pending-008-020] So can a hand-written shape without the defaults the page adds (`category`, `color`, `createdAt`, `wall`): start from `tests/fixtures/pasta.json`. [pending-026-028]
 Persistence touched: also run save → reload (Carregar / Recarregar JSON) → restart over HTTP with a changed project and a missing project file; no unsaved project work may be lost. [pending-001-006 retro]
 
 ## Closing docs
