@@ -32,7 +32,7 @@ function buildSaveData() {
   return data;
 }
 
-// O satélite em memória pode não ser o do dono: o mapa voltou de um autosave reduzido
+// Falta saber se o dono tem satélite: o mapa voltou sem ele de um autosave reduzido
 // (ou sem a marca) sem a pasta para completar. Acaba quando um mapa base é carregado
 // de arquivo ou quando há um satélite na memória.
 let _satelliteUnknown = false;
@@ -660,7 +660,7 @@ function restoreFromLocalStorage() {
     const data = JSON.parse(raw);
     if (!data || !autosaveHasContent(data)) return false;
     deserializeState(data);
-    _satelliteUnknown = data.reduced !== false;
+    _satelliteUnknown = data.reduced !== false && !state.satellite.dataUrl;
     return true;
   } catch (e) { return false; }
 }

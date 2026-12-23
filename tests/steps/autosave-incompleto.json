@@ -157,5 +157,87 @@
   },
   "name": "6 gallery image from the folder",
   "timeout": 5000
+ },
+ {
+  "eval": "(window.qaFull = mark => { const d = Object.assign(qaClone(qaSlim), {satellite: qaClone(qaFile.satellite), images: qaClone(qaFile.images), projectFiles: [qaClone(qaProj)]}); if (mark === undefined) delete d.reduced; else d.reduced = mark; return d; }, 1)",
+  "expect": 1,
+  "name": "7 fixture: an autosave that holds the satellite and the images",
+  "timeout": 5000
+ },
+ {
+  "eval": "(qaServe(null, null), qaStore(qaFull(undefined)), qaEmpty(), qaStart().then(() => qaSt()))",
+  "expect": {
+   "sat": true,
+   "images": "g1,i1",
+   "polys": "a,b"
+  },
+  "name": "7 without the mark: restored without the folder",
+  "timeout": 5000
+ },
+ {
+  "eval": "(removeSatellite(), qaMark())",
+  "expect": false,
+  "name": "7 without the mark: satellite removed as the first action, full autosave",
+  "timeout": 5000
+ },
+ {
+  "eval": "(qaServe(qaFile, qaProj), qaEmpty(), window.qaDone = false, qaStart().then(() => { window.qaDone = true; }), 1)",
+  "expect": 1,
+  "name": "7 without the mark: the folder is back",
+  "timeout": 5000
+ },
+ {
+  "wait": "(() => { const d = document.getElementById('dialog'); return d.style.display !== 'none' && document.getElementById('dialog-cancel').textContent === 'Usar arquivos da pasta'; })()",
+  "name": "7 without the mark: question"
+ },
+ {
+  "click": "#dialog-ok"
+ },
+ {
+  "wait": "window.qaDone"
+ },
+ {
+  "eval": "state.satellite.dataUrl",
+  "expect": null,
+  "name": "7 without the mark: the satellite stays removed",
+  "timeout": 5000
+ },
+ {
+  "eval": "(qaServe(null, null), qaStore(qaFull(true)), qaEmpty(), qaStart().then(() => qaSt()))",
+  "expect": {
+   "sat": true,
+   "images": "g1,i1",
+   "polys": "a,b"
+  },
+  "name": "8 marked as reduced: restored without the folder",
+  "timeout": 5000
+ },
+ {
+  "eval": "(removeSatellite(), qaMark())",
+  "expect": false,
+  "name": "8 marked as reduced: satellite removed as the first action, full autosave",
+  "timeout": 5000
+ },
+ {
+  "eval": "(qaServe(qaFile, qaProj), qaEmpty(), window.qaDone = false, qaStart().then(() => { window.qaDone = true; }), 1)",
+  "expect": 1,
+  "name": "8 marked as reduced: the folder is back",
+  "timeout": 5000
+ },
+ {
+  "wait": "(() => { const d = document.getElementById('dialog'); return d.style.display !== 'none' && document.getElementById('dialog-cancel').textContent === 'Usar arquivos da pasta'; })()",
+  "name": "8 marked as reduced: question"
+ },
+ {
+  "click": "#dialog-ok"
+ },
+ {
+  "wait": "window.qaDone"
+ },
+ {
+  "eval": "state.satellite.dataUrl",
+  "expect": null,
+  "name": "8 marked as reduced: the satellite stays removed",
+  "timeout": 5000
  }
 ]
