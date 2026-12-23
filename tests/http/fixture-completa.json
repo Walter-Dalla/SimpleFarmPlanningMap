@@ -1,0 +1,30 @@
+{
+ "base": "pasta",
+ "files": {},
+ "steps": [
+  {
+   "goto": "@URL@/index.html"
+  },
+  {
+   "wait": "typeof state === 'object' && typeof render === 'function'"
+  },
+  {
+   "wait": "state.polygons.length > 1"
+  },
+  {
+   "eval": "fetch('./chacara.json').then(r => r.json()).then(d => normalizeForHash(buildSaveData()) === normalizeForHash(d))",
+   "expect": true,
+   "name": "the base map has every key the app saves"
+  },
+  {
+   "eval": "fetch('./projeto-horta.json').then(r => r.json()).then(d => locallyChangedProjects(buildAutosaveData(), new Map([['p1', d]])))",
+   "expect": [],
+   "name": "the project file has every key the app saves"
+  },
+  {
+   "eval": "buildAutosaveData().reduced",
+   "expect": false,
+   "name": "no image is missing"
+  }
+ ]
+}

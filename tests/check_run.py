@@ -17,6 +17,7 @@ import sys
 import tempfile
 
 TESTES = os.path.dirname(os.path.abspath(__file__))
+LER = "fetch('@URL@/%s').then(r => r.ok ? r.json() : r.status)"
 BOM = [{'eval': '1 + 1', 'expect': 2}]
 ARQUIVOS = {
     '../index.html': '<!doctype html><title>index</title>',
@@ -28,6 +29,27 @@ ARQUIVOS = {
     'steps/preso.json': [{'eval': 'new Promise(() => {})'}],
     'steps/pagina.json': [{'goto': 'file://@ROOT@/index.html'},
                           {'eval': "location.pathname.endsWith('pagina.html')", 'expect': True}],
+    'fixtures/f.json': {'mapa.json': {'a': 1, 'b': {'c': 1, 'd': 2}, 'l': [1, 2]}, 'igual.json': {'x': 1}, 'fora.json': {}},
+    'http/base-patch.json': {
+        'base': 'f',
+        'files': {'mapa.json': {'b': {'c': None, 'd': 3}, 'l': [{'n': None}]}, 'fora.json': None,
+                  'novo.json': {'n': None}, 'texto.json': '[7]'},
+        'steps': [{'goto': '@URL@/index.html'},
+                  {'eval': LER % 'mapa.json', 'expect': {'a': 1, 'b': {'d': 3}, 'l': [{'n': None}]}},
+                  {'eval': LER % 'igual.json', 'expect': {'x': 1}},
+                  {'eval': LER % 'fora.json', 'expect': 404},
+                  {'eval': LER % 'novo.json', 'expect': {'n': None}},
+                  {'eval': LER % 'texto.json', 'expect': [7]}]},
+    'http/base-storage.json': {
+        'base': 'f', 'files': {'mapa.json': {'a': 9}},
+        'steps': [{'storage': {'k': {'@fixture': 'mapa.json', 'patch': {'b': None, 'l': [{'@fixture': 'igual.json'}]}},
+                               't': 'texto'}},
+                  {'goto': '@URL@/index.html'},
+                  {'eval': "JSON.parse(localStorage.getItem('k'))", 'expect': {'a': 1, 'l': [{'x': 1}]}},
+                  {'eval': "localStorage.getItem('t')", 'expect': 'texto'}]},
+    'http/base-ruim.json': {'base': 'nada', 'files': {}, 'steps': BOM},
+    'http/fixture-ruim.json': {'base': 'f', 'files': {}, 'steps': [{'storage': {'k': {'@fixture': 'nada.json'}}}]},
+    'http/fixture-sem-base.json': {'files': {}, 'steps': [{'storage': {'k': {'@fixture': 'mapa.json'}}}]},
     'http/lista.json': BOM,
     'http/files-ruim.json': {'files': [], 'steps': BOM},
 }
@@ -51,6 +73,10 @@ CASOS = [
     (['--jobs', '0', 'bom'], 120, None, [r'usage: .+', r'.+ error: argument --jobs: .+'], 2),
     (['--page', 'pagina.html', 'pagina'], 120, None, [r'PASS pagina · 2 steps', r'tests: 1 passed, 0 failed'], 0),
     (['--page', 'nao-existe.html', 'pagina'], 120, None, [r'usage: .+', r'.+ error: argument --page: .+'], 2),
+    (['base-patch', 'base-storage', 'base-ruim', 'fixture-ruim', 'fixture-sem-base'], 120, None,
+     [r'PASS base-patch · 6 steps', r'PASS base-storage · 4 steps', r'FAIL base-ruim · bad test file: .+',
+      r'FAIL fixture-ruim · bad test file: .+', r'FAIL fixture-sem-base · bad test file: .+',
+      r'tests: 2 passed, 3 failed'], 1),
 ]
 
 
@@ -70,7 +96,7 @@ def main():
     erros = []
     try:
         copia, perfis = os.path.join(temp, 'tests'), os.path.join(temp, 'perfis')
-        for pasta in (os.path.join(copia, 'steps'), os.path.join(copia, 'http'), perfis):
+        for pasta in (os.path.join(copia, 'steps'), os.path.join(copia, 'http'), os.path.join(copia, 'fixtures'), perfis):
             os.makedirs(pasta)
         for arquivo in ('run.py', 'cdp.mjs', 'helper.js'):
             shutil.copy(os.path.join(TESTES, arquivo), copia)

@@ -13,6 +13,15 @@ do usuário: {"files": {"<arquivo>": <valor JSON, ou texto gravado como está>},
 valem mais duas marcas:
   @URL@       o endereço da pasta (@URL@/index.html)
   @NAME@      o nome do cenário
+Com "base": "<nome>", a pasta do cenário começa como tests/fixtures/<nome>.json
+({"<arquivo>": <valor JSON>}), e "files" diz só o que muda: um objeto é um JSON
+merge patch (RFC 7396) sobre o arquivo da base, ou o arquivo inteiro se ela não o
+tem; um texto é gravado como está; null tira o arquivo. Nesse patch, null apaga a
+chave e uma lista substitui a lista inteira. Nos passos,
+  {"@fixture": "<arquivo>", "patch": {…}}
+vira esse arquivo da base com o patch aplicado ("patch" é opcional e pode ter
+outros "@fixture"). Um valor de "storage" que não é texto é gravado como JSON.
+
 GET /__stall/@NAME@/<arquivo> faz as próximas leituras desse arquivo esperarem
 (até 60 s); GET /__free/@NAME@ solta as desse cenário, e GET /__free solta todas.
 
@@ -168,6 +177,69 @@ def rodar_passos(nome, passos, temp):
     return False, next((l for l in linhas if l.startswith('XX')), linhas[-1])
 
 
+def aplicar_patch(valor, patch):
+    """JSON merge patch (RFC 7396): devolve o valor novo, sem mudar o original."""
+    if not isinstance(patch, dict):
+        return patch
+    novo = dict(valor) if isinstance(valor, dict) else {}
+    for chave, v in patch.items():
+        if v is None:
+            novo.pop(chave, None)
+        else:
+            novo[chave] = aplicar_patch(novo.get(chave), v)
+    return novo
+
+
+def ler_base(nome):
+    """Arquivos de tests/fixtures/<nome>.json: {"<arquivo>": <valor JSON>}."""
+    caminho = os.path.join(TESTES, 'fixtures', '%s.json' % nome)
+    if not os.path.isfile(caminho):
+        raise ValueError('no such fixture: %s' % nome)
+    base = json.loads(ler(caminho))
+    if not isinstance(base, dict):
+        raise ValueError('fixture %s: expected {"<file>": <value>}' % nome)
+    return base
+
+
+def juntar_arquivos(base, arquivos):
+    """Arquivos da pasta do cenário: os da base com as mudanças de "files"."""
+    juntos = dict(base)
+    for arquivo, valor in arquivos.items():
+        if valor is None:
+            juntos.pop(arquivo, None)
+        else:
+            juntos[arquivo] = aplicar_patch(base[arquivo], valor) if arquivo in base else valor
+    return juntos
+
+
+def trocar_fixtures(valor, base):
+    """O valor com cada {"@fixture": …} trocado pelo arquivo da base, com o patch dele."""
+    if isinstance(valor, list):
+        return [trocar_fixtures(v, base) for v in valor]
+    if not isinstance(valor, dict):
+        return valor
+    if '@fixture' not in valor:
+        return {chave: trocar_fixtures(v, base) for chave, v in valor.items()}
+    arquivo = valor['@fixture']
+    if base is None:
+        raise ValueError('"@fixture" needs the "base" of the scenario')
+    if not isinstance(arquivo, str) or arquivo not in base or set(valor) - {'@fixture', 'patch'}:
+        raise ValueError('bad "@fixture": %s' % json.dumps(valor, ensure_ascii=False)[:200])
+    if 'patch' not in valor:
+        return base[arquivo]
+    return aplicar_patch(base[arquivo], trocar_fixtures(valor['patch'], base))
+
+
+def preparar_passos(passos, base):
+    """Passos do cenário com os "@fixture" trocados; o cdp.mjs só aceita texto em "storage"."""
+    passos = trocar_fixtures(passos, base)
+    for passo in passos:
+        if isinstance(passo, dict) and isinstance(passo.get('storage'), dict):
+            passo['storage'] = {chave: v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)
+                                for chave, v in passo['storage'].items()}
+    return passos
+
+
 def montar_pasta(pasta, arquivos, pagina):
     """Pasta do cenário: os arquivos dele e links para o app do repositório."""
     os.mkdir(pasta)
@@ -189,8 +261,10 @@ def rodar_arquivo(nome, caminho, temp, endereco, pagina):
         if not (isinstance(cenario, dict) and isinstance(cenario.get('files'), dict)
                 and isinstance(cenario.get('steps'), list)):
             raise ValueError('expected {"files": {…}, "steps": […]}')
-        montar_pasta(os.path.join(temp, nome), cenario['files'], pagina)
-        passos = json.dumps(cenario['steps'], ensure_ascii=False)
+        base = ler_base(cenario['base']) if 'base' in cenario else None
+        arquivos = cenario['files'] if base is None else juntar_arquivos(base, cenario['files'])
+        montar_pasta(os.path.join(temp, nome), arquivos, pagina)
+        passos = json.dumps(preparar_passos(cenario['steps'], base), ensure_ascii=False)
         url = '%s/%s' % (endereco, nome)
         marcas.update({'@URL@/' + PAGINA: '%s/%s' % (url, pagina), '@URL@': url, '@NAME@': nome})
     return rodar_passos(nome, trocar_marcas(passos, marcas), temp)
