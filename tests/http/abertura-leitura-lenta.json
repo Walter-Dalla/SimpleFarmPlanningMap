@@ -273,6 +273,124 @@
    "eval": "state.tool",
    "expect": "draw",
    "name": "projeto-horta.json: the tool button works"
+  },
+  {
+   "storage": {
+    "chacara_autosave": "{\"version\": 2, \"gridCols\": 400, \"gridRows\": 500, \"polygons\": [{\"id\": \"a\", \"vertices\": [{\"x\": 10, \"y\": 10}, {\"x\": 30, \"y\": 10}, {\"x\": 30, \"y\": 30}, {\"x\": 10, \"y\": 30}]}, {\"id\": \"a2\", \"vertices\": [{\"x\": 100, \"y\": 10}, {\"x\": 120, \"y\": 10}, {\"x\": 120, \"y\": 30}, {\"x\": 100, \"y\": 30}]}], \"circles\": [], \"rulers\": [], \"doors\": [], \"utilities\": [], \"satellite\": {\"dataUrl\": null, \"opacity\": 0.5, \"visible\": false}, \"projects\": [{\"id\": \"p1\", \"name\": \"Horta\", \"visible\": true, \"file\": \"projeto-horta.json\"}], \"activeProjectId\": null, \"species\": [], \"photos\": [], \"images\": {}, \"savedAt\": \"2026-02-01T10:00:00.000Z\", \"projectFiles\": [], \"reduced\": false}",
+    "chacara_autosave_ts": "2026-02-01T10:00:00.000Z"
+   }
+  },
+  {
+   "goto": "@URL@/index.html"
+  },
+  {
+   "wait": "(() => { const d = document.getElementById('dialog'); return d.style.display !== 'none' && document.getElementById('dialog-cancel').textContent === 'Usar arquivos da pasta'; })()",
+   "name": "folder files: question"
+  },
+  {
+   "eval": "({blocked: document.getElementById('loading').style.display !== 'none', inert: document.querySelector('.shell').inert, polys: state.polygons.map(p => p.id).sort().join()})",
+   "expect": {
+    "blocked": false,
+    "inert": false,
+    "polys": ""
+   },
+   "name": "folder files: only the question while it is open"
+  },
+  {
+   "eval": "fetch('/__stall/@NAME@/projeto-horta.json').then(r => r.status)",
+   "expect": 200,
+   "name": "folder files: hold the project file"
+  },
+  {
+   "click": "#dialog-cancel"
+  },
+  {
+   "wait": "state.polygons.length > 0"
+  },
+  {
+   "eval": "({blocked: document.getElementById('loading').style.display !== 'none', inert: document.querySelector('.shell').inert, polys: state.polygons.map(p => p.id).sort().join()})",
+   "expect": {
+    "blocked": true,
+    "inert": true,
+    "polys": "a"
+   },
+   "name": "folder files: blocked again after the answer"
+  },
+  {
+   "eval": "fetch('/__free').then(r => r.status)",
+   "expect": 200,
+   "name": "folder files: free the project file"
+  },
+  {
+   "wait": "state.polygons.length > 1"
+  },
+  {
+   "eval": "new Promise(r => setTimeout(() => r(1), 300))"
+  },
+  {
+   "eval": "({blocked: document.getElementById('loading').style.display !== 'none', inert: document.querySelector('.shell').inert, polys: state.polygons.map(p => p.id).sort().join()})",
+   "expect": {
+    "blocked": false,
+    "inert": false,
+    "polys": "a,b"
+   },
+   "name": "folder files: free at the end"
+  },
+  {
+   "goto": "@URL@/index.html"
+  },
+  {
+   "wait": "(() => { const d = document.getElementById('dialog'); return d.style.display !== 'none' && document.getElementById('dialog-cancel').textContent === 'Usar arquivos da pasta'; })()",
+   "name": "local changes: question"
+  },
+  {
+   "eval": "({blocked: document.getElementById('loading').style.display !== 'none', inert: document.querySelector('.shell').inert, polys: state.polygons.map(p => p.id).sort().join()})",
+   "expect": {
+    "blocked": false,
+    "inert": false,
+    "polys": ""
+   },
+   "name": "local changes: only the question while it is open"
+  },
+  {
+   "eval": "fetch('/__stall/@NAME@/projeto-horta.json').then(r => r.status)",
+   "expect": 200,
+   "name": "local changes: hold the project file"
+  },
+  {
+   "click": "#dialog-ok"
+  },
+  {
+   "wait": "state.polygons.length > 0"
+  },
+  {
+   "eval": "({blocked: document.getElementById('loading').style.display !== 'none', inert: document.querySelector('.shell').inert, polys: state.polygons.map(p => p.id).sort().join()})",
+   "expect": {
+    "blocked": true,
+    "inert": true,
+    "polys": "a,a2"
+   },
+   "name": "local changes: blocked again after the answer"
+  },
+  {
+   "eval": "fetch('/__free').then(r => r.status)",
+   "expect": 200,
+   "name": "local changes: free the project file"
+  },
+  {
+   "wait": "state.polygons.length > 2"
+  },
+  {
+   "eval": "new Promise(r => setTimeout(() => r(1), 300))"
+  },
+  {
+   "eval": "({blocked: document.getElementById('loading').style.display !== 'none', inert: document.querySelector('.shell').inert, polys: state.polygons.map(p => p.id).sort().join()})",
+   "expect": {
+    "blocked": false,
+    "inert": false,
+    "polys": "a,a2,b"
+   },
+   "name": "local changes: free at the end"
   }
  ]
 }
