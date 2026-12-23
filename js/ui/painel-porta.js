@@ -16,7 +16,7 @@ mountUI('sb-polygon', `
         <div class="field">
           <span class="field-label">Largura do vão</span>
           <div class="row">
-            <input class="input" id="sb-door-width" type="number" min="0.1" step="0.05" aria-label="Largura do vão em metros" oninput="updateDoorWidth(this.value)">
+            <input class="input" id="sb-door-width" type="number" min="0.1" max="10" step="0.05" aria-label="Largura do vão em metros" oninput="updateDoorWidth(this.value)" onchange="renderSidebar()">
             <span class="muted small">metros</span>
           </div>
         </div>

@@ -3,6 +3,7 @@
 // serifas nas pontas, e o vão entre elas é a largura da porta.
 const DOOR_COLOR = '#1f2937';
 const DOOR_DEFAULT_M = 1;
+const DOOR_MAX_M = 10; // maior vão digitado no painel; arrastar a ponta não tem limite
 
 function createDoor(a, b, overrides) {
   return Object.assign({
@@ -143,7 +144,7 @@ function updateDoorWidth(metrosStr) {
   const m = parseFloat(metrosStr);
   const sel = findSelected();
   if (!sel || sel.type !== 'door' || isNaN(m) || m < 0.1) return;
-  setDoorGeometry(sel.shape.id, m, doorAngleDeg(sel.shape));
+  setDoorGeometry(sel.shape.id, Math.min(m, DOOR_MAX_M), doorAngleDeg(sel.shape));
 }
 
 function updateDoorAngle(grausStr) {
