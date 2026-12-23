@@ -55,6 +55,15 @@ ARQUIVOS = {
         {'goto': '@URL@/index.html'},
         {'eval': "location.pathname.endsWith('/pagina-http/pagina.html')", 'expect': True},
         {'eval': "fetch('index.html').then(r => r.status)", 'expect': 404}]},
+    # Lento, o prazo de 1 s só deixaria de ver uma leitura solta: nunca reprova sem motivo.
+    'http/solta-so-o-seu.json': {'files': {}, 'steps': [
+        {'goto': '@URL@/index.html'},
+        {'eval': "Promise.all(['@NAME@', '@NAME@-outro'].map(n => fetch('/__stall/' + n + '/x'))).then(() => 1)", 'expect': 1},
+        {'eval': "(window.outro = fetch('/@NAME@-outro/x').then(r => r.status), fetch('/__free/@NAME@').then(r => r.status))",
+         'expect': 200},
+        {'eval': "fetch('/@NAME@/x').then(r => r.status)", 'expect': 404},
+        {'eval': "Promise.race([window.outro, new Promise(r => setTimeout(() => r('presa'), 1000))])", 'expect': 'presa'},
+        {'eval': "fetch('/__free').then(() => window.outro)", 'expect': 404}]},
     'http/lista.json': BOM,
     'http/files-ruim.json': {'files': [], 'steps': BOM},
 }
@@ -79,6 +88,7 @@ CASOS = [
     (['--page', 'pagina.html', 'pagina'], 120, None, [r'PASS pagina · 2 steps', r'tests: 1 passed, 0 failed'], 0),
     (['--page', 'pagina.html', 'pagina-http'], 120, None, [r'PASS pagina-http · 3 steps', r'tests: 1 passed, 0 failed'], 0),
     (['--page', 'nao-existe.html', 'pagina'], 120, None, [r'usage: .+', r'.+ error: argument --page: .+'], 2),
+    (['solta-so-o-seu'], 120, None, [r'PASS solta-so-o-seu · 6 steps', r'tests: 1 passed, 0 failed'], 0),
     (['base-patch', 'base-storage', 'base-ruim', 'fixture-ruim', 'fixture-sem-base'], 120, None,
      [r'PASS base-patch · 6 steps', r'PASS base-storage · 4 steps', r'FAIL base-ruim · bad test file: .+',
       r'FAIL fixture-ruim · bad test file: .+', r'FAIL fixture-sem-base · bad test file: .+',
