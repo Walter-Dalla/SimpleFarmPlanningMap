@@ -150,7 +150,7 @@
    "name": "chacara.json: card shown after 1.3 s"
   },
   {
-   "eval": "fetch('/__free').then(r => r.status)",
+   "eval": "fetch('/__free/@NAME@').then(r => r.status)",
    "expect": 200,
    "name": "free chacara.json"
   },
@@ -244,7 +244,7 @@
    "name": "projeto-horta.json: card shown after 1.3 s"
   },
   {
-   "eval": "fetch('/__free').then(r => r.status)",
+   "eval": "fetch('/__free/@NAME@').then(r => r.status)",
    "expect": 200,
    "name": "free projeto-horta.json"
   },
@@ -317,7 +317,7 @@
    "name": "folder files: blocked again after the answer"
   },
   {
-   "eval": "fetch('/__free').then(r => r.status)",
+   "eval": "fetch('/__free/@NAME@').then(r => r.status)",
    "expect": 200,
    "name": "folder files: free the project file"
   },
@@ -373,7 +373,7 @@
    "name": "local changes: blocked again after the answer"
   },
   {
-   "eval": "fetch('/__free').then(r => r.status)",
+   "eval": "fetch('/__free/@NAME@').then(r => r.status)",
    "expect": 200,
    "name": "local changes: free the project file"
   },

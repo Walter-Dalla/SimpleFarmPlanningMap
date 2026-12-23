@@ -27,28 +27,34 @@ ARQUIVOS = {
     'http/lista.json': BOM,
     'http/files-ruim.json': {'files': [], 'steps': BOM},
 }
-# (nomes, prazo por arquivo em segundos, CHROME, linhas esperadas como regex, saída)
+VERMELHOS = ['errado', 'nao-existe', 'json-ruim', 'chave-ruim', 'lista', 'files-ruim', 'bom']
+LINHAS_VERMELHOS = [
+    r'FAIL errado · XX 1 eval .*expected 3', r'FAIL nao-existe · no such test',
+    r'FAIL json-ruim · bad test file: .+', r'FAIL chave-ruim · bad test file: .+',
+    r'FAIL lista · bad test file: .+', r'FAIL files-ruim · bad test file: .+',
+    r'PASS bom · 1 steps', r'tests: 1 passed, 6 failed']
+LINHAS_PRESO = [r'FAIL preso · timeout after 5 s', r'FAIL nao-existe · no such test', r'tests: 0 passed, 2 failed']
+LINHAS_SEM_NAVEGADOR = [r'FAIL bom · CDP FAILED: .+', r'CDP FAILED: .+', r'tests: 0 passed, 1 failed']
+# (argumentos, prazo por arquivo em segundos, CHROME, linhas esperadas como regex, saída)
 CASOS = [
-    (['errado', 'nao-existe', 'json-ruim', 'chave-ruim', 'lista', 'files-ruim', 'bom'], 120, None,
-     [r'FAIL errado · XX 1 eval .*expected 3', r'FAIL nao-existe · no such test',
-      r'FAIL json-ruim · bad test file: .+', r'FAIL chave-ruim · bad test file: .+',
-      r'FAIL lista · bad test file: .+', r'FAIL files-ruim · bad test file: .+',
-      r'PASS bom · 1 steps', r'tests: 1 passed, 6 failed'], 1),
+    (VERMELHOS, 120, None, LINHAS_VERMELHOS, 1),
+    (['--jobs', '3'] + VERMELHOS, 120, None, LINHAS_VERMELHOS, 1),
     (['bom'], 120, None, [r'PASS bom · 1 steps', r'tests: 1 passed, 0 failed'], 0),
-    (['preso', 'nao-existe'], 5, None,
-     [r'FAIL preso · timeout after 5 s', r'FAIL nao-existe · no such test', r'tests: 0 passed, 2 failed'], 1),
-    (['bom', 'errado'], 120, '/nao/existe',
-     [r'FAIL bom · CDP FAILED: .+', r'CDP FAILED: .+', r'tests: 0 passed, 1 failed'], 2),
+    (['preso', 'nao-existe'], 5, None, LINHAS_PRESO, 1),
+    (['--jobs', '2', 'preso', 'nao-existe'], 5, None, LINHAS_PRESO, 1),
+    (['bom', 'errado'], 120, '/nao/existe', LINHAS_SEM_NAVEGADOR, 2),
+    (['--jobs', '2', 'bom', 'errado'], 120, '/nao/existe', LINHAS_SEM_NAVEGADOR, 2),
+    (['--jobs', '0', 'bom'], 120, None, [r'usage: .+', r'.+ error: argument --jobs: .+'], 2),
 ]
 
 
-def rodar(copia, perfis, nomes, prazo, chrome):
+def rodar(copia, perfis, argumentos, prazo, chrome):
     codigo = 'import sys; sys.path.insert(0, %r); import run; run.PRAZO = %d; sys.exit(run.main())' % (copia, prazo)
     # O cdp.mjs cria o perfil do navegador em TMPDIR: assim se acha o que ele deixou vivo.
-    ambiente = dict(os.environ, TMPDIR=perfis, PYTHONIOENCODING='utf-8')
+    ambiente = dict(os.environ, TMPDIR=perfis, PYTHONIOENCODING='utf-8', COLUMNS='200')
     if chrome:
         ambiente['CHROME'] = chrome
-    r = subprocess.run([sys.executable, '-c', codigo] + nomes, env=ambiente,
+    r = subprocess.run([sys.executable, '-c', codigo] + argumentos, env=ambiente,
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding='utf-8')
     return r.stdout.strip().split('\n'), r.returncode
 
@@ -65,10 +71,10 @@ def main():
         for arquivo, valor in ARQUIVOS.items():
             with open(os.path.join(copia, arquivo), 'w', encoding='utf-8') as f:
                 f.write(valor if isinstance(valor, str) else json.dumps(valor))
-        for nomes, prazo, chrome, esperadas, saida in CASOS:
-            linhas, codigo = rodar(copia, perfis, nomes, prazo, chrome)
+        for argumentos, prazo, chrome, esperadas, saida in CASOS:
+            linhas, codigo = rodar(copia, perfis, argumentos, prazo, chrome)
             if codigo != saida or len(linhas) != len(esperadas) or not all(map(re.fullmatch, esperadas, linhas)):
-                erros.append('%s: exit %d, expected %d\n%s' % (' '.join(nomes), codigo, saida, '\n'.join(linhas)))
+                erros.append('%s: exit %d, expected %d\n%s' % (' '.join(argumentos), codigo, saida, '\n'.join(linhas)))
         vivos = subprocess.run(['ps', '-A', '-ww', '-o', 'pid=,args='], stdout=subprocess.PIPE,
                                encoding='utf-8', errors='replace').stdout
         erros += ['still running: ' + l.strip() for l in vivos.splitlines() if perfis in l]

@@ -14,17 +14,21 @@ valem mais duas marcas:
   @URL@       o endereço da pasta (@URL@/index.html)
   @NAME@      o nome do cenário
 GET /__stall/@NAME@/<arquivo> faz as próximas leituras desse arquivo esperarem
-(até 60 s); GET /__free solta todas.
+(até 60 s); GET /__free/@NAME@ solta as desse cenário, e GET /__free solta todas.
 
 O console da página é mostrado, mas não reprova: por file:// toda abertura
 registra o bloqueio da leitura de ./chacara.json.
 
-Uso:  python3 tests/run.py [nome…]     (padrão: todos)
+Uso:  python3 tests/run.py [--jobs N] [nome…]     (padrão: todos, um por vez)
+  --jobs N    roda N arquivos ao mesmo tempo; as linhas saem na mesma ordem
 Mostra uma linha PASS ou FAIL por arquivo e, no fim, "tests: P passed, F failed".
 Um arquivo que não termina em 120 s falha com "timeout", e os seguintes rodam.
 Saída: 0 se todos passaram, 1 se algum falhou, 2 se o navegador não pôde rodar
-(a linha CDP FAILED diz por quê; os testes seguintes não são executados).
+(a linha CDP FAILED diz por quê; os testes seguintes não são executados) ou se
+a chamada tem uma opção inválida.
 """
+import argparse
+import concurrent.futures
 import functools
 import glob
 import http.server
@@ -70,7 +74,10 @@ class Pedido(http.server.SimpleHTTPRequestHandler):
             self.presos.add(self.path[len('/__stall/'):])
             return self.responder_vazio()
         if self.path.startswith('/__free'):
-            self.presos.clear()
+            nome = self.path[len('/__free'):].strip('/')
+            for preso in list(self.presos):
+                if not nome or preso.startswith(nome + '/'):
+                    self.presos.discard(preso)
             return self.responder_vazio()
         esperas = 0
         while self.path.lstrip('/') in self.presos and esperas < 600:
@@ -130,7 +137,8 @@ def encerrar(processo):
 
 def rodar_passos(nome, passos, temp):
     """Roda os passos no cdp.mjs; devolve (passou, detalhe da linha)."""
-    arquivo = os.path.join(temp, nome + '.steps.json')
+    # Pasta própria: tests/steps/ e tests/http/ podem ter o mesmo nome, e rodar ao mesmo tempo.
+    arquivo = os.path.join(tempfile.mkdtemp(prefix='passos-', dir=temp), nome + '.steps.json')
     with open(arquivo, 'w', encoding='utf-8') as f:
         f.write(passos)
     try:
@@ -192,26 +200,59 @@ def achar(nomes):
             for par in ([p for p in pares if p[0] == nome] or [(nome, None)])]
 
 
+def inteiro_positivo(texto):
+    try:
+        valor = int(texto)
+    except ValueError:
+        valor = 0
+    if valor < 1:
+        raise argparse.ArgumentTypeError('expected an integer of 1 or more, not %r' % texto)
+    return valor
+
+
+def ler_argumentos():
+    parser = argparse.ArgumentParser(prog='tests/run.py', description='Roda os testes de navegador do mapa.')
+    parser.add_argument('--jobs', metavar='N', type=inteiro_positivo, default=1, help='arquivos ao mesmo tempo (padrão: 1)')
+    parser.add_argument('nomes', metavar='nome', nargs='*', help='testes a rodar (padrão: todos)')
+    return parser.parse_args()
+
+
 def main():
+    args = ler_argumentos()
     temp = tempfile.mkdtemp(prefix='mapa-testes-')
     passou = falhou = 0
     sem_navegador = None
+    parar = threading.Event()  # ligado, os arquivos ainda na fila não rodam
+
+    def rodar(par):
+        """(passou, detalhe, faltou navegador) do arquivo; None se a execução já parou."""
+        nome, caminho = par
+        if parar.is_set():
+            return None
+        try:
+            return (*rodar_arquivo(nome, caminho, temp, endereco), False) if caminho else (False, 'no such test', False)
+        except SemNavegador as e:
+            parar.set()
+            return False, str(e), True
+        except (OSError, ValueError) as e:
+            return False, 'bad test file: %s' % e, False
+
     try:
         endereco = servir(temp)
-        for nome, caminho in achar(sys.argv[1:]):
+        pares = achar(args.nomes)
+        with concurrent.futures.ThreadPoolExecutor(args.jobs) as fila:
             try:
-                ok, detalhe = rodar_arquivo(nome, caminho, temp, endereco) if caminho else (False, 'no such test')
-            except SemNavegador as e:
-                sem_navegador = str(e)
-                ok, detalhe = False, sem_navegador
-            except (OSError, ValueError) as e:
-                ok, detalhe = False, 'bad test file: %s' % e
-            passou += ok
-            falhou += not ok
-            print('%s %s · %s' % ('PASS' if ok else 'FAIL', nome, detalhe), flush=True)
-            if sem_navegador:
-                print(sem_navegador)
-                break
+                # A fila começa os arquivos em ordem: o que ela pulou vem sempre depois do que parou a execução.
+                for (nome, _), (ok, detalhe, faltou) in zip(pares, fila.map(rodar, pares)):
+                    passou += ok
+                    falhou += not ok
+                    print('%s %s · %s' % ('PASS' if ok else 'FAIL', nome, detalhe), flush=True)
+                    if faltou:
+                        sem_navegador = detalhe
+                        print(sem_navegador)
+                        break
+            finally:
+                parar.set()
     finally:
         shutil.rmtree(temp, ignore_errors=True)
     print('tests: %d passed, %d failed' % (passou, falhou))
