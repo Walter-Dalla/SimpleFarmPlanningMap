@@ -445,13 +445,15 @@ async function tryLoadDefaultFile() {
   } catch (e) { /* file:// CORS block or file not found */
     return false;
   } finally {
-    // antes de aplicar: a carga da pasta precisa poder gravar a própria migração
+    // já escolhido (ou sem pasta): as edições do dono voltam a ser gravadas
     _autosaveHeld = false;
   }
   try {
     if (escolha && !escolha.viewOnly) await applyLocalAutosave(local.data, data, escolha);
     else {
-      deserializeState(data);
+      // a migração feita pela carga da pasta (Sem projeto) não é alteração do dono: fica fora do autosave
+      _autosaveHeld = true;
+      try { deserializeState(data); } finally { _autosaveHeld = false; }
       await loadListedProjectFiles();
       if (escolha) applyLocalView(local.data);
     }
