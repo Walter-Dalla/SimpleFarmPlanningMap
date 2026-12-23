@@ -16,13 +16,49 @@
   "name": "reduced autosave"
  },
  {
-  "eval": "(() => { const d = buildSaveData(); return new Set([d, {...d, reduced: false}, {...d, reduced: true}].map(normalizeForHash)).size; })()",
+  "eval": "buildAutosaveData().satelliteReduced",
+  "expect": false,
+  "name": "full autosave: satellite kept"
+ },
+ {
+  "eval": "slimAutosaveData(buildAutosaveData()).satelliteReduced",
+  "expect": false,
+  "name": "reduced autosave, no satellite to lose"
+ },
+ {
+  "eval": "slimAutosaveData({...buildAutosaveData(), satellite: {dataUrl: 'x'}}).satelliteReduced",
+  "expect": true,
+  "name": "reduced autosave that dropped the satellite"
+ },
+ {
+  "eval": "slimAutosaveData({...buildAutosaveData(), satelliteReduced: true}).satelliteReduced",
+  "expect": true,
+  "name": "reduced autosave of a map whose satellite is unknown"
+ },
+ {
+  "eval": "[{satelliteReduced: false, reduced: true}, {reduced: false}, {satelliteReduced: true, reduced: true}, {reduced: true}, {}].map(satelliteKept)",
+  "expect": [
+   true,
+   true,
+   false,
+   false,
+   false
+  ],
+  "name": "only a literal false keeps the satellite, in either mark"
+ },
+ {
+  "eval": "(() => { const d = buildSaveData(); return new Set([d, {...d, reduced: false}, {...d, reduced: true}, {...d, satelliteReduced: true}, {...d, satelliteReduced: false}].map(normalizeForHash)).size; })()",
   "expect": 1,
-  "name": "the mark does not count as a difference"
+  "name": "the marks do not count as a difference"
  },
  {
   "eval": "'reduced' in buildSaveData()",
   "expect": false,
   "name": "the saved file has no mark"
+ },
+ {
+  "eval": "'satelliteReduced' in buildSaveData()",
+  "expect": false,
+  "name": "the saved file has no satellite mark"
  }
 ]

@@ -481,7 +481,7 @@
   "name": "slim autosave: load the folder map to learn its image shape"
  },
  {
-  "eval": "(window.qaImg = {i1: qaPx}, qaFileF.images = qaImg, window.qaAutoF = Object.assign(qaClone(qaAutoA), {photos: qaClone(qaFileF.photos), images: {}, satellite: {dataUrl: null, opacity: 0.5, visible: true}, reduced: true}), deserializeState(qaClone(qaFileF)), window.qaImgKeys = Object.keys(state.images), qaImgKeys)",
+  "eval": "(window.qaImg = {i1: qaPx}, qaFileF.images = qaImg, window.qaAutoF = Object.assign(qaClone(qaAutoA), {photos: qaClone(qaFileF.photos), images: {}, satellite: {dataUrl: null, opacity: 0.5, visible: true}, reduced: true, satelliteReduced: true}), deserializeState(qaClone(qaFileF)), window.qaImgKeys = Object.keys(state.images), qaImgKeys)",
   "expect": [
    "i1"
   ],
