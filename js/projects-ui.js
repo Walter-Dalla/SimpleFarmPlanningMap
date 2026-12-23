@@ -557,16 +557,15 @@ function groupKeyOf(sel) {
   if (sel.type === 'door') return 'portas';
   if (sel.type === 'utility') return 'instalacoes';
   if (sel.type === 'ruler') return 'reguas';
-  const cat = sel.shape.category;
-  if (cat === 'construcao') return 'construcao';
-  return cat === 'arvore' || cat === 'arvore_frutifera' ? 'arvores' : null;
+  return categoryGroupKey(sel.shape.category);
 }
 
 // Por que o elemento está oculto: projeto (ou mapa base), camada ou grupo, nessa ordem; null se aparece
 function hiddenSelectionReason(sel) {
   if (objectHiddenByProject(sel.shape)) return { kind: 'project' };
   const tab = sel.shape.tab || 'atual';
-  if (sel.type !== 'ruler' && !state.activeLayers[tab]) return { kind: 'layer', tab }; // a régua não tem camada
+  const camadaLigada = tab === 'futuro' ? state.activeLayers.futuro : state.activeLayers.atual;
+  if (sel.type !== 'ruler' && !camadaLigada) return { kind: 'layer', tab }; // a régua não tem camada
   const key = groupKeyOf(sel);
   return key && !state.activeLayers[key] ? { kind: 'group', key } : null;
 }

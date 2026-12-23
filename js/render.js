@@ -136,9 +136,14 @@ function layerVisible(s) {
   if (objectHiddenByProject(s)) return false;
   const L = state.activeLayers;
   if (!((s.tab || 'atual') === 'futuro' ? L.futuro : L.atual)) return false;
-  if (s.category === 'construcao') return L.construcao;
-  if (s.category === 'arvore' || s.category === 'arvore_frutifera') return L.arvores;
-  return true;
+  const grupo = categoryGroupKey(s.category);
+  return !grupo || L[grupo];
+}
+
+// Grupo de "Mostrar no mapa" de uma categoria; null se ela não tem (Plantio)
+function categoryGroupKey(cat) {
+  if (cat === 'construcao') return 'construcao';
+  return cat === 'arvore' || cat === 'arvore_frutifera' ? 'arvores' : null;
 }
 
 function getVisiblePolygons() {
