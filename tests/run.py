@@ -43,7 +43,7 @@ RESUMO = re.compile(r'CDP: (\d+) ok, \d+ failed')
 
 
 class SemNavegador(Exception):
-    """O cdp.mjs saiu com 2: nenhum teste consegue rodar."""
+    """O cdp.mjs saiu com 2 sem culpa do arquivo: nenhum teste consegue rodar."""
 
 
 class Pedido(http.server.SimpleHTTPRequestHandler):
@@ -115,7 +115,11 @@ def rodar_passos(nome, passos, temp):
         raise SemNavegador('CDP FAILED: %s' % e)
     linhas = r.stdout.strip().split('\n')
     if r.returncode == 2:
-        raise SemNavegador(next((l for l in linhas if l.startswith('CDP FAILED')), 'CDP FAILED: ' + linhas[-1]))
+        motivo = next((l for l in linhas if l.startswith('CDP FAILED')), 'CDP FAILED: ' + linhas[-1])
+        # Só a recusa dos passos cita o arquivo deles; qualquer outro motivo para a suíte.
+        if arquivo in motivo:
+            raise ValueError(motivo.replace('CDP FAILED: ', '', 1).replace(arquivo, nome + '.json'))
+        raise SemNavegador(motivo)
     resumo = RESUMO.match(linhas[-1])
     if r.returncode == 0 and resumo:
         return True, '%s steps' % resumo.group(1)
@@ -167,7 +171,7 @@ def main():
                 sem_navegador = str(e)
                 ok, detalhe = False, sem_navegador
             except (OSError, ValueError, KeyError) as e:
-                ok, detalhe = False, 'bad test file: %r' % e
+                ok, detalhe = False, 'bad test file: %s' % e
             passou += ok
             falhou += not ok
             print('%s %s · %s' % ('PASS' if ok else 'FAIL', nome, detalhe), flush=True)
