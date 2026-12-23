@@ -1,4 +1,5 @@
 let _justDblClicked = false;
+let _spacePan = false; // Espaço segurado: Mover temporário ligado
 
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
@@ -522,7 +523,10 @@ function algumArrasteAtivo() {
 }
 
 window.addEventListener('mouseup', finishPointerAction);
-window.addEventListener('blur', () => { if (algumArrasteAtivo()) finishPointerAction(); });
+window.addEventListener('blur', () => {
+  if (algumArrasteAtivo()) finishPointerAction();
+  if (_spacePan) endSpacePan(); // o Espaço solto fora da janela não gera keyup
+});
 
 canvas.addEventListener('dblclick', e => {
   if (state.tool === 'utility') {
@@ -575,7 +579,9 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     // botão em foco seria clicado pelo navegador no Espaço: tira o foco antes do pan
     if (tag === 'BUTTON') e.target.blur();
-    if (!state.pan.active) {
+    // a repetição da tecla segurada não troca a ferramenta a restaurar
+    if (!_spacePan && !state.pan.active) {
+      _spacePan = true;
       state.pan.prevTool = state.tool;
       state.tool = 'pan';
       canvas.style.cursor = 'grab';
@@ -609,13 +615,18 @@ document.addEventListener('keydown', e => {
 });
 
 document.addEventListener('keyup', e => {
-  if (e.key === ' ' && !shortcutsOpen()) {
-    state.tool = state.pan.prevTool || 'select';
-    canvas.style.cursor = state.tool === 'draw' ? 'crosshair' : 'default';
-    state.pan.active = false;
-    scheduleRender();
-  }
+  if (e.key === ' ' && _spacePan) endSpacePan();
 });
+
+// Solta o Mover temporário do Espaço e volta à ferramenta de antes. Não passa
+// por setTool, que cancelaria um desenho em andamento.
+function endSpacePan() {
+  _spacePan = false;
+  state.tool = state.pan.prevTool || 'select';
+  canvas.style.cursor = toolCursor(state.tool);
+  state.pan.active = false;
+  scheduleRender();
+}
 
 function finalizeUtility() {
   const pts = state.drawing.utilityPoints;
