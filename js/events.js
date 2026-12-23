@@ -1,4 +1,5 @@
 let _justDblClicked = false;
+let _pressAddedVertex = false; // o último clique acrescentou um vértice ao desenho
 let _spacePan = false; // Espaço segurado: Mover temporário ligado
 
 canvas.addEventListener('wheel', e => {
@@ -157,6 +158,7 @@ canvas.addEventListener('mousemove', e => {
 
 canvas.addEventListener('mousedown', e => {
   _justDblClicked = false;
+  _pressAddedVertex = false;
   // Clicar no mapa devolve o teclado para o mapa: se o foco tinha ficado num
   // campo da barra lateral ou no seletor do topo, as setas e os atalhos
   // (M, Del, Ctrl+Z...) iam para lá em vez de agir sobre a seleção.
@@ -201,6 +203,7 @@ canvas.addEventListener('mousedown', e => {
       if (Math.hypot(cell.x - f.x, cell.y - f.y) <= PICK_CELLS) { finalizePolygon(); return; }
     }
     state.drawing.vertices.push({ x: cell.x, y: cell.y });
+    _pressAddedVertex = true;
     scheduleRender();
     return;
   }
@@ -537,7 +540,11 @@ canvas.addEventListener('dblclick', e => {
   }
   if (state.tool !== 'draw') return;
   _justDblClicked = true;
-  finalizePolygon(); // descarta o vértice repetido pelo segundo clique
+  // O vértice do segundo clique sempre sobra, mesmo que o mouse tenha tremido
+  // e ele tenha caído em outra célula
+  if (_pressAddedVertex) state.drawing.vertices.pop();
+  _pressAddedVertex = false;
+  finalizePolygon();
 });
 
 canvas.addEventListener('contextmenu', e => e.preventDefault());
