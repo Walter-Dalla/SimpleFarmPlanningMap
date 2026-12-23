@@ -537,9 +537,7 @@ canvas.addEventListener('dblclick', e => {
   }
   if (state.tool !== 'draw') return;
   _justDblClicked = true;
-  // Remove the last vertex added by the second click of dblclick
-  if (state.drawing.vertices.length > 3) state.drawing.vertices.pop();
-  finalizePolygon();
+  finalizePolygon(); // descarta o vértice repetido pelo segundo clique
 });
 
 canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -642,12 +640,21 @@ function finalizeUtility() {
   renderSidebar();
 }
 
+// Fecha o desenho em um polígono. Sem três pontos que formem uma área, nada é
+// criado e o desenho continua (Esc cancela).
 function finalizePolygon() {
   const d = state.drawing;
-  if (d.vertices.length < 3) { d.active = false; d.vertices = []; scheduleRender(); return; }
+  const igual = (a, b) => a.x === b.x && a.y === b.y;
+  const limpos = d.vertices.filter((v, i, vs) => i === 0 || !igual(v, vs[i - 1]));
+  if (limpos.length > 1 && igual(limpos[limpos.length - 1], limpos[0])) limpos.pop();
+  if (limpos.length < 3 || polygonAreaM2(limpos) === 0) {
+    d.vertices = limpos;
+    scheduleRender();
+    return;
+  }
   let poly;
   historyGroup(null, () => {
-    poly = createPolygon(d.vertices, newObjectFields('polygon'));
+    poly = createPolygon(limpos, newObjectFields('polygon'));
     addPolygon(poly);
   });
   d.active = false; d.vertices = [];
