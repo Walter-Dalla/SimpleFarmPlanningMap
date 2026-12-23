@@ -587,8 +587,8 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     // botão em foco seria clicado pelo navegador no Espaço: tira o foco antes do pan
     if (tag === 'BUTTON') e.target.blur();
-    // a repetição da tecla segurada não troca a ferramenta a restaurar
-    if (!_spacePan && !state.pan.active) {
+    // a repetição da tecla segurada não troca a ferramenta a restaurar nem religa o Mover
+    if (!e.repeat && !_spacePan && !state.pan.active) {
       _spacePan = true;
       state.pan.prevTool = state.tool;
       state.tool = 'pan';

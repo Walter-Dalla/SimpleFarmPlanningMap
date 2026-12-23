@@ -1,0 +1,63 @@
+[
+ {
+  "goto": "file://@ROOT@/index.html"
+ },
+ {
+  "wait": "typeof state === 'object' && typeof render === 'function' && document.getElementById('canvas')"
+ },
+ {
+  "eval": "@HELPER@"
+ },
+ {
+  "eval": "(setTool('select'), qa.kd(' '), setTool('draw'), qa.ku(' '), {tool: state.tool, rail: document.querySelector('.tool.is-on').id, cursor: canvas.style.cursor})",
+  "expect": {
+   "tool": "draw",
+   "rail": "btn-draw",
+   "cursor": "crosshair"
+  },
+  "name": "Polígono chosen with Space held stays after the release"
+ },
+ {
+  "eval": "(setTool('select'), qa.kd(' '), setTool('pan'), qa.ku(' '), {tool: state.tool, rail: document.querySelector('.tool.is-on').id})",
+  "expect": {
+   "tool": "pan",
+   "rail": "btn-pan"
+  },
+  "name": "Mover chosen with Space held stays after the release"
+ },
+ {
+  "eval": "(setTool('draw'), qa.kd(' '), window.qaHeld = state.tool, qa.ku(' '), {held: qaHeld, tool: state.tool, rail: document.querySelector('.tool.is-on').id})",
+  "expect": {
+   "held": "pan",
+   "tool": "draw",
+   "rail": "btn-draw"
+  },
+  "name": "with no choice the release goes back to the tool before"
+ },
+ {
+  "eval": "(setTool('select'), setTool('draw'), qa.click(50,50), qa.click(120,50), window.qaBefore = state.drawing.vertices.length, qa.kd(' '), setTool('drawCircle'), qa.ku(' '), {before: qaBefore, tool: state.tool, vertices: state.drawing.vertices.length, active: state.drawing.active})",
+  "expect": {
+   "before": 2,
+   "tool": "drawCircle",
+   "vertices": 0,
+   "active": false
+  },
+  "name": "the drawing of the tool left behind is dropped"
+ },
+ {
+  "eval": "(setTool('select'), qa.kd(' '), setTool('draw'), document.body.dispatchEvent(new KeyboardEvent('keydown', {key: ' ', repeat: true, bubbles: true})), window.qaRepeat = state.tool, qa.ku(' '), {repeat: qaRepeat, after: state.tool})",
+  "expect": {
+   "repeat": "draw",
+   "after": "draw"
+  },
+  "name": "the held key repeating does not pan again"
+ },
+ {
+  "eval": "(qa.kd(' '), window.qaHeld = state.tool, qa.ku(' '), {held: qaHeld, after: state.tool})",
+  "expect": {
+   "held": "pan",
+   "after": "draw"
+  },
+  "name": "a new press pans again"
+ }
+]
