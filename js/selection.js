@@ -114,7 +114,7 @@ function applyGroupDelta(snap, dx, dy) {
 }
 
 function applyLayerToSelection(tab) {
-  const alvos = selectedShapes().filter(s => s.type === 'polygon' || s.type === 'circle' || s.type === 'door');
+  const alvos = selectedShapes().filter(s => s.type === 'polygon' || s.type === 'circle' || s.type === 'door' || s.type === 'utility');
   if (!alvos.length) return;
   historyGroup(null, () => alvos.forEach(sel => {
     const patch = { tab };
@@ -122,6 +122,7 @@ function applyLayerToSelection(tab) {
     if (tab === 'futuro' && !projectById(sel.shape.projectId)) patch.projectId = ensureProjectFor('futuro');
     if (sel.type === 'polygon') updatePolygon(sel.shape.id, patch);
     else if (sel.type === 'circle') updateCircle(sel.shape.id, patch);
+    else if (sel.type === 'utility') updateUtility(sel.shape.id, patch);
     else updateDoor(sel.shape.id, patch);
   }));
   renderSidebar();

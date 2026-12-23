@@ -13,6 +13,13 @@ mountUI('sb-polygon', `
           <span class="field-label">Nome</span>
           <input class="input" id="sb-utility-label" type="text" placeholder="ex: ramal da horta" oninput="updateSelected('label',this.value)">
         </label>
+        <div class="field">
+          <span class="field-label">Camada</span>
+          <div class="pills" id="sb-utility-tab" role="group" aria-label="Camada">
+            <button class="pill" data-value="atual" aria-pressed="false" onclick="updateSelected('tab','atual');renderSidebar()">Atual</button>
+            <button class="pill" data-value="futuro" aria-pressed="false" onclick="updateSelected('tab','futuro');renderSidebar()">Futuro</button>
+          </div>
+        </div>
         <label class="field">
           <span class="field-label">Projeto <span class="req">*</span></span>
           <select class="input" id="sb-utility-project" onchange="pickSelectedProject(this)"></select>

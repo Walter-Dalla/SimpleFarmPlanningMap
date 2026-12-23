@@ -133,7 +133,7 @@ function duplicateShape(sel) {
     addCircle(copia);
   } else if (sel.type === 'utility') {
     copia = createUtility(s.points.map(p => ({ x: p.x + off, y: p.y + off })), {
-      kind: s.kind, label: s.label, gauge: s.gauge, description: s.description, color: s.color,
+      kind: s.kind, label: s.label, gauge: s.gauge, description: s.description, color: s.color, tab: s.tab,
       ...copyShapeExtras(s)
     });
     addUtility(copia);

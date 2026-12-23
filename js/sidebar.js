@@ -41,7 +41,7 @@ function renderSidebarForms() {
     multiForm.style.display = '';
     title.textContent = selectionSummary() + ' selecionadas';
     // a camada só aparece marcada quando todos os elementos com camada estão nela
-    const comCamada = selectedShapes().filter(s => s.type === 'polygon' || s.type === 'circle' || s.type === 'door');
+    const comCamada = selectedShapes().filter(s => s.type === 'polygon' || s.type === 'circle' || s.type === 'door' || s.type === 'utility');
     const camadas = [...new Set(comCamada.map(s => s.shape.tab || 'atual'))];
     markPills('sb-multi-tab', camadas.length === 1 ? camadas[0] : null);
     return;
@@ -62,6 +62,7 @@ function renderSidebarForms() {
     document.getElementById('sb-utility-color').value = shape.color || utilityKindInfo(shape.kind).color;
     document.getElementById('sb-utility-description').value = shape.description || '';
     document.getElementById('sb-utility-length').textContent = `Comprimento: ${formatMeters(utilityLengthM(shape))}`;
+    markPills('sb-utility-tab', shape.tab || 'atual');
     return;
   }
 
