@@ -190,4 +190,3 @@ function applyGridSize() {
   updateCoordDisplay(); // o rodapé mostra o tamanho do terreno
   scheduleRender();
 }
-
