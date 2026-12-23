@@ -503,7 +503,8 @@ async function fetchProjectFilesData(data) {
   return lidos;
 }
 
-// Ids dos projetos do autosave com alteração não salva ou diferentes do arquivo da pasta
+// Ids dos projetos do autosave diferentes do arquivo da pasta; sem arquivo lido,
+// os que têm alteração não salva
 function locallyChangedProjects(autosave, files) {
   const conteudo = arq => {
     const d = JSON.parse(JSON.stringify(arq));
@@ -512,8 +513,9 @@ function locallyChangedProjects(autosave, files) {
     return sortedStringify(dropEmptyKeys(d));
   };
   return (Array.isArray(autosave.projectFiles) ? autosave.projectFiles : [])
-    .filter(f => f && f.project && (f.unsaved === true
-      || (files.has(f.project.id) && conteudo(f) !== conteudo(files.get(f.project.id)))))
+    .filter(f => f && f.project && (files.has(f.project.id)
+      ? conteudo(f) !== conteudo(files.get(f.project.id))
+      : f.unsaved === true))
     .map(f => f.project.id);
 }
 
