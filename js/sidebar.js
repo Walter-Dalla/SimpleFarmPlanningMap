@@ -155,17 +155,38 @@ function updateLegend() {
   document.getElementById('count-instalacoes').textContent = state.utilities.length;
 }
 
+// Colunas ou linhas dentro dos limites da grade; o que não é número vira fallback
+function gridSizeValue(raw, fallback) {
+  const n = parseInt(raw, 10);
+  return Number.isFinite(n) ? clamp(n, GRID_MIN, GRID_MAX) : fallback;
+}
+
+// O tamanho que os campos dariam ao aplicar
+function gridSizeFromFields() {
+  return {
+    cols: gridSizeValue(document.getElementById('grid-cols').value, state.gridCols),
+    rows: gridSizeValue(document.getElementById('grid-rows').value, state.gridRows)
+  };
+}
+
 function updateGridHint() {
-  const cols = parseInt(document.getElementById('grid-cols').value) || DEFAULT_COLS;
-  const rows = parseInt(document.getElementById('grid-rows').value) || DEFAULT_ROWS;
+  const { cols, rows } = gridSizeFromFields();
   const w = (cols * CELL_M).toFixed(1), h = (rows * CELL_M).toFixed(1), a = Math.round(cols * rows * CELL_M * CELL_M);
   document.getElementById('grid-size-hint').textContent = `${w}m × ${h}m ≈ ${a}m²`;
 }
 
 function applyGridSize() {
+  const { cols, rows } = gridSizeFromFields();
+  document.getElementById('grid-cols').value = cols;
+  document.getElementById('grid-rows').value = rows;
+  if (cols === state.gridCols && rows === state.gridRows) { updateGridHint(); return; }
   pushHistory(null);
-  state.gridCols = parseInt(document.getElementById('grid-cols').value) || DEFAULT_COLS;
-  state.gridRows = parseInt(document.getElementById('grid-rows').value) || DEFAULT_ROWS;
+  state.gridCols = cols;
+  state.gridRows = rows;
+  state.dirty = true;
+  scheduleAutosave();
   updateGridHint();
+  updateCoordDisplay(); // o rodapé mostra o tamanho do terreno
   scheduleRender();
 }
+

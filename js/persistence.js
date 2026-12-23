@@ -263,8 +263,8 @@ function deserializeState(data) {
   state.rulers = (data.rulers || []).map(r => createRuler(r.a, r.b, r));
   state.doors = (data.doors || []).map(d => createDoor(d.a, d.b, d));
   state.utilities = (data.utilities || []).map(u => createUtility(u.points || [], u));
-  state.gridCols = data.gridCols || DEFAULT_COLS;
-  state.gridRows = data.gridRows || DEFAULT_ROWS;
+  state.gridCols = gridSizeValue(data.gridCols, DEFAULT_COLS);
+  state.gridRows = gridSizeValue(data.gridRows, DEFAULT_ROWS);
   document.getElementById('grid-cols').value = state.gridCols;
   document.getElementById('grid-rows').value = state.gridRows;
   updateGridHint();
