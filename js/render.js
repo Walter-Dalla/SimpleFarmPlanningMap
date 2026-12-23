@@ -89,8 +89,14 @@ function drawGridLines() {
   ctx.strokeRect(0, 0, gW, gH);
 }
 
+// Metros com vírgula decimal e sem ",0" (40, 40,5)
+function metersLabel(v) {
+  return String(Math.round(v * 10) / 10).replace('.', ',');
+}
+
 function drawBorderLabels() {
   if (pixelsPerMeter() < 5) return;
+  const largura = metersLabel(state.gridCols * CELL_M), altura = metersLabel(state.gridRows * CELL_M);
   const gW = state.gridCols * CELL_PX, gH = state.gridRows * CELL_PX;
   const fs = clamp(10 / state.zoom, 5, 18);
   ctx.save();
@@ -99,17 +105,17 @@ function drawBorderLabels() {
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'bottom';
-  ctx.fillText('Rua Adolfo Germano Rogge — frente (40m)', gW / 2, -4 / state.zoom);
+  ctx.fillText(`Rua Adolfo Germano Rogge — frente (${largura}m)`, gW / 2, -4 / state.zoom);
 
   ctx.textBaseline = 'top';
-  ctx.fillText('Vizinho Campo de Futebol — fundo (40m)', gW / 2, gH + 4 / state.zoom);
+  ctx.fillText(`Vizinho Campo de Futebol — fundo (${largura}m)`, gW / 2, gH + 4 / state.zoom);
 
   ctx.save();
   ctx.translate(-10 / state.zoom, gH / 2);
   ctx.rotate(-Math.PI / 2);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'bottom';
-  ctx.fillText('Rua Nalim Sobrinho (50m)', 0, 0);
+  ctx.fillText(`Rua Nalim Sobrinho (${altura}m)`, 0, 0);
   ctx.restore();
 
   ctx.save();
@@ -117,7 +123,7 @@ function drawBorderLabels() {
   ctx.rotate(Math.PI / 2);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'bottom';
-  ctx.fillText('Vizinho Chiquinho (50m)', 0, 0);
+  ctx.fillText(`Vizinho Chiquinho (${altura}m)`, 0, 0);
   ctx.restore();
 
   ctx.restore();
@@ -982,8 +988,6 @@ function updateCoordDisplay() {
   const mx = (c.x * CELL_M).toFixed(1), my = (c.y * CELL_M).toFixed(1);
   document.getElementById('coord-display').textContent = `x:${mx}m y:${my}m | ${state.zoom.toFixed(1)}×`;
   document.getElementById('zoom-val').textContent = Math.round(state.zoom * 100) + '%';
-  // metros com vírgula decimal e sem ",0" (40, 40,5)
-  const m = v => String(Math.round(v * 10) / 10).replace('.', ',');
   document.getElementById('terrain-hint').textContent =
-    `Terreno ${m(state.gridCols * CELL_M)} × ${m(state.gridRows * CELL_M)} m · grade de ${Math.round(CELL_M * 100)} cm`;
+    `Terreno ${metersLabel(state.gridCols * CELL_M)} × ${metersLabel(state.gridRows * CELL_M)} m · grade de ${Math.round(CELL_M * 100)} cm`;
 }
