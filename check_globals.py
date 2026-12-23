@@ -100,7 +100,7 @@ def nomes_velhos(raiz, fontes):
 
 
 def main():
-    raiz =os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__)))
+    raiz = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__)))
     onde = {}
     try:
         scripts = re.findall(r'<script src="([^"]+)"></script>', ler(raiz, 'index.html'))
