@@ -546,23 +546,60 @@ function pickSelectionProject(select) {
 }
 
 // ── Aviso de elemento oculto ──
-// Um elemento selecionado cujo projeto (ou o mapa base) está oculto: o aviso
-// fica acima do formulário, que continua à vista
+// Um elemento selecionado que não aparece no mapa: o aviso fica acima do
+// formulário, que continua à vista
+const HIDDEN_GROUP_NAMES = {
+  construcao: 'Construção', arvores: 'Árvores', reguas: 'Réguas', instalacoes: 'Instalações', portas: 'Portas'
+};
+
+// Olho de "Mostrar no mapa" que vale para o elemento; null se nenhum (Plantio)
+function groupKeyOf(sel) {
+  if (sel.type === 'door') return 'portas';
+  if (sel.type === 'utility') return 'instalacoes';
+  if (sel.type === 'ruler') return 'reguas';
+  const cat = sel.shape.category;
+  if (cat === 'construcao') return 'construcao';
+  return cat === 'arvore' || cat === 'arvore_frutifera' ? 'arvores' : null;
+}
+
+// Por que o elemento está oculto: projeto (ou mapa base), camada ou grupo, nessa ordem; null se aparece
+function hiddenSelectionReason(sel) {
+  if (objectHiddenByProject(sel.shape)) return { kind: 'project' };
+  const tab = sel.shape.tab || 'atual';
+  if (sel.type !== 'ruler' && !state.activeLayers[tab]) return { kind: 'layer', tab }; // a régua não tem camada
+  const key = groupKeyOf(sel);
+  return key && !state.activeLayers[key] ? { kind: 'group', key } : null;
+}
+
 function renderHiddenNotice() {
   const box = document.getElementById('sb-hidden-notice');
   const sel = state.selectedIds.length === 1 ? findSelected() : null;
-  if (!sel || !objectHiddenByProject(sel.shape)) { box.style.display = 'none'; return; }
-  const p = projectById(sel.shape.projectId);
-  document.getElementById('sb-hidden-text').textContent = p
-    ? 'Este elemento é do projeto “' + p.name + '”, que está oculto. Ele segue selecionado, mas não aparece no mapa.'
-    : 'Este elemento é do mapa base, que está oculto. Ele segue selecionado, mas não aparece no mapa.';
-  document.getElementById('sb-hidden-show').textContent = p ? 'Mostrar projeto' : 'Mostrar mapa base';
+  const motivo = sel ? hiddenSelectionReason(sel) : null;
+  if (!motivo) { box.style.display = 'none'; return; }
+  let dono, botao;
+  if (motivo.kind === 'layer') {
+    dono = 'da camada ' + (motivo.tab === 'futuro' ? 'Futuro' : 'Atual') + ', que está oculta';
+    botao = 'Mostrar camada';
+  } else if (motivo.kind === 'group') {
+    dono = 'do grupo ' + HIDDEN_GROUP_NAMES[motivo.key] + ', que está oculto';
+    botao = 'Mostrar grupo';
+  } else {
+    const p = projectById(sel.shape.projectId);
+    dono = (p ? 'do projeto “' + p.name + '”' : 'do mapa base') + ', que está oculto';
+    botao = p ? 'Mostrar projeto' : 'Mostrar mapa base';
+  }
+  document.getElementById('sb-hidden-text').textContent =
+    'Este elemento é ' + dono + '. Ele segue selecionado, mas não aparece no mapa.';
+  document.getElementById('sb-hidden-show').textContent = botao;
   box.style.display = '';
 }
 
 function showHiddenSelectionOwner() {
   const sel = findSelected();
-  if (!sel) return;
+  const motivo = sel ? hiddenSelectionReason(sel) : null;
+  if (!motivo) return;
+  if (motivo.kind === 'layer') { setLayerMode('ambos'); return; }
+  if (motivo.kind === 'group') { toggleLayer(motivo.key); return; }
   const p = projectById(sel.shape.projectId);
   if (p) setProjectVisible(p.id, true);
   else setBaseVisible(true);
