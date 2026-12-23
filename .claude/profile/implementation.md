@@ -3,7 +3,7 @@
 ## Commands
 build: —
 suite: —
-typecheck: `for f in js/*.js js/ui/*.js; do node --check "$f" || exit 1; done` [owner; js/ui added by pending-001-006 retro]
+typecheck: `for f in js/*.js js/ui/*.js; do node --check "$f" || exit 1; done && python3 check_globals.py` [owner; js/ui added by pending-001-006 retro; check_globals by pending-008-020]
 service: `python3 -m http.server <port>` [README]
 health: `curl -fsS -o /dev/null http://127.0.0.1:<port>/index.html` [index.html]
 
@@ -16,7 +16,7 @@ Suite: — [git ls-files]
 Acceptance of an item = the `typecheck` key green plus the behaviour checked in the browser against the service (§ Disposable service). [owner]
 
 ## Checks
-The `typecheck` key of § Commands: per item. It only catches syntax errors; a global used before its script loads passes it. [owner]
+The `typecheck` key of § Commands: per item. It catches syntax errors, a top-level name declared by two scripts and a `js/` file no `<script>` loads (`check_globals.py`); a global used before its script loads passes it. [owner]
 Script order: a new `js/` file needs its `<script>` tag in `index.html`, after the files whose globals it uses at load time. End of lane. [index.html]
 
 ## Disposable service
