@@ -159,11 +159,12 @@ def rodar_passos(nome, passos, temp):
 def montar_pasta(pasta, arquivos):
     """Pasta do cenário: os arquivos dele e links para o app do repositório."""
     os.mkdir(pasta)
-    for item in ('index.html', 'js', 'css'):
-        os.symlink(os.path.join(RAIZ, item), os.path.join(pasta, item))
+    # Arquivos antes dos links: um cenário com "index.html" falha em vez de gravar no repositório.
     for arquivo, valor in arquivos.items():
         with open(os.path.join(pasta, arquivo), 'w', encoding='utf-8') as f:
             f.write(valor if isinstance(valor, str) else json.dumps(valor, ensure_ascii=False))
+    for item in ('index.html', 'js', 'css'):
+        os.symlink(os.path.join(RAIZ, item), os.path.join(pasta, item))
 
 
 def rodar_arquivo(nome, caminho, temp, endereco):
@@ -171,6 +172,9 @@ def rodar_arquivo(nome, caminho, temp, endereco):
     passos = ler(caminho)
     if os.path.basename(os.path.dirname(caminho)) == 'http':
         cenario = json.loads(passos)
+        if not (isinstance(cenario, dict) and isinstance(cenario.get('files'), dict)
+                and isinstance(cenario.get('steps'), list)):
+            raise ValueError('expected {"files": {…}, "steps": […]}')
         montar_pasta(os.path.join(temp, nome), cenario['files'])
         passos = json.dumps(cenario['steps'], ensure_ascii=False)
         marcas.update({'@URL@': '%s/%s' % (endereco, nome), '@NAME@': nome})
@@ -200,7 +204,7 @@ def main():
             except SemNavegador as e:
                 sem_navegador = str(e)
                 ok, detalhe = False, sem_navegador
-            except (OSError, ValueError, KeyError) as e:
+            except (OSError, ValueError) as e:
                 ok, detalhe = False, 'bad test file: %s' % e
             passou += ok
             falhou += not ok
