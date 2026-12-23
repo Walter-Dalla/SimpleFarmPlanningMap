@@ -32,6 +32,18 @@ function buildSaveData() {
   return data;
 }
 
+// O satélite em memória pode não ser o do dono: o mapa voltou de um autosave reduzido
+// (ou sem a marca) sem a pasta para completar. Acaba quando um mapa base é carregado
+// de arquivo ou quando há um satélite na memória.
+let _satelliteUnknown = false;
+
+// Toda imagem citada (fotos dos marcadores, galerias dos projetos carregados) está na memória
+function allImagesPresent() {
+  const tem = e => typeof state.images[e.imageId] === 'string';
+  return state.photos.every(m => m.photos.every(tem))
+    && state.projects.every(p => !isProjectLoaded(p) || projectGallery(p).every(tem));
+}
+
 // O que o autosave grava no localStorage: o base e, em projectFiles, o arquivo
 // de cada projeto carregado (unsaved: true no que tem alteração não salva)
 function buildAutosaveData() {
@@ -41,7 +53,9 @@ function buildAutosaveData() {
     if (projectChanged(p.id)) arq.unsaved = true;
     return arq;
   });
-  data.reduced = false; // só no localStorage: aqui estão o satélite e todas as imagens
+  // só no localStorage; false = tem o satélite do dono e toda imagem citada. O que voltou
+  // incompleto de um autosave reduzido continua marcado como reduzido
+  data.reduced = _satelliteUnknown || !allImagesPresent();
   return data;
 }
 
@@ -258,6 +272,7 @@ function deserializeState(data) {
   const erro = baseMapError(data);
   if (erro) { alert(erro); return; }
   migrateLegacyGrid(data);
+  _satelliteUnknown = false;
   state.baseVisible = true;
   state.polygons = (data.polygons || []).map(p => Object.assign(createPolygon(p.vertices, p), p));
   state.circles = (data.circles || []).map(c => Object.assign({ showMeasures: false, wall: defaultWall() }, c));
@@ -305,6 +320,7 @@ let _autosaveTimer = null;
 // pasta: nada é gravado, senão o autosave guardado se perderia
 let _autosaveHeld = false;
 function scheduleAutosave() {
+  if (state.satellite.dataUrl) _satelliteUnknown = false;
   docChangeListeners.forEach(fn => {
     try { fn(); } catch (e) { console.error(e); }
   });
@@ -644,6 +660,7 @@ function restoreFromLocalStorage() {
     const data = JSON.parse(raw);
     if (!data || !autosaveHasContent(data)) return false;
     deserializeState(data);
+    _satelliteUnknown = data.reduced !== false;
     return true;
   } catch (e) { return false; }
 }
