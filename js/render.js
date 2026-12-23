@@ -435,6 +435,9 @@ function drawSideNumbers(poly) {
   ctx.restore();
 }
 
+// Opacidade das portas e instalações da camada Futuro
+const FUTURE_OBJECT_ALPHA = 0.5;
+
 // ── INSTALAÇÕES ──
 function drawUtilities() {
   const vis = getVisibleUtilities();
@@ -480,6 +483,7 @@ function drawUtility(util, isSelected) {
   const w = pts.map(p => cellToWorld(p.x, p.y));
 
   ctx.save();
+  if (util.tab === 'futuro') ctx.globalAlpha = FUTURE_OBJECT_ALPHA;
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
 
@@ -570,7 +574,10 @@ function drawDoor(door, isSelected) {
   const jamb = clamp(len * 0.3, 1.5 * CELL_PX, 5 * CELL_PX); // haste de 15cm a 50cm
   const serif = jamb * 0.5;
 
+  // relativo ao alfa de quem chama: a prévia da ferramenta Porta já chega translúcida
+  const base = ctx.globalAlpha * (door.tab === 'futuro' ? FUTURE_OBJECT_ALPHA : 1);
   ctx.save();
+  ctx.globalAlpha = base;
   ctx.setLineDash([]);
   ctx.lineCap = 'butt';
 
@@ -602,7 +609,7 @@ function drawDoor(door, isSelected) {
     const H = cellToWorld(sw.dobradica.x, sw.dobradica.y);
     const F = cellToWorld(sw.aberta.x, sw.aberta.y);
     const raio = sw.raio * CELL_PX;
-    ctx.globalAlpha = 0.6;
+    ctx.globalAlpha = 0.6 * base;
     ctx.lineWidth = 1.2 / state.zoom;
     ctx.beginPath();
     ctx.arc(H.x, H.y, raio, sw.anguloFechada, sw.anguloAberta, sw.lado < 0);
@@ -611,7 +618,7 @@ function drawDoor(door, isSelected) {
     ctx.moveTo(H.x, H.y);
     ctx.lineTo(F.x, F.y);
     ctx.stroke();
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = base;
   }
 
   if (isSelected && selecaoUnica()) {
