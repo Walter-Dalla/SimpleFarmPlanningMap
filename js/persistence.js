@@ -32,8 +32,8 @@ function buildSaveData() {
   return data;
 }
 
-// Falta saber se o dono tem satélite: o mapa voltou sem ele de um autosave reduzido
-// (ou sem a marca) sem a pasta para completar. Acaba quando um mapa base é carregado
+// Falta saber se o dono tem satélite: o mapa voltou sem ele de um autosave sem a garantia
+// de satelliteKept, sem a pasta para completar. Acaba quando um mapa base é carregado
 // de arquivo ou quando há um satélite na memória.
 let _satelliteUnknown = false;
 
