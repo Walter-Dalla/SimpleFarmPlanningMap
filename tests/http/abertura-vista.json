@@ -1,0 +1,259 @@
+{
+ "files": {
+  "chacara.json": {
+   "version": 2,
+   "gridCols": 400,
+   "gridRows": 500,
+   "polygons": [
+    {
+     "id": "a",
+     "vertices": [
+      {
+       "x": 10,
+       "y": 10
+      },
+      {
+       "x": 30,
+       "y": 10
+      },
+      {
+       "x": 30,
+       "y": 30
+      },
+      {
+       "x": 10,
+       "y": 30
+      }
+     ]
+    }
+   ],
+   "circles": [],
+   "rulers": [],
+   "doors": [],
+   "utilities": [],
+   "satellite": {
+    "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+    "opacity": 0.5,
+    "visible": false
+   },
+   "projects": [
+    {
+     "id": "p1",
+     "name": "Horta",
+     "visible": true,
+     "file": "projeto-horta.json"
+    }
+   ],
+   "activeProjectId": null,
+   "species": [],
+   "photos": [],
+   "images": {},
+   "savedAt": "2026-01-01T10:00:00.000Z"
+  },
+  "projeto-horta.json": {
+   "version": 2,
+   "kind": "project",
+   "project": {
+    "id": "p1",
+    "name": "Horta",
+    "gallery": []
+   },
+   "polygons": [
+    {
+     "id": "b",
+     "vertices": [
+      {
+       "x": 50,
+       "y": 10
+      },
+      {
+       "x": 70,
+       "y": 10
+      },
+      {
+       "x": 70,
+       "y": 30
+      },
+      {
+       "x": 50,
+       "y": 30
+      }
+     ],
+     "projectId": "p1",
+     "tab": "futuro"
+    }
+   ],
+   "circles": [],
+   "rulers": [],
+   "doors": [],
+   "utilities": [],
+   "species": [],
+   "images": {},
+   "savedAt": "2026-01-01T10:00:00.000Z"
+  }
+ },
+ "steps": [
+  {
+   "storage": {
+    "chacara_autosave": "{\"version\": 2, \"gridCols\": 400, \"gridRows\": 500, \"polygons\": [{\"id\": \"a\", \"vertices\": [{\"x\": 10, \"y\": 10}, {\"x\": 30, \"y\": 10}, {\"x\": 30, \"y\": 30}, {\"x\": 10, \"y\": 30}]}], \"circles\": [], \"rulers\": [], \"doors\": [], \"utilities\": [], \"satellite\": {\"dataUrl\": \"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==\", \"opacity\": 0.5, \"visible\": false}, \"projects\": [{\"id\": \"p1\", \"name\": \"Horta\", \"visible\": false, \"file\": \"projeto-horta.json\"}], \"activeProjectId\": null, \"species\": [], \"photos\": [], \"images\": {}, \"savedAt\": \"2026-02-01T10:00:00.000Z\", \"projectFiles\": [{\"version\": 2, \"kind\": \"project\", \"project\": {\"id\": \"p1\", \"name\": \"Horta\", \"gallery\": []}, \"polygons\": [{\"id\": \"b\", \"vertices\": [{\"x\": 50, \"y\": 10}, {\"x\": 70, \"y\": 10}, {\"x\": 70, \"y\": 30}, {\"x\": 50, \"y\": 30}], \"projectId\": \"p1\", \"tab\": \"futuro\"}], \"circles\": [], \"rulers\": [], \"doors\": [], \"utilities\": [], \"species\": [], \"images\": {}, \"savedAt\": \"2026-01-01T10:00:00.000Z\"}], \"reduced\": false}",
+    "chacara_autosave_ts": "2026-02-01T10:00:00.000Z"
+   }
+  },
+  {
+   "goto": "@URL@/index.html"
+  },
+  {
+   "wait": "typeof state === 'object' && typeof render === 'function'"
+  },
+  {
+   "eval": "new Promise(r => setTimeout(() => r(1), 700))"
+  },
+  {
+   "eval": "(() => { const d = document.getElementById('dialog'); return d.style.display !== 'none' && document.getElementById('dialog-cancel').textContent === 'Usar arquivos da pasta'; })()",
+   "expect": false,
+   "name": "1 only the eye differs: no question"
+  },
+  {
+   "eval": "({visible: state.projects[0].visible, active: state.activeProjectId, polys: state.polygons.map(p => p.id).sort().join(), changed: changedProjectCount()})",
+   "expect": {
+    "visible": false,
+    "active": null,
+    "polys": "a,b",
+    "changed": 0
+   },
+   "name": "1 the browser's eye is kept"
+  },
+  {
+   "storage": {
+    "chacara_autosave": "{\"version\": 2, \"gridCols\": 400, \"gridRows\": 500, \"polygons\": [{\"id\": \"a\", \"vertices\": [{\"x\": 10, \"y\": 10}, {\"x\": 30, \"y\": 10}, {\"x\": 30, \"y\": 30}, {\"x\": 10, \"y\": 30}]}], \"circles\": [], \"rulers\": [], \"doors\": [], \"utilities\": [], \"satellite\": {\"dataUrl\": \"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==\", \"opacity\": 0.5, \"visible\": false}, \"projects\": [{\"id\": \"p1\", \"name\": \"Horta\", \"visible\": true, \"file\": \"projeto-horta.json\"}], \"activeProjectId\": \"p1\", \"species\": [], \"photos\": [], \"images\": {}, \"savedAt\": \"2026-02-01T10:00:00.000Z\", \"projectFiles\": [{\"version\": 2, \"kind\": \"project\", \"project\": {\"id\": \"p1\", \"name\": \"Horta\", \"gallery\": []}, \"polygons\": [{\"id\": \"b\", \"vertices\": [{\"x\": 50, \"y\": 10}, {\"x\": 70, \"y\": 10}, {\"x\": 70, \"y\": 30}, {\"x\": 50, \"y\": 30}], \"projectId\": \"p1\", \"tab\": \"futuro\"}], \"circles\": [], \"rulers\": [], \"doors\": [], \"utilities\": [], \"species\": [], \"images\": {}, \"savedAt\": \"2026-01-01T10:00:00.000Z\"}], \"reduced\": false}",
+    "chacara_autosave_ts": "2026-02-01T10:00:00.000Z"
+   }
+  },
+  {
+   "goto": "@URL@/index.html"
+  },
+  {
+   "wait": "typeof state === 'object' && typeof render === 'function'"
+  },
+  {
+   "eval": "new Promise(r => setTimeout(() => r(1), 700))"
+  },
+  {
+   "eval": "(() => { const d = document.getElementById('dialog'); return d.style.display !== 'none' && document.getElementById('dialog-cancel').textContent === 'Usar arquivos da pasta'; })()",
+   "expect": false,
+   "name": "2 only the active project differs: no question"
+  },
+  {
+   "eval": "({visible: state.projects[0].visible, active: state.activeProjectId, polys: state.polygons.map(p => p.id).sort().join(), changed: changedProjectCount()})",
+   "expect": {
+    "visible": true,
+    "active": "p1",
+    "polys": "a,b",
+    "changed": 0
+   },
+   "name": "2 the browser's active project is kept"
+  },
+  {
+   "storage": {
+    "chacara_autosave": "{\"version\": 2, \"gridCols\": 400, \"gridRows\": 500, \"polygons\": [{\"id\": \"a\", \"vertices\": [{\"x\": 10, \"y\": 10}, {\"x\": 30, \"y\": 10}, {\"x\": 30, \"y\": 30}, {\"x\": 10, \"y\": 30}]}], \"circles\": [], \"rulers\": [], \"doors\": [], \"utilities\": [], \"satellite\": {\"dataUrl\": \"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==\", \"opacity\": 0.5, \"visible\": false}, \"projects\": [{\"id\": \"p1\", \"name\": \"Horta\", \"visible\": true, \"file\": \"projeto-horta.json\"}], \"activeProjectId\": null, \"species\": [], \"photos\": [], \"images\": {}, \"savedAt\": \"2026-02-01T10:00:00.000Z\", \"projectFiles\": [{\"version\": 2, \"kind\": \"project\", \"project\": {\"id\": \"p1\", \"name\": \"Horta\", \"gallery\": []}, \"polygons\": [{\"id\": \"b\", \"vertices\": [{\"x\": 50, \"y\": 10}, {\"x\": 70, \"y\": 10}, {\"x\": 70, \"y\": 30}, {\"x\": 50, \"y\": 30}], \"projectId\": \"p1\", \"tab\": \"futuro\"}], \"circles\": [], \"rulers\": [], \"doors\": [], \"utilities\": [], \"species\": [], \"images\": {}, \"savedAt\": \"2026-01-01T10:00:00.000Z\"}], \"reduced\": false}",
+    "chacara_autosave_ts": "2026-02-01T10:00:00.000Z"
+   }
+  },
+  {
+   "goto": "@URL@/index.html"
+  },
+  {
+   "wait": "typeof state === 'object' && typeof render === 'function'"
+  },
+  {
+   "eval": "new Promise(r => setTimeout(() => r(1), 700))"
+  },
+  {
+   "eval": "(() => { const d = document.getElementById('dialog'); return d.style.display !== 'none' && document.getElementById('dialog-cancel').textContent === 'Usar arquivos da pasta'; })()",
+   "expect": false,
+   "name": "3 equal: no question"
+  },
+  {
+   "eval": "({visible: state.projects[0].visible, active: state.activeProjectId, polys: state.polygons.map(p => p.id).sort().join(), changed: changedProjectCount()})",
+   "expect": {
+    "visible": true,
+    "active": null,
+    "polys": "a,b",
+    "changed": 0
+   },
+   "name": "3 same view"
+  },
+  {
+   "storage": {
+    "chacara_autosave": "{\"version\": 2, \"gridCols\": 400, \"gridRows\": 500, \"polygons\": [{\"id\": \"a\", \"vertices\": [{\"x\": 10, \"y\": 10}, {\"x\": 30, \"y\": 10}, {\"x\": 30, \"y\": 30}, {\"x\": 10, \"y\": 30}]}, {\"id\": \"a2\", \"vertices\": [{\"x\": 100, \"y\": 10}, {\"x\": 120, \"y\": 10}, {\"x\": 120, \"y\": 30}, {\"x\": 100, \"y\": 30}]}], \"circles\": [], \"rulers\": [], \"doors\": [], \"utilities\": [], \"satellite\": {\"dataUrl\": \"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==\", \"opacity\": 0.5, \"visible\": false}, \"projects\": [{\"id\": \"p1\", \"name\": \"Horta\", \"visible\": false, \"file\": \"projeto-horta.json\"}], \"activeProjectId\": null, \"species\": [], \"photos\": [], \"images\": {}, \"savedAt\": \"2026-02-01T10:00:00.000Z\", \"projectFiles\": [{\"version\": 2, \"kind\": \"project\", \"project\": {\"id\": \"p1\", \"name\": \"Horta\", \"gallery\": []}, \"polygons\": [{\"id\": \"b\", \"vertices\": [{\"x\": 50, \"y\": 10}, {\"x\": 70, \"y\": 10}, {\"x\": 70, \"y\": 30}, {\"x\": 50, \"y\": 30}], \"projectId\": \"p1\", \"tab\": \"futuro\"}], \"circles\": [], \"rulers\": [], \"doors\": [], \"utilities\": [], \"species\": [], \"images\": {}, \"savedAt\": \"2026-01-01T10:00:00.000Z\"}], \"reduced\": false}",
+    "chacara_autosave_ts": "2026-02-01T10:00:00.000Z"
+   }
+  },
+  {
+   "goto": "@URL@/index.html"
+  },
+  {
+   "wait": "typeof state === 'object' && typeof render === 'function'"
+  },
+  {
+   "eval": "new Promise(r => setTimeout(() => r(1), 700))"
+  },
+  {
+   "eval": "(() => { const d = document.getElementById('dialog'); return d.style.display !== 'none' && document.getElementById('dialog-cancel').textContent === 'Usar arquivos da pasta'; })()",
+   "expect": true,
+   "name": "4 eye and one more polygon: question"
+  },
+  {
+   "click": "#dialog-cancel"
+  },
+  {
+   "eval": "new Promise(r => setTimeout(() => r(1), 500))"
+  },
+  {
+   "eval": "({visible: state.projects[0].visible, active: state.activeProjectId, polys: state.polygons.map(p => p.id).sort().join(), changed: changedProjectCount()})",
+   "expect": {
+    "visible": true,
+    "active": null,
+    "polys": "a,b",
+    "changed": 0
+   },
+   "name": "4 folder files: the folder's view"
+  },
+  {
+   "storage": {
+    "chacara_autosave": "{\"version\": 2, \"gridCols\": 400, \"gridRows\": 500, \"polygons\": [{\"id\": \"a\", \"vertices\": [{\"x\": 10, \"y\": 10}, {\"x\": 30, \"y\": 10}, {\"x\": 30, \"y\": 30}, {\"x\": 10, \"y\": 30}]}, {\"id\": \"a2\", \"vertices\": [{\"x\": 100, \"y\": 10}, {\"x\": 120, \"y\": 10}, {\"x\": 120, \"y\": 30}, {\"x\": 100, \"y\": 30}]}], \"circles\": [], \"rulers\": [], \"doors\": [], \"utilities\": [], \"satellite\": {\"dataUrl\": \"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==\", \"opacity\": 0.5, \"visible\": false}, \"projects\": [{\"id\": \"p1\", \"name\": \"Horta\", \"visible\": false, \"file\": \"projeto-horta.json\"}], \"activeProjectId\": null, \"species\": [], \"photos\": [], \"images\": {}, \"savedAt\": \"2026-02-01T10:00:00.000Z\", \"projectFiles\": [{\"version\": 2, \"kind\": \"project\", \"project\": {\"id\": \"p1\", \"name\": \"Horta\", \"gallery\": []}, \"polygons\": [{\"id\": \"b\", \"vertices\": [{\"x\": 50, \"y\": 10}, {\"x\": 70, \"y\": 10}, {\"x\": 70, \"y\": 30}, {\"x\": 50, \"y\": 30}], \"projectId\": \"p1\", \"tab\": \"futuro\"}], \"circles\": [], \"rulers\": [], \"doors\": [], \"utilities\": [], \"species\": [], \"images\": {}, \"savedAt\": \"2026-01-01T10:00:00.000Z\"}], \"reduced\": false}",
+    "chacara_autosave_ts": "2026-02-01T10:00:00.000Z"
+   }
+  },
+  {
+   "goto": "@URL@/index.html"
+  },
+  {
+   "wait": "typeof state === 'object' && typeof render === 'function'"
+  },
+  {
+   "eval": "new Promise(r => setTimeout(() => r(1), 700))"
+  },
+  {
+   "eval": "(() => { const d = document.getElementById('dialog'); return d.style.display !== 'none' && document.getElementById('dialog-cancel').textContent === 'Usar arquivos da pasta'; })()",
+   "expect": true,
+   "name": "5 as 4: question"
+  },
+  {
+   "click": "#dialog-ok"
+  },
+  {
+   "eval": "new Promise(r => setTimeout(() => r(1), 500))"
+  },
+  {
+   "eval": "({visible: state.projects[0].visible, active: state.activeProjectId, polys: state.polygons.map(p => p.id).sort().join(), changed: changedProjectCount()})",
+   "expect": {
+    "visible": false,
+    "active": null,
+    "polys": "a,a2,b",
+    "changed": 0
+   },
+   "name": "5 local changes: the browser's view"
+  }
+ ]
+}

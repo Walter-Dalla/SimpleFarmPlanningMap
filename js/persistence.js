@@ -376,6 +376,9 @@ function normalizeForHash(data) {
   delete d.savedAt;
   delete d.projectFiles; // compara só o base com o base
   delete d.reduced;
+  // vista, não conteúdo: o projeto ativo e o olho de cada projeto
+  delete d.activeProjectId;
+  if (Array.isArray(d.projects)) d.projects.forEach(p => { if (p) delete p.visible; });
   if (d.satellite) d.satellite.dataUrl = null;
   if (d.polygons) d.polygons.sort((a, b) => a.id.localeCompare(b.id));
   if (d.circles) d.circles.sort((a, b) => a.id.localeCompare(b.id));
@@ -446,10 +449,11 @@ async function tryLoadDefaultFile() {
     _autosaveHeld = false;
   }
   try {
-    if (escolha) await applyLocalAutosave(local.data, data, escolha);
+    if (escolha && !escolha.viewOnly) await applyLocalAutosave(local.data, data, escolha);
     else {
       deserializeState(data);
       await loadListedProjectFiles();
+      if (escolha) applyLocalView(local.data);
     }
     return true;
   } catch (e) { return false; }
@@ -472,7 +476,8 @@ function autosaveHasContent(data) {
 }
 
 // Compara o autosave com os arquivos da pasta, sem aplicar nada, e pergunta qual
-// usar quando ele é mais novo e diferente. null = arquivos da pasta; senão
+// usar quando ele é mais novo e diferente. null = arquivos da pasta; { viewOnly: true }
+// = arquivos da pasta com a vista do navegador (mais novo e sem diferença); senão
 // { files, changed }: os arquivos de projeto lidos e os ids que diferem deles.
 async function askLocalOrFolder(local, data) {
   if (!local || !autosaveHasContent(local.data)) return null;
@@ -488,7 +493,7 @@ async function askLocalOrFolder(local, data) {
   try { files = await fetchProjectFilesData(data); }
   finally { clearTimeout(aviso); closeToast('lendo-pasta'); }
   const changed = locallyChangedProjects(local.data, files);
-  if (!changed.length && sameBaseMap(local.data, data) && sameSatelliteImage(local.data, data)) return null;
+  if (!changed.length && sameBaseMap(local.data, data) && sameSatelliteImage(local.data, data)) return { viewOnly: true };
   const quando = d => new Date(d).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
   const usarLocal = await askConfirm({
     title: 'Usar as alterações locais?',
@@ -563,6 +568,18 @@ async function applyLocalAutosave(autosave, data, { files, changed }) {
   [...changed, ...semArquivo].forEach(forgetProjectSaved);
   state.dirty = true;
   renderSidebar();
+}
+
+// Olhos dos projetos e projeto ativo guardados no navegador, por cima dos arquivos da pasta
+function applyLocalView(autosave) {
+  sanitizeProjects(autosave.projects).forEach(q => {
+    const p = projectById(q.id);
+    if (p) p.visible = q.visible;
+  });
+  const ativo = sanitizeActiveProjectId(autosave.activeProjectId);
+  if (ativo === null || isProjectLoaded(projectById(ativo))) state.activeProjectId = ativo;
+  renderSidebar();
+  scheduleRender();
 }
 
 // Arquivos de projeto guardados no autosave (projectFiles); [] se não há ou não é JSON
