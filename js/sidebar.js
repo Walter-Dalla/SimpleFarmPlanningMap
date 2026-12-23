@@ -153,6 +153,7 @@ function updateLegend() {
   document.getElementById('count-arvores').textContent = porCategoria('arvore', 'arvore_frutifera');
   document.getElementById('count-reguas').textContent = state.rulers.length;
   document.getElementById('count-instalacoes').textContent = state.utilities.length;
+  document.getElementById('count-portas').textContent = state.doors.length;
 }
 
 // Colunas ou linhas dentro dos limites da grade; o que não é número vira fallback

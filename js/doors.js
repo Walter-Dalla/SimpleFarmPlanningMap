@@ -77,6 +77,8 @@ function rotateDoorTool(dir) {
 function addDoor(d) {
   pushHistory(null);
   state.doors.push(d);
+  // A porta nasce visível mesmo que o grupo esteja escondido
+  if (!state.activeLayers.portas) toggleLayer('portas');
   state.dirty = true;
   scheduleAutosave();
   scheduleRender();
@@ -105,8 +107,9 @@ function deleteDoor(id) {
   updateLegend();
 }
 
-// A porta pertence à sua própria camada: Atual ou Futuro; o olho do projeto vale por cima
+// A porta segue o grupo Portas e a sua própria camada (Atual ou Futuro); o olho do projeto vale por cima
 function doorIsVisible(d) {
+  if (!state.activeLayers.portas) return false;
   if (objectHiddenByProject(d)) return false;
   return (d.tab || 'atual') === 'futuro' ? !!state.activeLayers.futuro : !!state.activeLayers.atual;
 }

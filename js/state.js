@@ -60,7 +60,7 @@ const state = {
   photoDrag: { active: false, id: null, startMouse: null, moved: false, pushed: false, pan: false },
   mergeMode: false,
   pan: { active: false, startMouse: null, startPan: null, prevTool: 'select' },
-  activeLayers: { atual: true, futuro: true, construcao: true, arvores: true, reguas: true, instalacoes: true, fotos: true },
+  activeLayers: { atual: true, futuro: true, construcao: true, arvores: true, reguas: true, instalacoes: true, portas: true, fotos: true },
   satellite: { dataUrl: null, image: null, opacity: 0.5, visible: false },
   dirty: false
 };
