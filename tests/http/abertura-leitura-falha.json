@@ -1,55 +1,12 @@
 {
+ "base": "pasta",
  "files": {
   "chacara.json": {
-   "version": 2,
-   "gridCols": 400,
-   "gridRows": 500,
-   "polygons": [
-    {
-     "id": "a",
-     "vertices": [
-      {
-       "x": 10,
-       "y": 10
-      },
-      {
-       "x": 30,
-       "y": 10
-      },
-      {
-       "x": 30,
-       "y": 30
-      },
-      {
-       "x": 10,
-       "y": 30
-      }
-     ]
-    }
-   ],
-   "circles": [],
-   "rulers": [],
-   "doors": [],
-   "utilities": [],
    "satellite": {
-    "dataUrl": null,
-    "opacity": 0.5,
-    "visible": false
-   },
-   "projects": [
-    {
-     "id": "p1",
-     "name": "Horta",
-     "visible": true,
-     "file": "projeto-horta.json"
-    }
-   ],
-   "activeProjectId": null,
-   "species": [],
-   "photos": [],
-   "images": {},
-   "savedAt": "2026-01-01T10:00:00.000Z"
-  }
+    "dataUrl": null
+   }
+  },
+  "projeto-horta.json": null
  },
  "steps": [
   {

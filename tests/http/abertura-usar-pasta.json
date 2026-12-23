@@ -1,105 +1,31 @@
 {
- "files": {
-  "chacara.json": {
-   "version": 2,
-   "gridCols": 400,
-   "gridRows": 500,
-   "polygons": [
-    {
-     "vertices": [
-      {
-       "x": 10,
-       "y": 10
-      },
-      {
-       "x": 30,
-       "y": 10
-      },
-      {
-       "x": 30,
-       "y": 30
-      },
-      {
-       "x": 10,
-       "y": 30
-      }
-     ],
-     "id": "a"
-    }
-   ],
-   "circles": [],
-   "rulers": [],
-   "doors": [],
-   "utilities": [],
-   "satellite": {
-    "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
-    "opacity": 0.5,
-    "visible": false
-   },
-   "projects": [
-    {
-     "id": "p1",
-     "name": "Horta",
-     "visible": true,
-     "file": "projeto-horta.json"
-    }
-   ],
-   "savedAt": "2026-01-01T10:00:00.000Z"
-  },
-  "projeto-horta.json": {
-   "version": 2,
-   "kind": "project",
-   "project": {
-    "id": "p1",
-    "name": "Horta",
-    "gallery": [
-     {
-      "imageId": "i1",
-      "caption": "x",
-      "date": null
-     }
-    ]
-   },
-   "polygons": [
-    {
-     "vertices": [
-      {
-       "x": 50,
-       "y": 10
-      },
-      {
-       "x": 70,
-       "y": 10
-      },
-      {
-       "x": 70,
-       "y": 30
-      },
-      {
-       "x": 50,
-       "y": 30
-      }
-     ],
-     "id": "b",
-     "projectId": "p1",
-     "tab": "futuro"
-    }
-   ],
-   "circles": [],
-   "rulers": [],
-   "doors": [],
-   "utilities": [],
-   "species": [],
-   "images": {
-    "i1": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
-   },
-   "savedAt": "2026-01-01T10:00:00.000Z"
-  }
- },
+ "base": "pasta",
+ "files": {},
  "steps": [
   {
    "storage": {
-    "chacara_autosave": "{\"version\": 2, \"gridCols\": 400, \"gridRows\": 500, \"polygons\": [{\"vertices\": [{\"x\": 10, \"y\": 10}, {\"x\": 30, \"y\": 10}, {\"x\": 30, \"y\": 30}, {\"x\": 10, \"y\": 30}], \"id\": \"a\"}, {\"vertices\": [{\"x\": 100, \"y\": 10}, {\"x\": 120, \"y\": 10}, {\"x\": 120, \"y\": 30}, {\"x\": 100, \"y\": 30}], \"id\": \"a2\"}], \"circles\": [], \"rulers\": [], \"doors\": [], \"utilities\": [], \"satellite\": {\"dataUrl\": \"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==\", \"opacity\": 0.5, \"visible\": false}, \"projects\": [{\"id\": \"p1\", \"name\": \"Horta\", \"visible\": true, \"file\": \"projeto-horta.json\"}], \"savedAt\": \"2026-02-01T10:00:00.000Z\", \"projectFiles\": [{\"version\": 2, \"kind\": \"project\", \"project\": {\"id\": \"p1\", \"name\": \"Horta\", \"gallery\": [{\"imageId\": \"i1\", \"caption\": \"x\", \"date\": null}]}, \"polygons\": [{\"vertices\": [{\"x\": 50, \"y\": 10}, {\"x\": 70, \"y\": 10}, {\"x\": 70, \"y\": 30}, {\"x\": 50, \"y\": 30}], \"id\": \"b\", \"projectId\": \"p1\", \"tab\": \"futuro\"}, {\"vertices\": [{\"x\": 130, \"y\": 10}, {\"x\": 150, \"y\": 10}, {\"x\": 150, \"y\": 30}, {\"x\": 130, \"y\": 30}], \"id\": \"b2\", \"projectId\": \"p1\", \"tab\": \"futuro\"}], \"circles\": [], \"rulers\": [], \"doors\": [], \"utilities\": [], \"species\": [], \"images\": {\"i1\": \"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==\"}, \"savedAt\": \"2026-01-01T10:00:00.000Z\", \"unsaved\": true}]}",
+    "chacara_autosave": {
+     "@fixture": "chacara.json",
+     "patch": {
+      "polygons": [
+       {"id": "a", "vertices": [{"x": 10, "y": 10}, {"x": 30, "y": 10}, {"x": 30, "y": 30}, {"x": 10, "y": 30}], "label": "", "description": "", "category": "plantio", "color": "#4CAF50", "tab": "atual", "showMeasures": false, "wall": {"enabled": false, "thickness": 1.4999999999999998, "sides": null}, "createdAt": 1767261600000},
+       {"vertices": [{"x": 100, "y": 10}, {"x": 120, "y": 10}, {"x": 120, "y": 30}, {"x": 100, "y": 30}], "id": "a2"}
+      ],
+      "savedAt": "2026-02-01T10:00:00.000Z",
+      "projectFiles": [
+       {
+        "@fixture": "projeto-horta.json",
+        "patch": {
+         "polygons": [
+          {"id": "b", "vertices": [{"x": 50, "y": 10}, {"x": 70, "y": 10}, {"x": 70, "y": 30}, {"x": 50, "y": 30}], "label": "", "description": "", "category": "plantio", "color": "#4CAF50", "tab": "futuro", "showMeasures": false, "wall": {"enabled": false, "thickness": 1.4999999999999998, "sides": null}, "createdAt": 1767261600000, "projectId": "p1"},
+          {"vertices": [{"x": 130, "y": 10}, {"x": 150, "y": 10}, {"x": 150, "y": 30}, {"x": 130, "y": 30}], "id": "b2", "projectId": "p1", "tab": "futuro"}
+         ],
+         "unsaved": true
+        }
+       }
+      ]
+     }
+    },
     "chacara_autosave_ts": "2026-02-01T10:00:00.000Z"
    }
   },

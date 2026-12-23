@@ -1,0 +1,40 @@
+{
+ "base": "pasta",
+ "files": {},
+ "steps": [
+  {
+   "goto": "@URL@/index.html"
+  },
+  {
+   "wait": "typeof state === 'object' && typeof render === 'function'"
+  },
+  {
+   "wait": "state.polygons.length > 1"
+  },
+  {
+   "eval": "(() => { const k = v => Array.isArray(v) ? v.map(k) : v && typeof v === 'object' ? Object.keys(v).sort().map(c => [c, k(v[c])]) : 0; const t = v => JSON.stringify(k(JSON.parse(JSON.stringify(v)))); return fetch('./chacara.json').then(r => r.json()).then(d => t(d) === t(buildSaveData())); })()",
+   "expect": true,
+   "name": "the base map has every key the app saves, empty ones too"
+  },
+  {
+   "eval": "(() => { const k = v => Array.isArray(v) ? v.map(k) : v && typeof v === 'object' ? Object.keys(v).sort().map(c => [c, k(v[c])]) : 0; const t = v => JSON.stringify(k(JSON.parse(JSON.stringify(v)))); return fetch('./projeto-horta.json').then(r => r.json()).then(d => t(d) === t(buildProjectData('p1'))); })()",
+   "expect": true,
+   "name": "the project file has every key the app saves, empty ones too"
+  },
+  {
+   "eval": "fetch('./chacara.json').then(r => r.json()).then(d => normalizeForHash(buildSaveData()) === normalizeForHash(d))",
+   "expect": true,
+   "name": "the base map equals what the app saves"
+  },
+  {
+   "eval": "fetch('./projeto-horta.json').then(r => r.json()).then(d => locallyChangedProjects(buildAutosaveData(), new Map([['p1', d]])))",
+   "expect": [],
+   "name": "the project file equals what the app saves"
+  },
+  {
+   "eval": "buildAutosaveData().reduced",
+   "expect": false,
+   "name": "no image is missing"
+  }
+ ]
+}

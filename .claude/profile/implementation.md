@@ -2,7 +2,7 @@
 
 ## Commands
 build: —
-suite: `python3 tests/check_run.py && python3 tests/run.py` [pending-006-025]
+suite: `python3 tests/check_run.py && python3 tests/run.py --jobs 4` [pending-026-028]
 typecheck: `for f in js/*.js js/ui/*.js; do node --check "$f" || exit 1; done && python3 check_globals.py` [owner; js/ui added by pending-001-006 retro; check_globals by pending-008-020]
 service: `python3 -m http.server <port>` [README]
 health: `curl -fsS -o /dev/null http://127.0.0.1:<port>/index.html` [index.html]
@@ -11,7 +11,7 @@ health: `curl -fsS -o /dev/null http://127.0.0.1:<port>/index.html` [index.html]
 No build: the browser loads `index.html` and the scripts as they are. [README]
 
 ## Tests
-Area: `python3 tests/run.py <name…>`; a name is a file of `tests/steps/` (page opened from disk) or `tests/http/` (served with a data folder); format in the header of `tests/run.py`. Needs Node 22 and a Chromium. [pending-006-025]
+Area: `python3 tests/run.py <name…>`; a name is a file of `tests/steps/` (page opened from disk) or `tests/http/` (served with a data folder); format in the header of `tests/run.py`. Needs Node 22 and a Chromium. [pending-006-025] `--jobs N` runs N files at a time, output in name order. [pending-026-028] `--page <file>` runs the same files on another page of the root, e.g. `mapa-chacara.html`. [pending-026-028] A `tests/http` scenario may start from `tests/fixtures/pasta.json` with `"base": "pasta"`. [pending-026-028]
 A prototype measurement takes the shape of a `tests/http/*.json` or `tests/steps/*.json` file, so a lane can copy it as its test. [pending-006-025]
 Suite: the `suite` key of § Commands (`tests/check_run.py` proves the runner fails when it must). CI runs it on every PR: `.github/workflows/ci.yml`. [pending-006-025]
 Acceptance of an item = the `typecheck` key green plus its behaviour in a test of `tests/`. [pending-006-025]
