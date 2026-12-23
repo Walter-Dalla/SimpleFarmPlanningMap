@@ -19,8 +19,11 @@ GET /__stall/@NAME@/<arquivo> faz as próximas leituras desse arquivo esperarem
 O console da página é mostrado, mas não reprova: por file:// toda abertura
 registra o bloqueio da leitura de ./chacara.json.
 
-Uso:  python3 tests/run.py [--jobs N] [nome…]     (padrão: todos, um por vez)
+Uso:  python3 tests/run.py [--jobs N] [--page <arquivo>] [nome…]     (padrão: todos, um por vez)
   --jobs N    roda N arquivos ao mesmo tempo; as linhas saem na mesma ordem
+  --page <arquivo>  abre essa página da raiz no lugar de index.html: vale para todo
+              @ROOT@/index.html e @URL@/index.html dos passos, e a pasta de um
+              cenário tem só ela, sem js/ nem css/ (ex.: mapa-chacara.html)
 Mostra uma linha PASS ou FAIL por arquivo e, no fim, "tests: P passed, F failed".
 Um arquivo que não termina em 120 s falha com "timeout", e os seguintes rodam.
 Saída: 0 se todos passaram, 1 se algum falhou, 2 se o navegador não pôde rodar
@@ -45,6 +48,7 @@ import time
 
 TESTES = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(TESTES)
+PAGINA = 'index.html'
 RESUMO = re.compile(r'CDP: (\d+) ok, \d+ failed')
 PRAZO = 120  # segundos por arquivo; uma leitura presa pelo servidor dura até 60
 
@@ -164,28 +168,31 @@ def rodar_passos(nome, passos, temp):
     return False, next((l for l in linhas if l.startswith('XX')), linhas[-1])
 
 
-def montar_pasta(pasta, arquivos):
+def montar_pasta(pasta, arquivos, pagina):
     """Pasta do cenário: os arquivos dele e links para o app do repositório."""
     os.mkdir(pasta)
     # Arquivos antes dos links: um cenário com "index.html" falha em vez de gravar no repositório.
     for arquivo, valor in arquivos.items():
         with open(os.path.join(pasta, arquivo), 'w', encoding='utf-8') as f:
             f.write(valor if isinstance(valor, str) else json.dumps(valor, ensure_ascii=False))
-    for item in ('index.html', 'js', 'css'):
+    # Outra página tem de funcionar sozinha, como a gerada por build.py.
+    for item in ((PAGINA, 'js', 'css') if pagina == PAGINA else (pagina,)):
         os.symlink(os.path.join(RAIZ, item), os.path.join(pasta, item))
 
 
-def rodar_arquivo(nome, caminho, temp, endereco):
-    marcas = {'@ROOT@': RAIZ}
+def rodar_arquivo(nome, caminho, temp, endereco, pagina):
+    # O endereço da página vem antes da marca que ele contém: a troca segue esta ordem.
+    marcas = {'@ROOT@/' + PAGINA: '%s/%s' % (RAIZ, pagina), '@ROOT@': RAIZ}
     passos = ler(caminho)
     if os.path.basename(os.path.dirname(caminho)) == 'http':
         cenario = json.loads(passos)
         if not (isinstance(cenario, dict) and isinstance(cenario.get('files'), dict)
                 and isinstance(cenario.get('steps'), list)):
             raise ValueError('expected {"files": {…}, "steps": […]}')
-        montar_pasta(os.path.join(temp, nome), cenario['files'])
+        montar_pasta(os.path.join(temp, nome), cenario['files'], pagina)
         passos = json.dumps(cenario['steps'], ensure_ascii=False)
-        marcas.update({'@URL@': '%s/%s' % (endereco, nome), '@NAME@': nome})
+        url = '%s/%s' % (endereco, nome)
+        marcas.update({'@URL@/' + PAGINA: '%s/%s' % (url, pagina), '@URL@': url, '@NAME@': nome})
     return rodar_passos(nome, trocar_marcas(passos, marcas), temp)
 
 
@@ -210,9 +217,16 @@ def inteiro_positivo(texto):
     return valor
 
 
+def pagina_da_raiz(nome):
+    if os.path.basename(nome) != nome or not os.path.isfile(os.path.join(RAIZ, nome)):
+        raise argparse.ArgumentTypeError('no such file at the repository root: %r' % nome)
+    return nome
+
+
 def ler_argumentos():
     parser = argparse.ArgumentParser(prog='tests/run.py', description='Roda os testes de navegador do mapa.')
     parser.add_argument('--jobs', metavar='N', type=inteiro_positivo, default=1, help='arquivos ao mesmo tempo (padrão: 1)')
+    parser.add_argument('--page', metavar='arquivo', type=pagina_da_raiz, default=PAGINA, help='página da raiz a abrir (padrão: %s)' % PAGINA)
     parser.add_argument('nomes', metavar='nome', nargs='*', help='testes a rodar (padrão: todos)')
     return parser.parse_args()
 
@@ -230,7 +244,7 @@ def main():
         if parar.is_set():
             return None
         try:
-            return (*rodar_arquivo(nome, caminho, temp, endereco), False) if caminho else (False, 'no such test', False)
+            return (*rodar_arquivo(nome, caminho, temp, endereco, args.page), False) if caminho else (False, 'no such test', False)
         except SemNavegador as e:
             parar.set()
             return False, str(e), True

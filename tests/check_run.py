@@ -19,11 +19,15 @@ import tempfile
 TESTES = os.path.dirname(os.path.abspath(__file__))
 BOM = [{'eval': '1 + 1', 'expect': 2}]
 ARQUIVOS = {
+    '../index.html': '<!doctype html><title>index</title>',
+    '../pagina.html': '<!doctype html><title>pagina</title>',
     'steps/bom.json': BOM,
     'steps/errado.json': [{'eval': '1 + 1', 'expect': 3}],
     'steps/json-ruim.json': '[{',
     'steps/chave-ruim.json': [{'nada': 1}],
     'steps/preso.json': [{'eval': 'new Promise(() => {})'}],
+    'steps/pagina.json': [{'goto': 'file://@ROOT@/index.html'},
+                          {'eval': "location.pathname.endsWith('pagina.html')", 'expect': True}],
     'http/lista.json': BOM,
     'http/files-ruim.json': {'files': [], 'steps': BOM},
 }
@@ -45,6 +49,8 @@ CASOS = [
     (['bom', 'errado'], 120, '/nao/existe', LINHAS_SEM_NAVEGADOR, 2),
     (['--jobs', '2', 'bom', 'errado'], 120, '/nao/existe', LINHAS_SEM_NAVEGADOR, 2),
     (['--jobs', '0', 'bom'], 120, None, [r'usage: .+', r'.+ error: argument --jobs: .+'], 2),
+    (['--page', 'pagina.html', 'pagina'], 120, None, [r'PASS pagina · 2 steps', r'tests: 1 passed, 0 failed'], 0),
+    (['--page', 'nao-existe.html', 'pagina'], 120, None, [r'usage: .+', r'.+ error: argument --page: .+'], 2),
 ]
 
 
