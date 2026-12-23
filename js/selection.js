@@ -76,7 +76,7 @@ function shapeIsVisible(sel) {
   if (sel.type === 'circle') return getVisibleCircles().indexOf(sel.shape) !== -1;
   if (sel.type === 'ruler') return !!state.activeLayers.reguas && !objectHiddenByProject(sel.shape);
   if (sel.type === 'door') return doorIsVisible(sel.shape);
-  return !!state.activeLayers.instalacoes && !objectHiddenByProject(sel.shape);
+  return utilityIsVisible(sel.shape);
 }
 
 function todasAsFormas() {
