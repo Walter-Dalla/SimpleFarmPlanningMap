@@ -21,6 +21,7 @@ registra o bloqueio da leitura de ./chacara.json.
 
 Uso:  python3 tests/run.py [nome…]     (padrão: todos)
 Mostra uma linha PASS ou FAIL por arquivo e, no fim, "tests: P passed, F failed".
+Um arquivo que não termina em 120 s falha com "timeout", e os seguintes rodam.
 Saída: 0 se todos passaram, 1 se algum falhou, 2 se o navegador não pôde rodar
 (a linha CDP FAILED diz por quê; os testes seguintes não são executados).
 """
@@ -31,6 +32,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -40,6 +42,7 @@ import time
 TESTES = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(TESTES)
 RESUMO = re.compile(r'CDP: (\d+) ok, \d+ failed')
+PRAZO = 120  # segundos por arquivo; uma leitura presa pelo servidor dura até 60
 
 
 class SemNavegador(Exception):
@@ -103,25 +106,52 @@ def trocar_marcas(passos, marcas):
     return texto
 
 
+def encerrar(processo):
+    """Mata o navegador que o cdp.mjs abriu e espera o cdp.mjs sair.
+
+    O navegador roda em um grupo próprio e sobreviveria a um kill só no node; sem
+    ele, o cdp.mjs termina sozinho e apaga a pasta de perfil."""
+    try:
+        lista = subprocess.run(['ps', '-A', '-o', 'pid=,ppid='], stdout=subprocess.PIPE, encoding='utf-8').stdout
+        for linha in lista.splitlines():
+            pid, pai = map(int, linha.split())
+            if pai == processo.pid:
+                try:
+                    os.killpg(pid, signal.SIGKILL)
+                except OSError:
+                    pass  # já saiu
+        processo.communicate(timeout=10)
+    except subprocess.TimeoutExpired:
+        pass
+    finally:
+        processo.kill()
+        processo.communicate()
+
+
 def rodar_passos(nome, passos, temp):
     """Roda os passos no cdp.mjs; devolve (passou, detalhe da linha)."""
     arquivo = os.path.join(temp, nome + '.steps.json')
     with open(arquivo, 'w', encoding='utf-8') as f:
         f.write(passos)
     try:
-        r = subprocess.run(['node', os.path.join(TESTES, 'cdp.mjs'), arquivo, '--console', 'show'],
-                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding='utf-8', errors='replace')
+        processo = subprocess.Popen(['node', os.path.join(TESTES, 'cdp.mjs'), arquivo, '--console', 'show'],
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding='utf-8', errors='replace')
     except OSError as e:
         raise SemNavegador('CDP FAILED: %s' % e)
-    linhas = r.stdout.strip().split('\n')
-    if r.returncode == 2:
+    try:
+        saida = processo.communicate(timeout=PRAZO)[0]
+    except subprocess.TimeoutExpired:
+        encerrar(processo)
+        return False, 'timeout after %d s' % PRAZO
+    linhas = saida.strip().split('\n')
+    if processo.returncode == 2:
         motivo = next((l for l in linhas if l.startswith('CDP FAILED')), 'CDP FAILED: ' + linhas[-1])
         # Só a recusa dos passos cita o arquivo deles; qualquer outro motivo para a suíte.
         if arquivo in motivo:
             raise ValueError(motivo.replace('CDP FAILED: ', '', 1).replace(arquivo, nome + '.json'))
         raise SemNavegador(motivo)
     resumo = RESUMO.match(linhas[-1])
-    if r.returncode == 0 and resumo:
+    if processo.returncode == 0 and resumo:
         return True, '%s steps' % resumo.group(1)
     return False, next((l for l in linhas if l.startswith('XX')), linhas[-1])
 

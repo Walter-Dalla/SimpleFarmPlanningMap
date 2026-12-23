@@ -9,6 +9,7 @@ jobs:
   testes:
     # Esta imagem já traz o Google Chrome (usado por tests/cdp.mjs) e o Python 3.12.
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
